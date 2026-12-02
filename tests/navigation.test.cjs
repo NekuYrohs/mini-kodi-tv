@@ -45,12 +45,17 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     });
     return el;
   }
-  for (const id of ['pl', 'vid', 'plinfo', 'plnum', 'plname', 'plpos', 'plstatus', 'plloading', 'plerr', 'plerrmsg', 'plnow', 'plnext', 'plbar', 'toast', 'app', 'shell']) {
+  for (const id of ['pl', 'vid', 'plinfo', 'plnum', 'plname', 'plfav', 'plpos', 'plstatus', 'plloading', 'plerr', 'plerrmsg', 'plnow', 'plnext', 'plbar', 'toast', 'app', 'shell']) {
     nodes[id] = element(id);
   }
   nodes.pl.hidden = true;
   nodes.plerr.hidden = true;
   nodes.plloading.hidden = true;
+  const starMarkup = html.match(/<span([^>]*\bid="plfav"[^>]*)>([^<]*)<\/span>/);
+  assert.ok(starMarkup, 'étoile présente dans le vrai HTML');
+  nodes.plfav.textContent = starMarkup[2];
+  for (const [, key, value] of starMarkup[1].matchAll(/([\w-]+)="([^"]*)"/g)) nodes.plfav.setAttribute(key, value);
+  nodes.plfav.className = nodes.plfav.getAttribute('class');
   doc.documentElement = element('root');
   doc.body = { contains(el) { return !!el; } };
   doc.exitFullscreen = () => { exits++; doc.fullscreenElement = null; };
@@ -402,4 +407,115 @@ test('0 ne touche pas aux favoris et reste disponible hors lecture, dans un menu
     const event = f.key('0', 0, { [mod]: true });
     assert.deepEqual(f.app.S.fav, [], mod); assert.equal(event.prevented, false, mod); assert.equal(event.stopped, false, mod);
   }
+});
+
+test('2 rappelle la chaîne précédente avec tous les alias et permet le va-et-vient A↔B', () => {
+  for (const [key, code, options] of [
+    ['2', 0, {}], ['', 50, {}], ['', 98, {}], ['', 0, { code: 'Digit2' }], ['', 0, { code: 'Numpad2' }]
+  ]) {
+    const f = fixture(); f.app.play('a', true); f.app.play('b');
+    const event = f.key(key, code, options);
+    assert.equal(f.app.S.cur.id, 'a', `${key}/${code}/${options.code || ''}`);
+    assert.ok(event.prevented && event.stopped);
+    f.key('2'); assert.equal(f.app.S.cur.id, 'b');
+  }
+});
+
+test('Rejouer la même chaîne ne change pas l’historique ; sans précédente et en répétition, rien ne redémarre', () => {
+  const same = fixture(); same.app.play('a', true); same.app.play('a');
+  assert.equal(same.app.S.previousChannel, null); assert.equal(same.app.S.lastChannel.id, 'a');
+
+  const none = fixture(); none.app.play('a', true); const plays = none.video.playCount;
+  const event = none.key('2');
+  assert.equal(none.app.S.cur.id, 'a'); assert.equal(none.video.playCount, plays);
+  assert.equal(none.nodes.toast.textContent, 'Aucune chaîne précédente'); assert.ok(event.prevented && event.stopped);
+
+  const f = fixture(); f.app.play('a', true); f.app.play('b'); const before = f.video.playCount;
+  const repeated = f.key('2', 0, { repeat: true });
+  assert.ok(repeated.prevented && repeated.stopped); assert.equal(f.app.S.cur.id, 'b');
+  assert.equal(f.video.playCount, before);
+});
+
+test('Le rappel conserve la file et ajoute en fin une précédente absente de la file', () => {
+  const f = fixture(); f.app.play('b', true); f.app.play('a');
+  const queue = f.queue(), focus = f.doc.activeElement, plays = f.video.playCount;
+  f.doc.fullscreenElement = f.doc.documentElement; f.key('2');
+  assert.equal(f.app.S.cur.id, 'b'); assert.deepEqual(f.queue(), queue);
+  assert.equal(f.video.playCount, plays + 1); assert.equal(f.doc.activeElement, focus);
+  assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+
+  const outside = fixture({ urls: ['a.mp4', 'b.mp4', 'c.mp4'], order: ['a', 'b'] });
+  outside.app.play('c', true); outside.app.play('a', true); outside.key('2');
+  assert.equal(outside.app.S.cur.id, 'c'); assert.deepEqual(outside.queue(), ['a', 'b', 'c']);
+});
+
+test('2 est inactif hors lecture, dans un menu ou champ, et avec modificateur', () => {
+  const idle = fixture(); const idleEvent = idle.key('2');
+  assert.equal(idle.app.S.cur, null); assert.equal(idleEvent.prevented, false); assert.equal(idleEvent.stopped, false);
+
+  const menuCase = fixture(); menuCase.app.play('a', true); menuCase.app.play('b');
+  const menu = menuCase.element('overlay', 'DIV', { role: 'dialog' }); menu.children = menuCase.doc.nav; menuCase.doc.menus = [menu];
+  menuCase.doc.activeElement = menu.children[0]; const menuEvent = menuCase.key('2');
+  assert.equal(menuCase.app.S.cur.id, 'b'); assert.equal(menuEvent.prevented, false);
+  for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) {
+    const f = fixture(); f.app.play('a', true); f.app.play('b'); f.doc.activeElement = f.element('field', tag);
+    const event = f.key('2'); assert.equal(f.app.S.cur.id, 'b', tag); assert.equal(event.prevented, false, tag);
+  }
+  for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+    const f = fixture(); f.app.play('a', true); f.app.play('b');
+    const event = f.key('2', 0, { [mod]: true }); assert.equal(f.app.S.cur.id, 'b', mod); assert.equal(event.prevented, false, mod);
+  }
+});
+
+test('Une référence masquée ou remplacée n’est pas réinterprétée comme une autre chaîne', () => {
+  const hidden = fixture(); hidden.app.play('a', true); hidden.app.play('b');
+  hidden.app.hideChannel(hidden.app.S.previousChannel);
+  const plays = hidden.video.playCount; hidden.key('2');
+  assert.equal(hidden.app.S.cur.id, 'b'); assert.equal(hidden.video.playCount, plays);
+  assert.equal(hidden.nodes.toast.textContent, 'Aucune chaîne précédente');
+
+  const replaced = fixture(); replaced.app.play('a', true); replaced.app.play('b');
+  replaced.app.S.channels = replaced.app.S.channels.map(c => c.id === 'a' ? { ...c, name: 'Nouvelle A', url: 'new.mp4' } : c);
+  const replacedPlays = replaced.video.playCount; replaced.key('2');
+  assert.equal(replaced.app.S.cur.id, 'b'); assert.equal(replaced.video.playCount, replacedPlays);
+});
+
+test('L’étoile dédiée expose le bon état initial, au play, au zap, au toggle 0 et dans l’OSD', () => {
+  const f = fixture();
+  assert.equal(f.nodes.plfav.textContent, '☆'); assert.equal(f.nodes.plfav.className, 'pl-fav');
+  assert.equal(f.nodes.plfav.getAttribute('aria-label'), 'Pas dans les favoris');
+  f.app.play('b', true);
+  assert.equal(f.nodes.plname.textContent, 'Chaîne B'); assert.equal(f.nodes.plfav.textContent, '☆');
+  f.key('0');
+  assert.equal(f.nodes.plfav.textContent, '★'); assert.equal(f.nodes.plfav.className, 'pl-fav on');
+  assert.equal(f.nodes.plfav.getAttribute('aria-label'), 'Dans les favoris');
+  assert.equal(f.nodes.plname.textContent, 'Chaîne B');
+  f.key('ArrowDown'); assert.equal(f.app.S.cur.id, 'a'); assert.equal(f.nodes.plfav.textContent, '☆');
+  assert.equal(f.nodes.plfav.className, 'pl-fav'); assert.equal(f.nodes.plfav.getAttribute('aria-label'), 'Pas dans les favoris');
+  assert.equal(f.nodes.plname.textContent, 'Chaîne A');
+  f.key('0'); assert.equal(f.nodes.plfav.textContent, '★'); assert.equal(f.nodes.plfav.className, 'pl-fav on');
+  f.advance(4500); assert.equal(f.nodes.plinfo.className, 'pl-info hide');
+  f.key('0'); assert.equal(f.nodes.plfav.textContent, '☆'); assert.equal(f.nodes.plinfo.className, 'pl-info');
+});
+
+test('Le retour simple garde les deux dernières chaînes, mais une nouvelle playlist remet l’historique à zéro', async () => {
+  const f = fixture(); f.app.play('a', true); f.app.play('b'); f.app.closePlayer();
+  f.app.play('a', true); f.key('2'); assert.equal(f.app.S.cur.id, 'b');
+  f.app.S.cfg = { m3u: 'https://test.local/new.m3u', xml: '', proxy: '' };
+  f.context.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve('#EXTM3U\n#EXTINF:-1 tvg-name="Nouvelle A",Nouvelle A\nhttps://test.local/a.mp4\n#EXTINF:-1 tvg-name="Nouvelle B",Nouvelle B\nhttps://test.local/b.mp4\n') });
+  await f.app.loadPlaylist();
+  assert.equal(f.app.S.cur, null); assert.equal(f.app.S.lastChannel, null); assert.equal(f.app.S.previousChannel, null);
+  f.app.play('c1', true); const plays = f.video.playCount; f.key('2');
+  assert.equal(f.app.S.cur.name, 'Nouvelle A'); assert.equal(f.video.playCount, plays);
+  assert.equal(f.nodes.toast.textContent, 'Aucune chaîne précédente');
+});
+
+test('Tizen enregistre les touches 0 et 2 sans perdre les couleurs et tolère une API absente ou refusée', () => {
+  const registration = script.match(/if\(window\.tizen&&window\.tizen\.tvinputdevice\)\{\n[\s\S]*?\n\}/);
+  assert.ok(registration);
+  const keys = [];
+  vm.runInNewContext(registration[0], { window: { tizen: { tvinputdevice: { registerKey: key => keys.push(key) } } } });
+  assert.deepEqual(keys, ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'ChannelUp', 'ChannelDown', '0', '2']);
+  assert.doesNotThrow(() => vm.runInNewContext(registration[0], { window: {} }));
+  assert.doesNotThrow(() => vm.runInNewContext(registration[0], { window: { tizen: { tvinputdevice: { registerKey: () => { throw new Error('Privilege unavailable'); } } } } }));
 });
