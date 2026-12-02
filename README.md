@@ -1,12 +1,32 @@
 # Mini Kodi TV
 
-Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au clavier ou à la télécommande. Le fichier `index.html` est celui fourni par le propriétaire du dépôt, sans modification.
+Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au clavier ou à la télécommande. Le fichier `index.html` conserve l’interface et les playlists d’origine ; sa navigation et son lecteur sont maintenus dans ce dépôt.
 
 ## Utilisation
 
 Ouvrir `index.html` dans un navigateur. Pour les fonctions réseau, utiliser de préférence un serveur HTTP local ou un hébergement HTTPS. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
 
 L’interface propose un accueil, une grille de chaînes, un guide des programmes, des réglages, des favoris et un lecteur vidéo. Les réglages et préférences sont conservés dans le stockage local du navigateur.
+
+Le site publié est accessible à l’adresse https://nekuyrohs.github.io/mini-kodi-tv/.
+
+## Zapping et télécommande
+
+Au lancement depuis l’Accueil, le lecteur mémorise les chaînes dans l’ordre du rendu : bandeau « Regarder », favoris, puis catégories. Une chaîne présente plusieurs fois n’est retenue qu’à sa première apparition. Les chaînes non rendues, notamment au-delà de la limite de 60 par catégorie, ne sont pas ajoutées à cette file. Le Guide utilise de la même manière l’ordre des chaînes rendues dans le filtre actif.
+
+Pendant la lecture, **Flèche Bas** passe à la chaîne suivante et **Flèche Haut** à la précédente. La file et son ordre restent stables pendant la session, même si les favoris changent. Le zapping boucle par défaut aux extrémités ; le réglage « Zapping en boucle » permet de rester sur la chaîne courante à une borne au lieu de boucler. Une file d’une seule chaîne ne redémarre pas inutilement le flux.
+
+Le bandeau affiche le numéro, le nom, la position dans la file et l’état de lecture. Il disparaît après 4,5 secondes ; un petit indicateur reste visible si le chargement continue. **OK** affiche ou masque les informations, et relance le flux en cas d’erreur. **Droite** modifie les favoris. **Gauche ou Rouge**, appuyé deux fois, masque la chaîne et passe à la suivante dans la file restante.
+
+**Vert** ou **Retour** ferme le lecteur et restaure l’interface précédente sans demander de sortie du plein écran. La touche verte est reconnue via `ColorF1Green`, `Green` ou le code 404 ; les touches couleur et de chaîne sont enregistrées si l’API Samsung Tizen est disponible. Les touches dédiées **CH+ / CH−** gardent leur convention suivante / précédente. Les flèches fonctionnent aussi avec les seuls codes clavier 38 et 40.
+
+Hors lecture, les flèches gardent la navigation des menus. Un menu interactif visible (`data-player-menu`, `role="dialog"` ou `role="menu"`) reçoit la navigation au lieu du zapping. L’OSD et la carte d’erreur ne sont pas considérés comme des menus : changer de chaîne reste possible lorsqu’un flux échoue.
+
+Le même élément vidéo et le même conteneur sont conservés entre chaînes. Les callbacks HLS/DASH d’une ancienne session sont invalidés au changement ou à l’arrêt. Le comportement exact des boutons couleur et de la sortie native Échap reste dépendant du navigateur de la TV.
+
+## Vérifications de développement
+
+Exécuter `node --test tests/navigation.test.cjs` avec une version récente de Node.js. Les tests utilisent un DOM et des lecteurs simulés, sans dépendance npm ni accès aux flux tiers. Ils vérifient la navigation, l’OSD, le retour, le plein écran simulé et l’isolation des callbacks asynchrones. Ils ne garantissent pas la disponibilité des chaînes ni le comportement physique d’une télécommande donnée.
 
 ## Ressources externes et limites
 
