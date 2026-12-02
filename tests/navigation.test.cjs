@@ -107,8 +107,10 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
   doc.rendered = order.map((id, i) => element('tile-' + i, 'BUTTON', { 'data-play': id }, 100 + i * 60));
   doc.nav = [element('menu-a', 'BUTTON', { 'data-f': '' }, 100), element('menu-b', 'BUTTON', { 'data-f': '' }, 200)];
   doc.activeElement = doc.rendered[0] || doc.nav[0];
-  function key(key, keyCode = 0) {
-    const event = { key, keyCode, prevented: false, stopped: false,
+  function key(key, keyCode = 0, options = {}) {
+    const event = { key, keyCode, code: options.code || '', repeat: !!options.repeat,
+      ctrlKey: !!options.ctrlKey, altKey: !!options.altKey, metaKey: !!options.metaKey,
+      prevented: false, stopped: false,
       preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } };
     for (const { fn } of listeners.keydown || []) fn(event);
     return event;
@@ -340,4 +342,64 @@ test('Les boutons CH+ et CH− conservent la convention suivante/précédente', 
 test('Les réglages de boucle sont persistés par le vrai gestionnaire de clic', () => {
   const f = fixture(); const button = f.element('loop', 'BUTTON', { 'data-act': 'zaploop' });
   f.click(button); assert.equal(f.app.S.zapLoop, false); assert.equal(f.storage.get('mkt.zapLoop'), 'false');
+});
+
+test('0, les codes clavier et les codes physiques basculent et persistent le favori courant', () => {
+  for (const [key, code, options] of [
+    ['0', 0, {}], ['', 48, {}], ['', 96, {}], ['', 0, { code: 'Digit0' }], ['', 0, { code: 'Numpad0' }]
+  ]) {
+    const f = fixture(); f.app.S.fav = []; f.app.play('b', true);
+    const event = f.key(key, code, options);
+    assert.deepEqual(f.app.S.fav, ['b'], `${key}/${code}/${options.code || ''}`);
+    assert.equal(f.storage.get('mkt.fav'), '["b"]');
+    assert.match(f.nodes.toast.textContent, /Ajouté aux favoris/);
+    assert.ok(event.prevented && event.stopped, 'la touche est consommée');
+  }
+});
+
+test('Une répétition de 0 est consommée sans retirer le favori ; un nouvel appui le retire', () => {
+  const f = fixture(); f.app.S.fav = []; f.app.play('b', true);
+  f.key('0');
+  const repeated = f.key('0', 0, { repeat: true });
+  assert.ok(repeated.prevented && repeated.stopped);
+  assert.deepEqual(f.app.S.fav, ['b']); assert.equal(f.storage.get('mkt.fav'), '["b"]');
+  assert.match(f.nodes.toast.textContent, /Ajouté aux favoris/);
+  f.key('0');
+  assert.deepEqual(f.app.S.fav, []); assert.equal(f.storage.get('mkt.fav'), '[]');
+  assert.match(f.nodes.toast.textContent, /Retiré des favoris/);
+});
+
+test('Le toggle 0 laisse chaîne, file, vidéo, plein écran et focus inchangés', () => {
+  const f = fixture(); f.app.S.fav = []; f.doc.fullscreenElement = f.doc.documentElement;
+  f.app.play('b', true); const cur = f.app.S.cur, queue = f.queue(), focus = f.doc.activeElement;
+  const plays = f.video.playCount, loads = f.video.loadCount;
+  f.key('0');
+  assert.equal(f.app.S.cur, cur); assert.deepEqual(f.queue(), queue);
+  assert.equal(f.video.playCount, plays); assert.equal(f.video.loadCount, loads);
+  assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+  assert.equal(f.doc.activeElement, focus);
+});
+
+test('0 ne touche pas aux favoris et reste disponible hors lecture, dans un menu, un champ ou avec modificateur', () => {
+  const idle = fixture(); idle.app.S.fav = [];
+  const idleEvent = idle.key('0');
+  assert.deepEqual(idle.app.S.fav, []); assert.equal(idleEvent.prevented, false); assert.equal(idleEvent.stopped, false);
+
+  const menuCase = fixture(); menuCase.app.S.fav = []; menuCase.app.play('b', true);
+  const menu = menuCase.element('overlay', 'DIV', { role: 'dialog' }); menu.children = menuCase.doc.nav; menuCase.doc.menus = [menu];
+  menuCase.doc.activeElement = menu.children[0];
+  const menuEvent = menuCase.key('0');
+  assert.deepEqual(menuCase.app.S.fav, []); assert.equal(menuCase.doc.activeElement, menu.children[0]);
+  assert.equal(menuEvent.prevented, false); assert.equal(menuEvent.stopped, false);
+
+  for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) {
+    const f = fixture(); f.app.S.fav = []; f.app.play('b', true); f.doc.activeElement = f.element('field', tag);
+    const event = f.key('0');
+    assert.deepEqual(f.app.S.fav, [], tag); assert.equal(event.prevented, false, tag); assert.equal(event.stopped, false, tag);
+  }
+  for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+    const f = fixture(); f.app.S.fav = []; f.app.play('b', true);
+    const event = f.key('0', 0, { [mod]: true });
+    assert.deepEqual(f.app.S.fav, [], mod); assert.equal(event.prevented, false, mod); assert.equal(event.stopped, false, mod);
+  }
 });
