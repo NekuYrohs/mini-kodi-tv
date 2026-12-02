@@ -170,6 +170,45 @@ test('Les seuls keyCode 38/40 et les noms de touches des TV fonctionnent', () =>
   f.key('Down'); assert.equal(f.app.S.cur.id, 'b');
 });
 
+test('Jaune/précédente et bleu/suivante reconnaissent les alias Tizen et empêchent la propagation', () => {
+  for (const [name, code, expected] of [
+    ['ColorF2Yellow', 0, 'c'], ['Yellow', 0, 'c'], ['', 405, 'c'], ['Unidentified', 405, 'c'],
+    ['ColorF3Blue', 0, 'a'], ['Blue', 0, 'a'], ['', 406, 'a'], ['Unidentified', 406, 'a']
+  ]) {
+    const f = fixture(); f.app.play('b', true);
+    const event = f.key(name, code);
+    assert.equal(f.app.S.cur.id, expected, `${name || 'touche vide'}/${code}`);
+    assert.ok(event.prevented && event.stopped, `${name || 'touche vide'}/${code}`);
+    assert.deepEqual(f.queue(), ['c', 'b', 'a']);
+  }
+});
+
+test('Les touches jaune/bleu conservent la file active et le plein écran, avec bornes sans boucle', () => {
+  const f = fixture(); f.app.S.zapLoop = false; f.doc.fullscreenElement = f.doc.documentElement;
+  f.app.play('b', true); f.key('Yellow'); assert.equal(f.app.S.cur.id, 'c');
+  const playsAtEnd = f.video.playCount;
+  f.key('ColorF2Yellow'); assert.equal(f.app.S.cur.id, 'c'); assert.equal(f.video.playCount, playsAtEnd);
+  f.key('Blue'); assert.equal(f.app.S.cur.id, 'b');
+  f.key('Blue'); assert.equal(f.app.S.cur.id, 'a');
+  const playsAtStart = f.video.playCount;
+  f.key('', 406); assert.equal(f.app.S.cur.id, 'a'); assert.equal(f.video.playCount, playsAtStart);
+  assert.deepEqual(f.queue(), ['c', 'b', 'a']);
+  assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+});
+
+test('Jaune/bleu ne démarrent rien hors lecture et ne zappent pas un menu interactif visible', () => {
+  const idle = fixture();
+  for (const [name, code] of [['Yellow', 0], ['Blue', 0], ['', 405], ['', 406]]) idle.key(name, code);
+  assert.equal(idle.app.S.cur, null); assert.equal(idle.video.playCount, 0); assert.equal(idle.video.loadCount, 0);
+
+  const f = fixture(); f.app.play('b', true);
+  const menu = f.element('overlay', 'DIV', { role: 'dialog' }); menu.children = f.doc.nav; f.doc.menus = [menu];
+  f.doc.activeElement = menu.children[0]; const plays = f.video.playCount;
+  f.key('Yellow'); assert.equal(f.app.S.cur.id, 'b'); assert.equal(f.doc.activeElement, menu.children[0]);
+  f.key('ColorF3Blue'); assert.equal(f.app.S.cur.id, 'b'); assert.equal(f.doc.activeElement, menu.children[0]);
+  assert.equal(f.video.playCount, plays); assert.deepEqual(f.queue(), ['c', 'b', 'a']);
+});
+
 test('Le zapping garde sa file malgré un changement de favoris et du rendu en arrière-plan', () => {
   const f = fixture(); f.app.play('b', true); f.app.toggleFav(); f.doc.rendered.reverse();
   f.key('ArrowDown'); assert.equal(f.app.S.cur.id, 'a');

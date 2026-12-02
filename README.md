@@ -14,11 +14,13 @@ Le site publié est accessible à l’adresse https://nekuyrohs.github.io/mini-k
 
 Au lancement depuis l’Accueil, le lecteur mémorise les chaînes dans l’ordre du rendu : bandeau « Regarder », favoris, puis catégories. Une chaîne présente plusieurs fois n’est retenue qu’à sa première apparition. Les chaînes non rendues, notamment au-delà de la limite de 60 par catégorie, ne sont pas ajoutées à cette file. Le Guide utilise de la même manière l’ordre des chaînes rendues dans le filtre actif.
 
-Pendant la lecture, **Flèche Bas** passe à la chaîne suivante et **Flèche Haut** à la précédente. La file et son ordre restent stables pendant la session, même si les favoris changent. Le zapping boucle par défaut aux extrémités ; le réglage « Zapping en boucle » permet de rester sur la chaîne courante à une borne au lieu de boucler. Une file d’une seule chaîne ne redémarre pas inutilement le flux.
+Pendant la lecture, **Flèche Bas** ou **Bleu** passe à la chaîne suivante et **Flèche Haut** ou **Jaune** à la précédente. La file et son ordre restent stables pendant la session, même si les favoris changent. Le zapping boucle par défaut aux extrémités ; le réglage « Zapping en boucle » permet de rester sur la chaîne courante à une borne au lieu de boucler. Une file d’une seule chaîne ne redémarre pas inutilement le flux.
 
 Le bandeau affiche le numéro, le nom, la position dans la file et l’état de lecture. Il disparaît après 4,5 secondes ; un petit indicateur reste visible si le chargement continue. **OK** affiche ou masque les informations, et relance le flux en cas d’erreur. **Droite** modifie les favoris. **Gauche ou Rouge**, appuyé deux fois, masque la chaîne et passe à la suivante dans la file restante.
 
 **Vert** ou **Retour** ferme le lecteur et restaure l’interface précédente sans demander de sortie du plein écran. La touche verte est reconnue via `ColorF1Green`, `Green` ou le code 404 ; les touches couleur et de chaîne sont enregistrées si l’API Samsung Tizen est disponible. Les touches dédiées **CH+ / CH−** gardent leur convention suivante / précédente. Les flèches fonctionnent aussi avec les seuls codes clavier 38 et 40.
+
+**Jaune** est reconnu via `ColorF2Yellow`, `Yellow` ou le code 405 ; **Bleu** via `ColorF3Blue`, `Blue` ou le code 406. Ils suivent la même file, les mêmes réglages de boucle et le même OSD que les flèches. Ils ne déclenchent pas de zapping hors lecture ou lorsqu’un menu interactif est ouvert.
 
 Hors lecture, les flèches gardent la navigation des menus. Un menu interactif visible (`data-player-menu`, `role="dialog"` ou `role="menu"`) reçoit la navigation au lieu du zapping. L’OSD et la carte d’erreur ne sont pas considérés comme des menus : changer de chaîne reste possible lorsqu’un flux échoue.
 
