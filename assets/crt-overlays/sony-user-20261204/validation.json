@@ -1,0 +1,242 @@
+{
+  "ok": true,
+  "originals": [
+    {
+      "name": "SonyPVM-2950QM_Front-1920x1613.jpg",
+      "sha256Verified": true,
+      "bytes": 418330
+    },
+    {
+      "name": "SonyPVM-2950QM_Front_Ears_B-1920x1198.jpg",
+      "sha256Verified": true,
+      "bytes": 354546
+    },
+    {
+      "name": "Sony_PVM20_front-1920x1867.jpg",
+      "sha256Verified": true,
+      "bytes": 415661
+    },
+    {
+      "name": "image.jpg",
+      "sha256Verified": true,
+      "bytes": 387422
+    },
+    {
+      "name": "o223c_sonycrt.jpg",
+      "sha256Verified": true,
+      "bytes": 411767
+    },
+    {
+      "name": "Nintendo_Entertainment_System_v1.2.jpg",
+      "sha256Verified": true,
+      "bytes": 980824
+    },
+    {
+      "name": "undefined-Imgur.jpg",
+      "sha256Verified": true,
+      "bytes": 318062
+    },
+    {
+      "name": "BVM20MASKF.png",
+      "sha256Verified": true,
+      "bytes": 218634
+    },
+    {
+      "name": "a03f70c4605193460dcac0e8e9cb24be9f208b70-308001.jpeg",
+      "sha256Verified": true,
+      "bytes": 20622
+    },
+    {
+      "name": "fd99ecf62844fb9fe9de506a4052b07e38c4432b-99187474sony-bvm-a20f1u-20-hd-broadcast-video-monitor-ebay.jpg",
+      "sha256Verified": true,
+      "bytes": 39162
+    },
+    {
+      "name": "Nintendo_Entertainment_System_v1.2(1).jpg",
+      "sha256Verified": true,
+      "bytes": 980824
+    }
+  ],
+  "packs": [
+    {
+      "id": "pvm2950",
+      "width": 1920,
+      "height": 1613,
+      "opening": [
+        254,
+        324,
+        1412,
+        1059
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 1881411,
+      "modifiedAlphaPixels": 1897727,
+      "edgeRefinement": null,
+      "sha256": "579c419f4363cf9eb73400080c5b6397796f5f1abaee8dbd0a5e0fad8a085806"
+    },
+    {
+      "id": "pvm2950ears",
+      "width": 1920,
+      "height": 1198,
+      "opening": [
+        436,
+        241,
+        1048,
+        786
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 1332132,
+      "modifiedAlphaPixels": 1344276,
+      "edgeRefinement": null,
+      "sha256": "c78489ba435e63f4d0136bce4601d86ab804bbadb3e352f2f320801d5ba852a3"
+    },
+    {
+      "id": "pvmphoto20",
+      "width": 1920,
+      "height": 1867,
+      "opening": [
+        272,
+        374,
+        1384,
+        1038
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 2050154,
+      "modifiedAlphaPixels": 2066600,
+      "edgeRefinement": null,
+      "sha256": "f856a632ceaf957554926c9d42fe46ee77696304817b0cd01706c15297bc5be5"
+    },
+    {
+      "id": "pvmwooddark",
+      "width": 1366,
+      "height": 768,
+      "opening": [
+        342,
+        104,
+        680,
+        510
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 362552,
+      "modifiedAlphaPixels": 370447,
+      "edgeRefinement": null,
+      "sha256": "556d13bb4459d3382965abff69d5262417364867fa4adc3f57d4de2c736c88d1"
+    },
+    {
+      "id": "pvmwood",
+      "width": 1920,
+      "height": 1080,
+      "opening": [
+        483,
+        78,
+        948,
+        711
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 710721,
+      "modifiedAlphaPixels": 715367,
+      "edgeRefinement": {
+        "method": "isolated-glass-component-union-no-dilation",
+        "bounds": [
+          455,
+          55,
+          1460,
+          810
+        ],
+        "grayscaleThreshold": 20,
+        "componentPixels": 710579,
+        "formerlyResidualPixels": 7423,
+        "residualPixelsAfter": 0,
+        "componentTouchesSearchBoundary": false
+      },
+      "sha256": "3d6230e40e7b7887295aa1b957be787cd0cb50b561f2a4b81677002693766dd7"
+    },
+    {
+      "id": "nesretro",
+      "width": 1920,
+      "height": 1080,
+      "opening": [
+        495,
+        178,
+        712,
+        534
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 427002,
+      "modifiedAlphaPixels": 430678,
+      "edgeRefinement": {
+        "method": "isolated-glass-component-union-no-dilation",
+        "bounds": [
+          450,
+          155,
+          1250,
+          745
+        ],
+        "grayscaleThreshold": 70,
+        "componentPixels": 426898,
+        "formerlyResidualPixels": 4886,
+        "residualPixelsAfter": 0,
+        "componentTouchesSearchBoundary": false
+      },
+      "sha256": "6ec82331badd200900bec644f039ea9579c81ca8cfb6150f08df0ac6bb2b6244"
+    },
+    {
+      "id": "pvmneutral",
+      "width": 1920,
+      "height": 1080,
+      "opening": [
+        518,
+        207,
+        888,
+        666
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 647953,
+      "modifiedAlphaPixels": 658702,
+      "edgeRefinement": null,
+      "sha256": "2563ab3e1de693d5811b047547434680717e61dddaac647a2900ce9279551605"
+    },
+    {
+      "id": "bvm20mask",
+      "width": 1200,
+      "height": 900,
+      "opening": [
+        296,
+        291,
+        592,
+        333
+      ],
+      "safeRectangleAlphaMin": 0,
+      "safeRectangleAlphaMax": 0,
+      "centerAlpha": 0,
+      "rgbPreservedExactly": true,
+      "transparentPixels": 854836,
+      "modifiedAlphaPixels": 0,
+      "edgeRefinement": null,
+      "sha256": "e63322f9ef83502c4f5d9786830d7717422d9f68c4440051bfd4c1dcbdd596a0"
+    }
+  ],
+  "originalCount": 11,
+  "packCount": 8
+}

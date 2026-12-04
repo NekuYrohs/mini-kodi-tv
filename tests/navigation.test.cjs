@@ -3309,9 +3309,9 @@ function studioOutput(f, key) {
   return f.crtStudioValues.find(el => el.getAttribute('data-crt-studio-value') === key);
 }
 
-test('CRT Studio : HTML expose douze choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
+test('CRT Studio : HTML expose vingt et un choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 12); assert.equal(new Set(choices).size, 12);
+  assert.equal(choices.length, 21); assert.equal(new Set(choices).size, 21);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3643,5 +3643,100 @@ test('CRT Photo : OFF/legacy/guide/fermeture restaurent exactement la vidéo et 
     f.app.CRT.set('pack', pack); f.app.CRT.set('pack', 'off'); assertNativeCrt(f, native); assertBvmUntouched(); assertSamePlayback(f, before);
     f.app.CRT.set('pack', pack); f.app.CRT.open(); f.app.closePlayer();
     assert.equal(f.app.CRT.isOpen(), false); assertNativeCrt(f, native, pack + ' fermeture'); assertBvmUntouched();
+  }
+});
+
+// Nouveaux choix photo : extension locale à ces seuls scénarios, fixtures 7/10/12 intactes.
+const CRT_NEW_PHOTO_CHOICES = ['bvm20f1', 'pvm2950', 'pvm2950ears', 'pvmphoto20',
+  'pvmwooddark', 'pvmwood', 'nesretro', 'pvmneutral', 'bvm20mask'];
+function realPhotoChoiceMarkup() {
+  return Array.from(html.matchAll(/<button\b([^>]*\bdata-crt-pack="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g),
+    ([, attributes, pack, label]) => ({ attributes: markupAttributes(attributes), pack, label }));
+}
+
+test('CRT Catalogue 21 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
+  const buttons = realPhotoChoiceMarkup();
+  const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES];
+  assert.equal(buttons.length, 21);
+  assert.deepEqual(buttons.map(item => item.pack), expected, 'douze anciens choix préservés, neuf ajouts et aucun doublon');
+  assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
+  const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(choicesSection, 'conteneur réel du catalogue');
+  for (const button of buttons) {
+    assert.ok(Object.hasOwn(button.attributes, 'data-f'), button.pack + ' accessible à la navigation');
+    assert.ok((button.attributes.class || '').split(/\s+/).includes('crt-choice'));
+    assert.equal(button.attributes['aria-pressed'], button.pack === 'legacy' ? 'true' : 'false');
+    assert.ok(button.label.replace(/<[^>]*>/g, '').trim(), button.pack + ' nom visible non vide');
+    assert.match(choicesSection[1], new RegExp('data-crt-pack="' + button.pack + '"'), button.pack + ' dans le dialogue');
+  }
+  // Exclure les corps de scripts (playlists et templates JS) avant d’inventorier les vrais tags HTML.
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const ids = Array.from(markup.matchAll(/<[a-z][\w:-]*\b([^<>]*?)>/gi), match => markupAttributes(match[1]).id).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, 'tous les identifiants HTML statiques sont uniques');
+  const videos = Array.from(markup.matchAll(/<video\b([^>]*)>/gi), match => markupAttributes(match[1]));
+  assert.equal(videos.length, 1); assert.equal(videos[0].id, 'vid', 'aucun second lecteur pour un cadre');
+  const playlists = Array.from(html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi), match => markupAttributes(match[1]))
+    .filter(attributes => attributes.type === 'text/plain');
+  assert.deepEqual(playlists.map(attributes => attributes.id), ['fr-m3u', 'us-m3u', 'ca-m3u', 'pl-m3u']);
+});
+
+test('CRT Catalogue 21 : les deux modules livrés restent analysables en JavaScript ES5', () => {
+  // Acorn est fourni par l’environnement ; aucun téléchargement, aucune dépendance de production ajoutée.
+  const candidates = ['acorn', path.resolve(path.dirname(process.execPath), '..', 'lib', 'node_modules', 'intelephense', 'node_modules', 'acorn'),
+    '/home/ubuntu/.nvm/versions/node/v22.23.4/lib/node_modules/intelephense/node_modules/acorn'];
+  let acorn;
+  for (const candidate of candidates) {
+    try { acorn = require(candidate); break; }
+    catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
+  }
+  assert.ok(acorn && typeof acorn.parse === 'function', 'Acorn doit être disponible pour prouver la syntaxe ES5, sans skip silencieux');
+  for (const name of ['crt-packs.js', 'crt-monitor.js']) {
+    const moduleSource = fs.readFileSync(path.join(root, name), 'utf8');
+    assert.doesNotThrow(() => acorn.parse(moduleSource, { ecmaVersion: 5, sourceType: 'script' }), name + ' ES5');
+    const includes = Array.from(html.matchAll(/<script\b([^>]*)>/gi), match => markupAttributes(match[1]).src || '')
+      .filter(src => src.split('?')[0] === name);
+    assert.equal(includes.length, 1, name + ' chargé une fois dans le vrai HTML');
+    assert.ok(html.indexOf('src="' + name) < html.lastIndexOf('<script>'), name + ' avant le démarrage applicatif');
+  }
+});
+
+test('CRT Catalogue 21 : chaque nouveau bouton sélectionne une fois son défaut puis reprend ses réglages stockés sans reconnecter', () => {
+  const markup = realPhotoChoiceMarkup();
+  for (const pack of CRT_NEW_PHOTO_CHOICES) {
+    const f = crtFixture({ bvm: false, urls: ['a.m3u8', 'b.m3u8', 'c.m3u8'] });
+    Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true);
+    f.app.CRT.set('mode', 'classic');
+    const before = playbackSnapshot(f), video = f.video, media = f.media[0], savedBvm = f.storage.get('mkt.bvm');
+    const originalFixtureControls = [...f.crtPacks], entry = markup.find(item => item.pack === pack);
+    assert.ok(entry, pack + ' vrai bouton HTML');
+    // Reproduire seulement ce vrai bouton, sans changer fixture(), studioFixture() ni leurs comptes.
+    const button = f.element('new-photo-choice-' + pack, 'BUTTON', { ...entry.attributes });
+    button.textContent = entry.label.replace(/<[^>]*>/g, ''); f.nodes.crtchoices.appendChild(button);
+    f.app.CRT.open(); f.click(button); // Unique sélection du pack dans ce scénario.
+    const mode = pack === 'bvm20f1' || pack === 'bvm20mask' ? 'wide' : 'classic';
+    const expected = { pack, mode, intensity: 25, pitch: 2, mask: 'aperture', input: 'SDI 1', tone: true };
+    assert.deepEqual(plain(f.app.CRT.state()), expected, pack + ' défaut de sélection');
+    assert.deepEqual(JSON.parse(f.storage.get('mkt.crtPacks')), expected);
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    assert.equal(f.nodes.crtmodelabel.textContent, mode === 'wide' ? '16:9' : '4:3');
+    assertPhotoVideoRect(f, pack, mode, pack + ' défaut');
+    assertSamePlayback(f, before, pack + ' sélection sans reconnexion');
+    const custom = { ...expected, mode: mode === 'wide' ? 'classic' : 'wide', intensity: 13,
+      pitch: 3, mask: 'off', input: 'RGB', tone: false };
+    for (const [key, value] of Object.entries(custom).filter(([key]) => key !== 'pack')) f.app.CRT.set(key, value);
+    f.app.CRT.close(); f.resize();
+    assert.deepEqual(plain(f.app.CRT.state()), custom, pack + ' réglages explicites restent prioritaires');
+    assertPhotoVideoRect(f, pack, custom.mode, pack + ' réglages explicites');
+    assertSamePlayback(f, before, pack + ' réglages sans reconnexion');
+    assert.equal(f.video, video); assert.equal(f.media[0], media); assert.equal(media.destroyed, false);
+    assert.equal(f.storage.get('mkt.bvm'), savedBvm);
+    assert.deepEqual(f.crtPacks, originalFixtureControls); assert.equal(f.crtPacks.length, 7);
+    const fresh = crtFixture({ bvm: false, stored: { 'mkt.crtPacks': f.storage.get('mkt.crtPacks'), 'mkt.bvm': savedBvm } });
+    assert.deepEqual(plain(fresh.app.CRT.state()), custom, pack + ' reprise, sans réappliquer defaultMode');
+    assert.deepEqual(Object.keys(fresh.app.CRT.state()).sort(), ['input', 'intensity', 'mask', 'mode', 'pack', 'pitch', 'tone']);
+    Object.assign(fresh.video.style, CRT_NATIVE); fresh.app.play('b', true);
+    assertPhotoVideoRect(fresh, pack, custom.mode, pack + ' reprise vidéo');
+    assert.equal(fresh.storage.get('mkt.bvm'), savedBvm);
   }
 });

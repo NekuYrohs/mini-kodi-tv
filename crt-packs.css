@@ -959,3 +959,11 @@
 #crtframe.crt-pack-bvm1310slim .crt-strip,
 #crtframe.crt-pack-bvm1310 .crt-inputs-strip,
 #crtframe.crt-pack-bvm1310slim .crt-inputs-strip{display:none}
+
+/* Photos et masque fournis : géométrie native, commandes dans un calque séparé. */
+#crtframe[data-crt-photo="true"] #crtphotohardware{display:block}
+#crtframe[data-crt-photo="true"] .crt-edge,
+#crtframe[data-crt-photo="true"] .crt-strip,
+#crtframe[data-crt-photo="true"] .crt-inputs-strip,
+#crtframe[data-crt-photo="true"] .crt-classic-hardware,
+#crtframe[data-crt-photo="true"] #crtglass{display:none}

@@ -29,18 +29,19 @@ function rectEdges(rect) {
   return { left, top, width, height };
 }
 
-test('le module expose douze packs distincts et conserve legacy comme préférence initiale', () => {
+test('le module expose vingt et un packs distincts et conserve legacy comme préférence initiale', () => {
   const crt = loadCrtPacks();
   assert.equal(typeof crt.create, 'function');
   assert.equal(typeof crt.normalize, 'function');
   assert.equal(typeof crt.frameRect, 'function');
   const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
-    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim'];
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', 'bvm20f1', 'pvm2950',
+    'pvm2950ears', 'pvmphoto20', 'pvmwooddark', 'pvmwood', 'nesretro', 'pvmneutral', 'bvm20mask'];
   const catalogIds = Array.isArray(crt.catalog)
     ? crt.catalog.map(item => typeof item === 'string' ? item : item.id)
     : Object.keys(crt.catalog || {});
   for (const id of expected) assert.ok(catalogIds.includes(id), `pack catalogue ${id}`);
-  assert.equal(catalogIds.length, 12, 'les dix packs historiques et les deux packs photo');
+  assert.equal(catalogIds.length, 21, 'les douze choix antérieurs et les neuf nouveaux packs photo');
   assert.equal(new Set(catalogIds).size, catalogIds.length, 'identifiants uniques');
   assert.equal(crt.normalize(null).pack, 'legacy', 'le pack historique reste le défaut');
 });
@@ -117,7 +118,7 @@ test('le catalogue de styles CRT ne dépend pas de WebGL et évite les filtres e
 test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamais normalize', () => {
   const crt = loadCrtPacks();
   const ids = crt.catalog.map(item => typeof item === 'string' ? item : item.id);
-  assert.equal(ids.length, 12);
+  assert.equal(ids.length, 21);
   for (const pack of ['bvm20', 'pvm20', 'kv29']) {
     assert.ok(ids.includes(pack), pack);
     for (const mode of ['wide', 'classic']) {
@@ -193,7 +194,7 @@ function originalFrameRect(pack, mode, w, h) {
   return area;
 }
 
-test('photoPack distingue uniquement les deux photos et normalize conserve exactement ses sept clés', () => {
+test('photoPack distingue les deux photos antérieures des dix packs non photo et normalize conserve exactement ses sept clés', () => {
   const crt = loadCrtPacks();
   assert.equal(typeof crt.photoPack, 'function');
   assert.equal(typeof crt.photoRect, 'function');
@@ -274,4 +275,206 @@ test('les deux PNG et le preset slangp sont copiés octet pour octet depuis les 
   const preset = fs.readFileSync(path.join(assets, 'crt-guest-advanced-trinitron.PVM-BVM.slangp'));
   assert.equal(crypto.createHash('sha256').update(preset).digest('hex'),
     'f67f70d0f5c30082f95cfbb66b1d782f50eb237de2e99472fca1295a98b374a6', 'preset utilisateur inchangé');
+});
+
+// Extension 2026-12-04 : références sur disque, sans élargir les fixtures photo historiques.
+const NEW_PHOTO_PACKS = ['bvm20f1', 'pvm2950', 'pvm2950ears', 'pvmphoto20',
+  'pvmwooddark', 'pvmwood', 'nesretro', 'pvmneutral', 'bvm20mask'];
+const userPhotoDirectory = path.join(root, 'assets', 'crt-overlays', 'sony-user-20261204');
+function photoReferences() {
+  const manifest = JSON.parse(fs.readFileSync(path.join(userPhotoDirectory, 'manifest.json'), 'utf8'));
+  const generated = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'crt-overlays', 'bvm20f1-generated', 'geometry.json'), 'utf8'));
+  return { manifest, generated, packs: [generated, ...manifest.packs] };
+}
+function localAsset(src) {
+  assert.equal(typeof src, 'string');
+  assert.match(src, /^assets\/crt-overlays\//, 'asset local relatif à la racine du projet');
+  assert.doesNotMatch(src, /(?:^|\/)\.\.(?:\/|$)|[\\?#]|^[a-z]+:/i, 'ni traversée ni URL distante');
+  const filename = path.resolve(root, src);
+  assert.ok(filename.startsWith(root + path.sep));
+  assert.ok(fs.statSync(filename).isFile(), src + ' existe');
+  return filename;
+}
+function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
+function closeNumber(actual, expected, message) {
+  assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) < .00001,
+    message + ' : ' + actual + ' attendu ' + expected);
+}
+
+test('extension photo : neuf nouveaux identifiants uniques, onze photos au total et normalize strictement à sept clés', () => {
+  const crt = loadCrtPacks(), ids = Array.from(crt.catalog, item => item.id);
+  assert.deepEqual(ids.slice(0, 12), [...ORIGINAL_CRT_PACKS, ...PHOTO_PACKS], 'ordre et présence des douze anciens choix');
+  assert.deepEqual(ids.slice(12).sort(), [...NEW_PHOTO_PACKS].sort());
+  assert.equal(new Set(NEW_PHOTO_PACKS).size, 9);
+  assert.equal(crt.catalog.filter(item => crt.photoPack(item.id)).length, 11);
+  for (const pack of NEW_PHOTO_PACKS) {
+    assert.equal(crt.photoPack(pack), true, pack);
+    assert.equal(ids.filter(id => id === pack).length, 1, pack + ' unique');
+    assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize({ pack }))), {
+      pack, mode: 'wide', intensity: 25, pitch: 2, mask: 'aperture', input: 'SDI 1', tone: true
+    }, pack + ' normalisation pure ne force pas un défaut de sélection');
+    for (const mode of ['wide', 'classic']) {
+      const expected = { pack, mode, intensity: 7, pitch: 3, mask: 'off', input: 'RGB', tone: false };
+      const result = crt.normalize({ ...expected, src: 'https://invalid.example/test.png',
+        photo: true, opening: [0, 0, 1, 1], defaultMode: 'classic', phase: 12,
+        studio: { phase: 12 }, monitor: { power: false } });
+      assert.deepEqual(Object.keys(result).sort(), ['input', 'intensity', 'mask', 'mode', 'pack', 'pitch', 'tone']);
+      assert.deepEqual(JSON.parse(JSON.stringify(result)), expected, pack + '/' + mode);
+    }
+  }
+});
+
+test('extension photo : photoRect contient les neuf PNG à leurs dimensions natives sans étirement, du portrait à la 8K', () => {
+  const crt = loadCrtPacks(), { packs } = photoReferences();
+  assert.deepEqual(packs.map(item => item.id).sort(), [...NEW_PHOTO_PACKS].sort());
+  for (const info of packs) for (const [width, height] of PHOTO_VIEWPORTS) {
+    const raw = crt.photoRect(info.id, width, height), r = rectEdges(raw);
+    const scale = Math.min(width / info.width, height / info.height);
+    const expected = { left: (width - info.width * scale) / 2, top: (height - info.height * scale) / 2,
+      width: info.width * scale, height: info.height * scale };
+    const message = info.id + '/' + width + '×' + height;
+    assert.deepEqual(Object.keys(raw).sort(), ['height', 'left', 'top', 'width']);
+    for (const key of Object.keys(expected)) closeNumber(r[key], expected[key], message + '/' + key);
+    closeNumber(r.width / r.height, info.width / info.height, message + ' ratio natif, pas forcément 16:9');
+    assert.ok(r.left >= -.00001 && r.top >= -.00001 && r.left + r.width <= width + .00001 && r.top + r.height <= height + .00001, message + ' bornes');
+    assert.ok(Math.abs(r.width - width) < .00001 || Math.abs(r.height - height) < .00001, message + ' contain maximal');
+  }
+});
+
+test('extension photo : frameRect est le contain maximal centré dans chaque ouverture fournie, aux deux modes et sept viewports', () => {
+  const crt = loadCrtPacks(), { packs } = photoReferences();
+  for (const info of packs) for (const [width, height] of PHOTO_VIEWPORTS) {
+    const scale = Math.min(width / info.width, height / info.height);
+    const [x, y, aw, ah] = info.opening;
+    const opening = { left: (width - info.width * scale) / 2 + x * scale,
+      top: (height - info.height * scale) / 2 + y * scale, width: aw * scale, height: ah * scale };
+    for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
+      const raw = crt.frameRect(info.id, mode, width, height), r = rectEdges(raw);
+      const expectedWidth = Math.min(opening.width, opening.height * ratio), expectedHeight = expectedWidth / ratio;
+      const message = info.id + '/' + mode + '/' + width + '×' + height;
+      assert.deepEqual(Object.keys(raw).sort(), ['border', 'height', 'left', 'top', 'width']);
+      assert.equal(raw.border, 0, message + ' pas de bord fictif');
+      assert.ok(r.width > 0 && r.height > 0, message + ' fenêtre non vide');
+      closeNumber(r.width, expectedWidth, message + ' largeur maximale');
+      closeNumber(r.height, expectedHeight, message + ' hauteur maximale');
+      closeNumber(r.width / r.height, ratio, message + ' ratio vidéo');
+      closeNumber(r.left, opening.left + (opening.width - expectedWidth) / 2, message + ' left');
+      closeNumber(r.top, opening.top + (opening.height - expectedHeight) / 2, message + ' top');
+      assert.ok(r.left >= opening.left - .00001 && r.top >= opening.top - .00001
+        && r.left + r.width <= opening.left + opening.width + .00001
+        && r.top + r.height <= opening.top + opening.height + .00001, message + ' ouverture');
+      assert.ok(r.left >= -.00001 && r.top >= -.00001 && r.left + r.width <= width + .00001 && r.top + r.height <= height + .00001, message + ' viewport');
+    }
+  }
+});
+
+test('extension photo : photoInfo, ouvertures et hotspots bornés correspondent aux manifestes sans inventer des boutons', () => {
+  const crt = loadCrtPacks(), { manifest, generated, packs } = photoReferences();
+  assert.equal(typeof crt.photoInfo, 'function');
+  assert.equal(crt.photoInfo('not-a-pack'), null);
+  for (const pack of [...PHOTO_PACKS, ...NEW_PHOTO_PACKS]) {
+    const info = crt.photoInfo(pack), bytes = fs.readFileSync(localAsset(info.src));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', pack + ' PNG');
+    assert.equal(bytes.subarray(12, 16).toString('ascii'), 'IHDR');
+    assert.equal(bytes.readUInt32BE(16), info.width, pack + ' largeur native');
+    assert.equal(bytes.readUInt32BE(20), info.height, pack + ' hauteur native');
+    assert.ok(Number.isInteger(info.width) && info.width > 0 && Number.isInteger(info.height) && info.height > 0);
+    assert.equal(info.opening.length, 4);
+    const [x, y, w, h] = info.opening;
+    assert.ok(info.opening.every(Number.isFinite) && x >= 0 && y >= 0 && w > 0 && h > 0
+      && x + w <= info.width && y + h <= info.height, pack + ' ouverture native bornée');
+    assert.ok(Array.isArray(info.hotspots) && info.hotspots.length > 0, pack + ' commandes présentes');
+    for (const hotspot of info.hotspots) {
+      assert.ok(['x', 'y', 'width', 'height'].every(key => Number.isFinite(hotspot[key])));
+      assert.ok(hotspot.x >= 0 && hotspot.y >= 0 && hotspot.width > 0 && hotspot.height > 0
+        && hotspot.x + hotspot.width <= 100 + .00001 && hotspot.y + hotspot.height <= 100 + .00001, pack + ' hotspot borné');
+      assert.equal(typeof hotspot.label, 'string'); assert.ok(hotspot.label.trim());
+      assert.notEqual(Boolean(hotspot.action), Boolean(hotspot.key), pack + ' action OU potentiomètre');
+      if (hotspot.key) assert.ok(['phase', 'chroma', 'bright', 'contrast'].includes(hotspot.key));
+      if (hotspot.action) assert.ok(['power', 'mono', 'blue', 'underscan', 'scan', 'format', 'settings', 'wide', 'classic', 'hv', 'source-smpte'].includes(hotspot.action));
+    }
+  }
+  for (const expected of packs) {
+    const info = crt.photoInfo(expected.id);
+    assert.equal(info.src, expected.src); assert.equal(info.width, expected.width); assert.equal(info.height, expected.height);
+    assert.deepEqual(Array.from(info.opening), expected.opening, expected.id + ' ouverture issue de la référence');
+    assert.equal(info.hotspots.length, expected.hotspots.length, expected.id + ' aucun bouton supplémentaire');
+    for (const [i, hotspot] of Array.from(info.hotspots).entries()) {
+      const reference = expected.hotspots[i];
+      assert.equal(hotspot.label, reference.label);
+      assert.equal(hotspot.action, reference.action); assert.equal(hotspot.key, reference.key);
+      for (const key of ['x', 'y', 'width', 'height']) {
+        const divisor = expected.id === 'bvm20f1' ? 1 : (key === 'x' || key === 'width' ? expected.width : expected.height) / 100;
+        closeNumber(hotspot[key], reference[key] / divisor, expected.id + '/hotspot' + i + '/' + key);
+      }
+    }
+  }
+  assert.equal(generated.defaultMode, 'wide');
+  assert.equal(generated.hotspots.length, 14);
+  assert.deepEqual(generated.hotspots.filter(item => item.key).map(item => item.key).sort(), ['bright', 'chroma', 'contrast', 'phase']);
+  assert.equal(manifest.coordinateSystem, 'native-photo-pixels-top-left');
+  assert.equal(manifest.pathBase, 'project-root');
+  const originals = new Map(manifest.originals.map(item => [item.name, item]));
+  for (const info of manifest.packs) {
+    const original = originals.get(info.original); assert.ok(original, info.id + ' provenance utilisateur');
+    assert.equal(info.width, original.width); assert.equal(info.height, original.height);
+    assert.ok(info.geometryBasis && info.rgbPolicy, info.id + ' politique documentée');
+  }
+  for (const src of [...manifest.referenceSources, manifest.duplicateSource]) {
+    localAsset(src);
+    assert.ok(manifest.originals.some(item => item.src === src));
+    assert.ok(!manifest.packs.some(item => item.original === path.basename(src)), 'références et doublon ne créent pas de faux packs');
+  }
+});
+
+test('extension photo : les onze originaux restent vérifiés par leurs SHA-256, tailles et inventaire du manifeste', () => {
+  const { manifest } = photoReferences();
+  const validation = JSON.parse(fs.readFileSync(path.join(userPhotoDirectory, 'validation.json'), 'utf8'));
+  assert.equal(manifest.version, 1); assert.equal(manifest.originals.length, 11);
+  assert.equal(new Set(manifest.originals.map(item => item.name)).size, 11);
+  assert.equal(new Set(manifest.originals.map(item => item.src)).size, 11);
+  assert.equal(validation.ok, true); assert.equal(validation.originalCount, 11); assert.equal(validation.originals.length, 11);
+  assert.deepEqual(fs.readdirSync(path.join(userPhotoDirectory, 'originals')).sort(), manifest.originals.map(item => item.name).sort(), 'onze fichiers archivés, pas uniquement onze entrées JSON');
+  for (const original of manifest.originals) {
+    assert.equal(path.basename(original.src), original.name);
+    assert.match(original.src, /^assets\/crt-overlays\/sony-user-20261204\/originals\//);
+    assert.match(original.sha256, /^[a-f0-9]{64}$/);
+    const bytes = fs.readFileSync(localAsset(original.src));
+    assert.equal(bytes.length, original.bytes, original.name + ' taille originale');
+    assert.equal(sha256(bytes), original.sha256, original.name + ' SHA-256 original');
+    const proof = validation.originals.find(item => item.name === original.name);
+    assert.ok(proof, original.name + ' preuve de validation');
+    assert.equal(proof.sha256Verified, true); assert.equal(proof.bytes, bytes.length);
+  }
+});
+
+test('extension photo : les huit dérivés correspondent aux hashes de validation et aux ouvertures alpha/RGB certifiées', () => {
+  const { manifest } = photoReferences();
+  const validation = JSON.parse(fs.readFileSync(path.join(userPhotoDirectory, 'validation.json'), 'utf8'));
+  assert.equal(manifest.packs.length, 8); assert.equal(validation.packCount, 8); assert.equal(validation.packs.length, 8);
+  assert.deepEqual(validation.packs.map(item => item.id).sort(), manifest.packs.map(item => item.id).sort());
+  for (const info of manifest.packs) {
+    const proof = validation.packs.find(item => item.id === info.id);
+    assert.match(proof.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(sha256(fs.readFileSync(localAsset(info.src))), proof.sha256, info.id + ' PNG effectivement validé');
+    assert.equal(proof.width, info.width); assert.equal(proof.height, info.height);
+    assert.deepEqual(proof.opening, info.opening);
+    assert.equal(proof.safeRectangleAlphaMin, 0); assert.equal(proof.safeRectangleAlphaMax, 0);
+    assert.equal(proof.centerAlpha, 0); assert.equal(proof.rgbPreservedExactly, true);
+    if (proof.edgeRefinement) {
+      assert.equal(proof.edgeRefinement.residualPixelsAfter, 0);
+      assert.equal(proof.edgeRefinement.componentTouchesSearchBoundary, false);
+    }
+  }
+});
+
+test('extension photo : bvm20mask est exactement le BVM20MASKF fourni, sans réencodage ni retouche alpha', () => {
+  const { manifest } = photoReferences(), info = manifest.packs.find(item => item.id === 'bvm20mask');
+  assert.ok(info);
+  assert.equal(info.original, 'BVM20MASKF.png'); assert.equal(info.cutoutShape, 'original-alpha');
+  assert.equal(info.rgbPolicy, 'original-file-byte-identical');
+  assert.equal(info.maskSource, 'assets/crt-overlays/sony-user-20261204/originals/BVM20MASKF.png');
+  const bytes = fs.readFileSync(localAsset(info.src)), original = fs.readFileSync(localAsset(info.maskSource));
+  assert.deepEqual(bytes, original, 'égalité binaire, pas seulement dimensions ou apparence');
+  assert.equal(sha256(bytes), 'e63322f9ef83502c4f5d9786830d7717422d9f68c4440051bfd4c1dcbdd596a0');
 });

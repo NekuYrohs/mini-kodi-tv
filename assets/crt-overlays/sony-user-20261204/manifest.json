@@ -1,0 +1,1561 @@
+{
+  "version": 1,
+  "coordinateSystem": "native-photo-pixels-top-left",
+  "pathBase": "project-root",
+  "packs": [
+    {
+      "id": "pvm2950",
+      "name": "Sony PVM-2950QM — face studio",
+      "src": "assets/crt-overlays/sony-user-20261204/pvm2950.png",
+      "width": 1920,
+      "height": 1613,
+      "original": "SonyPVM-2950QM_Front-1920x1613.jpg",
+      "opening": [
+        254,
+        324,
+        1412,
+        1059
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        236,
+        315,
+        1449,
+        1093,
+        24
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          960,
+          317
+        ],
+        [
+          249,
+          318
+        ],
+        [
+          247,
+          321
+        ],
+        [
+          245,
+          326
+        ],
+        [
+          245,
+          348
+        ],
+        [
+          238,
+          398
+        ],
+        [
+          242,
+          650
+        ],
+        [
+          243,
+          862
+        ],
+        [
+          244,
+          1150
+        ],
+        [
+          245,
+          1326
+        ],
+        [
+          245,
+          1376
+        ],
+        [
+          250,
+          1384
+        ],
+        [
+          270,
+          1390
+        ],
+        [
+          360,
+          1394
+        ],
+        [
+          481,
+          1398
+        ],
+        [
+          625,
+          1401
+        ],
+        [
+          734,
+          1403
+        ],
+        [
+          960,
+          1405
+        ],
+        [
+          963,
+          1405
+        ],
+        [
+          1262,
+          1403
+        ],
+        [
+          1340,
+          1401
+        ],
+        [
+          1470,
+          1398
+        ],
+        [
+          1585,
+          1394
+        ],
+        [
+          1658,
+          1390
+        ],
+        [
+          1670,
+          1384
+        ],
+        [
+          1675,
+          1376
+        ],
+        [
+          1676,
+          1326
+        ],
+        [
+          1678,
+          1150
+        ],
+        [
+          1680,
+          862
+        ],
+        [
+          1681,
+          650
+        ],
+        [
+          1682,
+          398
+        ],
+        [
+          1679,
+          348
+        ],
+        [
+          1678,
+          326
+        ],
+        [
+          1676,
+          321
+        ],
+        [
+          1670,
+          318
+        ],
+        [
+          963,
+          317
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": null,
+      "hotspots": [
+        {
+          "action": "power",
+          "x": 1784,
+          "y": 374,
+          "width": 64,
+          "height": 56,
+          "label": "POWER"
+        },
+        {
+          "action": "settings",
+          "x": 1760,
+          "y": 510,
+          "width": 116,
+          "height": 96,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 334667,
+      "exteriorPolicy": "near-white-border-connected-only",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "pvm2950ears",
+      "name": "Sony PVM-2950QM — oreilles de rack",
+      "src": "assets/crt-overlays/sony-user-20261204/pvm2950ears.png",
+      "width": 1920,
+      "height": 1198,
+      "original": "SonyPVM-2950QM_Front_Ears_B-1920x1198.jpg",
+      "opening": [
+        436,
+        241,
+        1048,
+        786
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        422,
+        233,
+        1077,
+        814,
+        20
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          958,
+          235
+        ],
+        [
+          432,
+          236
+        ],
+        [
+          430,
+          239
+        ],
+        [
+          429,
+          244
+        ],
+        [
+          429,
+          266
+        ],
+        [
+          424,
+          316
+        ],
+        [
+          427,
+          500
+        ],
+        [
+          428,
+          640
+        ],
+        [
+          429,
+          965
+        ],
+        [
+          429,
+          1015
+        ],
+        [
+          429,
+          1029
+        ],
+        [
+          485,
+          1033
+        ],
+        [
+          567,
+          1037
+        ],
+        [
+          680,
+          1040
+        ],
+        [
+          799,
+          1042
+        ],
+        [
+          959,
+          1044
+        ],
+        [
+          963,
+          1044
+        ],
+        [
+          1180,
+          1042
+        ],
+        [
+          1255,
+          1040
+        ],
+        [
+          1374,
+          1037
+        ],
+        [
+          1442,
+          1033
+        ],
+        [
+          1491,
+          1029
+        ],
+        [
+          1492,
+          1015
+        ],
+        [
+          1492,
+          965
+        ],
+        [
+          1494,
+          640
+        ],
+        [
+          1495,
+          500
+        ],
+        [
+          1496,
+          316
+        ],
+        [
+          1495,
+          266
+        ],
+        [
+          1493,
+          244
+        ],
+        [
+          1492,
+          239
+        ],
+        [
+          1486,
+          236
+        ],
+        [
+          962,
+          235
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": null,
+      "hotspots": [
+        {
+          "action": "power",
+          "x": 1572,
+          "y": 274,
+          "width": 64,
+          "height": 56,
+          "label": "POWER"
+        },
+        {
+          "action": "settings",
+          "x": 1558,
+          "y": 384,
+          "width": 108,
+          "height": 88,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 480851,
+      "exteriorPolicy": "near-white-border-connected-only",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "pvmphoto20",
+      "name": "Sony PVM 20 — face studio",
+      "src": "assets/crt-overlays/sony-user-20261204/pvmphoto20.png",
+      "width": 1920,
+      "height": 1867,
+      "original": "Sony_PVM20_front-1920x1867.jpg",
+      "opening": [
+        272,
+        374,
+        1384,
+        1038
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        212,
+        366,
+        1503,
+        1075,
+        34
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          960,
+          368
+        ],
+        [
+          492,
+          369
+        ],
+        [
+          232,
+          371
+        ],
+        [
+          229,
+          375
+        ],
+        [
+          219,
+          379
+        ],
+        [
+          219,
+          405
+        ],
+        [
+          220,
+          455
+        ],
+        [
+          214,
+          906
+        ],
+        [
+          216,
+          1200
+        ],
+        [
+          217,
+          1358
+        ],
+        [
+          217,
+          1388
+        ],
+        [
+          221,
+          1408
+        ],
+        [
+          248,
+          1413
+        ],
+        [
+          288,
+          1416
+        ],
+        [
+          330,
+          1419
+        ],
+        [
+          384,
+          1422
+        ],
+        [
+          441,
+          1425
+        ],
+        [
+          503,
+          1428
+        ],
+        [
+          581,
+          1431
+        ],
+        [
+          689,
+          1434
+        ],
+        [
+          941,
+          1437
+        ],
+        [
+          969,
+          1438
+        ],
+        [
+          973,
+          1438
+        ],
+        [
+          1008,
+          1437
+        ],
+        [
+          1247,
+          1434
+        ],
+        [
+          1346,
+          1431
+        ],
+        [
+          1420,
+          1428
+        ],
+        [
+          1480,
+          1425
+        ],
+        [
+          1536,
+          1422
+        ],
+        [
+          1588,
+          1419
+        ],
+        [
+          1629,
+          1416
+        ],
+        [
+          1676,
+          1413
+        ],
+        [
+          1704,
+          1408
+        ],
+        [
+          1710,
+          1388
+        ],
+        [
+          1711,
+          1358
+        ],
+        [
+          1712,
+          1200
+        ],
+        [
+          1710,
+          906
+        ],
+        [
+          1703,
+          455
+        ],
+        [
+          1703,
+          405
+        ],
+        [
+          1702,
+          379
+        ],
+        [
+          1702,
+          375
+        ],
+        [
+          1691,
+          371
+        ],
+        [
+          1689,
+          369
+        ],
+        [
+          963,
+          368
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": null,
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 770,
+          "y": 1648,
+          "width": 900,
+          "height": 132,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 477296,
+      "exteriorPolicy": "near-white-border-connected-only",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "pvmwooddark",
+      "name": "Sony PVM — photo sombre, décor conservé",
+      "src": "assets/crt-overlays/sony-user-20261204/pvmwooddark.png",
+      "width": 1366,
+      "height": 768,
+      "original": "image.jpg",
+      "opening": [
+        342,
+        104,
+        680,
+        510
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        333,
+        89,
+        698,
+        541,
+        24
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          680,
+          91
+        ],
+        [
+          545,
+          94
+        ],
+        [
+          421,
+          97
+        ],
+        [
+          355,
+          100
+        ],
+        [
+          337,
+          102
+        ],
+        [
+          335,
+          110
+        ],
+        [
+          336,
+          144
+        ],
+        [
+          336,
+          300
+        ],
+        [
+          335,
+          500
+        ],
+        [
+          335,
+          598
+        ],
+        [
+          335,
+          612
+        ],
+        [
+          342,
+          617
+        ],
+        [
+          356,
+          620
+        ],
+        [
+          420,
+          623
+        ],
+        [
+          523,
+          625
+        ],
+        [
+          675,
+          627
+        ],
+        [
+          689,
+          627
+        ],
+        [
+          840,
+          625
+        ],
+        [
+          945,
+          623
+        ],
+        [
+          1008,
+          620
+        ],
+        [
+          1020,
+          617
+        ],
+        [
+          1028,
+          612
+        ],
+        [
+          1028,
+          598
+        ],
+        [
+          1028,
+          500
+        ],
+        [
+          1028,
+          300
+        ],
+        [
+          1028,
+          144
+        ],
+        [
+          1028,
+          110
+        ],
+        [
+          1027,
+          102
+        ],
+        [
+          1010,
+          100
+        ],
+        [
+          943,
+          97
+        ],
+        [
+          819,
+          94
+        ],
+        [
+          684,
+          91
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": null,
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 300,
+          "y": 727,
+          "width": 780,
+          "height": 41,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 0,
+      "exteriorPolicy": "original-scene-preserved",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "pvmwood",
+      "name": "Sony PVM — photo sur table en bois",
+      "src": "assets/crt-overlays/sony-user-20261204/pvmwood.png",
+      "width": 1920,
+      "height": 1080,
+      "original": "o223c_sonycrt.jpg",
+      "opening": [
+        483,
+        78,
+        948,
+        711
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        469,
+        61,
+        981,
+        745,
+        26
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          956,
+          63
+        ],
+        [
+          800,
+          65
+        ],
+        [
+          650,
+          68
+        ],
+        [
+          520,
+          73
+        ],
+        [
+          482,
+          78
+        ],
+        [
+          477,
+          84
+        ],
+        [
+          474,
+          115
+        ],
+        [
+          472,
+          200
+        ],
+        [
+          471,
+          434
+        ],
+        [
+          472,
+          650
+        ],
+        [
+          474,
+          724
+        ],
+        [
+          475,
+          754
+        ],
+        [
+          477,
+          774
+        ],
+        [
+          485,
+          788
+        ],
+        [
+          565,
+          794
+        ],
+        [
+          700,
+          798
+        ],
+        [
+          850,
+          801
+        ],
+        [
+          954,
+          803
+        ],
+        [
+          958,
+          803
+        ],
+        [
+          1060,
+          801
+        ],
+        [
+          1225,
+          798
+        ],
+        [
+          1350,
+          794
+        ],
+        [
+          1430,
+          788
+        ],
+        [
+          1437,
+          774
+        ],
+        [
+          1439,
+          754
+        ],
+        [
+          1441,
+          724
+        ],
+        [
+          1443,
+          650
+        ],
+        [
+          1447,
+          434
+        ],
+        [
+          1444,
+          200
+        ],
+        [
+          1440,
+          115
+        ],
+        [
+          1438,
+          84
+        ],
+        [
+          1434,
+          78
+        ],
+        [
+          1390,
+          73
+        ],
+        [
+          1270,
+          68
+        ],
+        [
+          1120,
+          65
+        ],
+        [
+          959,
+          63
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": {
+        "method": "isolated-glass-component-union-no-dilation",
+        "bounds": [
+          455,
+          55,
+          1460,
+          810
+        ],
+        "grayscaleThreshold": 20,
+        "componentPixels": 710579,
+        "formerlyResidualPixels": 7423,
+        "residualPixelsAfter": 0,
+        "componentTouchesSearchBoundary": false
+      },
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 450,
+          "y": 950,
+          "width": 1040,
+          "height": 90,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 0,
+      "exteriorPolicy": "original-scene-preserved",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "nesretro",
+      "name": "Sony CRT — photo avec Nintendo NES",
+      "src": "assets/crt-overlays/sony-user-20261204/nesretro.png",
+      "width": 1920,
+      "height": 1080,
+      "original": "Nintendo_Entertainment_System_v1.2.jpg",
+      "opening": [
+        495,
+        178,
+        712,
+        534
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        465,
+        162,
+        777,
+        577,
+        44
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          850,
+          164
+        ],
+        [
+          726,
+          166
+        ],
+        [
+          610,
+          169
+        ],
+        [
+          540,
+          172
+        ],
+        [
+          508,
+          174
+        ],
+        [
+          491,
+          178
+        ],
+        [
+          487,
+          182
+        ],
+        [
+          481,
+          196
+        ],
+        [
+          477,
+          216
+        ],
+        [
+          475,
+          246
+        ],
+        [
+          468,
+          350
+        ],
+        [
+          467,
+          451
+        ],
+        [
+          470,
+          550
+        ],
+        [
+          475,
+          657
+        ],
+        [
+          479,
+          687
+        ],
+        [
+          490,
+          707
+        ],
+        [
+          502,
+          716
+        ],
+        [
+          513,
+          721
+        ],
+        [
+          550,
+          725
+        ],
+        [
+          609,
+          729
+        ],
+        [
+          675,
+          732
+        ],
+        [
+          721,
+          734
+        ],
+        [
+          849,
+          736
+        ],
+        [
+          853,
+          736
+        ],
+        [
+          941,
+          734
+        ],
+        [
+          1000,
+          732
+        ],
+        [
+          1077,
+          729
+        ],
+        [
+          1140,
+          725
+        ],
+        [
+          1185,
+          721
+        ],
+        [
+          1199,
+          716
+        ],
+        [
+          1213,
+          707
+        ],
+        [
+          1224,
+          687
+        ],
+        [
+          1232,
+          657
+        ],
+        [
+          1237,
+          550
+        ],
+        [
+          1239,
+          451
+        ],
+        [
+          1237,
+          350
+        ],
+        [
+          1230,
+          246
+        ],
+        [
+          1227,
+          216
+        ],
+        [
+          1223,
+          196
+        ],
+        [
+          1213,
+          182
+        ],
+        [
+          1207,
+          178
+        ],
+        [
+          1186,
+          174
+        ],
+        [
+          1155,
+          172
+        ],
+        [
+          1080,
+          169
+        ],
+        [
+          982,
+          166
+        ],
+        [
+          854,
+          164
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": {
+        "method": "isolated-glass-component-union-no-dilation",
+        "bounds": [
+          450,
+          155,
+          1250,
+          745
+        ],
+        "grayscaleThreshold": 70,
+        "componentPixels": 426898,
+        "formerlyResidualPixels": 4886,
+        "residualPixelsAfter": 0,
+        "componentTouchesSearchBoundary": false
+      },
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 1280,
+          "y": 180,
+          "width": 210,
+          "height": 170,
+          "label": "CONTROL"
+        },
+        {
+          "action": "power",
+          "x": 1420,
+          "y": 722,
+          "width": 80,
+          "height": 60,
+          "label": "POWER"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 0,
+      "exteriorPolicy": "original-scene-preserved",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "pvmneutral",
+      "name": "Sony PVM — photo neutre",
+      "src": "assets/crt-overlays/sony-user-20261204/pvmneutral.png",
+      "width": 1920,
+      "height": 1080,
+      "original": "undefined-Imgur.jpg",
+      "opening": [
+        518,
+        207,
+        888,
+        666
+      ],
+      "openingAspect": "4:3",
+      "cutout": [
+        492,
+        183,
+        939,
+        717,
+        30
+      ],
+      "cutoutShape": "photo-edge-polygon",
+      "cutoutOutline": [
+        [
+          958,
+          185
+        ],
+        [
+          752,
+          188
+        ],
+        [
+          633,
+          193
+        ],
+        [
+          560,
+          198
+        ],
+        [
+          529,
+          201
+        ],
+        [
+          500,
+          208
+        ],
+        [
+          495,
+          215
+        ],
+        [
+          494,
+          300
+        ],
+        [
+          494,
+          541
+        ],
+        [
+          494,
+          818
+        ],
+        [
+          494,
+          848
+        ],
+        [
+          494,
+          868
+        ],
+        [
+          502,
+          875
+        ],
+        [
+          536,
+          882
+        ],
+        [
+          590,
+          887
+        ],
+        [
+          647,
+          890
+        ],
+        [
+          720,
+          893
+        ],
+        [
+          789,
+          895
+        ],
+        [
+          941,
+          897
+        ],
+        [
+          945,
+          897
+        ],
+        [
+          1068,
+          895
+        ],
+        [
+          1150,
+          893
+        ],
+        [
+          1224,
+          890
+        ],
+        [
+          1280,
+          887
+        ],
+        [
+          1347,
+          882
+        ],
+        [
+          1406,
+          875
+        ],
+        [
+          1427,
+          868
+        ],
+        [
+          1427,
+          848
+        ],
+        [
+          1427,
+          818
+        ],
+        [
+          1428,
+          541
+        ],
+        [
+          1428,
+          300
+        ],
+        [
+          1427,
+          215
+        ],
+        [
+          1427,
+          208
+        ],
+        [
+          1426,
+          201
+        ],
+        [
+          1410,
+          198
+        ],
+        [
+          1314,
+          193
+        ],
+        [
+          1202,
+          188
+        ],
+        [
+          962,
+          185
+        ]
+      ],
+      "cutoutRadiusIsIndicative": true,
+      "edgeRefinement": null,
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 730,
+          "y": 1048,
+          "width": 610,
+          "height": 32,
+          "label": "CONTROL"
+        }
+      ],
+      "exteriorWhiteRemovedPixels": 0,
+      "exteriorPolicy": "original-scene-preserved",
+      "rgbPolicy": "source-decoded-RGB-unchanged; alpha-only",
+      "geometryBasis": "user-supplied-photo-coordinates-and-numerical-RGB-profiles"
+    },
+    {
+      "id": "bvm20mask",
+      "name": "BVM20MASKF — masque fourni",
+      "src": "assets/crt-overlays/sony-user-20261204/bvm20mask.png",
+      "width": 1200,
+      "height": 900,
+      "original": "BVM20MASKF.png",
+      "opening": [
+        296,
+        291,
+        592,
+        333
+      ],
+      "openingAspect": "16:9",
+      "cutout": [
+        282,
+        282,
+        620,
+        352,
+        0
+      ],
+      "cutoutShape": "original-alpha",
+      "hotspots": [
+        {
+          "action": "settings",
+          "x": 430,
+          "y": 815,
+          "width": 340,
+          "height": 50,
+          "label": "Pupitre Image · B"
+        }
+      ],
+      "maskSource": "assets/crt-overlays/sony-user-20261204/originals/BVM20MASKF.png",
+      "maskUsage": "Masque source conservé pour un futur BVM ; ne pas déformer ni le présenter comme une photographie de BVM.",
+      "rgbPolicy": "original-file-byte-identical",
+      "geometryBasis": "original-alpha-measurement"
+    }
+  ],
+  "originals": [
+    {
+      "name": "SonyPVM-2950QM_Front-1920x1613.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/SonyPVM-2950QM_Front-1920x1613.jpg",
+      "sha256": "852b17053cb032e64909db08855656320642ccf1b800268c9637ca9798af6eef",
+      "bytes": 418330,
+      "width": 1920,
+      "height": 1613,
+      "mode": "RGB"
+    },
+    {
+      "name": "SonyPVM-2950QM_Front_Ears_B-1920x1198.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/SonyPVM-2950QM_Front_Ears_B-1920x1198.jpg",
+      "sha256": "7da6fc4fc05d89519ccde24d75a5ee5821f0fad17a2e46320012a4030053b699",
+      "bytes": 354546,
+      "width": 1920,
+      "height": 1198,
+      "mode": "RGB"
+    },
+    {
+      "name": "Sony_PVM20_front-1920x1867.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/Sony_PVM20_front-1920x1867.jpg",
+      "sha256": "4f44cc1581514a8214819e1eac8a35270275f5b2452ce84ae5e241cb9bbb346a",
+      "bytes": 415661,
+      "width": 1920,
+      "height": 1867,
+      "mode": "RGB"
+    },
+    {
+      "name": "image.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/image.jpg",
+      "sha256": "e2e183f2c14334c5629fd66a40ab46ef2b51774c5e80dafc113d3641842942b4",
+      "bytes": 387422,
+      "width": 1366,
+      "height": 768,
+      "mode": "RGB"
+    },
+    {
+      "name": "o223c_sonycrt.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/o223c_sonycrt.jpg",
+      "sha256": "8ee0bc9fc74d98140a755ef4f4ef3830c2c52034040c440cf269f2fbdfdf3dee",
+      "bytes": 411767,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGB"
+    },
+    {
+      "name": "Nintendo_Entertainment_System_v1.2.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/Nintendo_Entertainment_System_v1.2.jpg",
+      "sha256": "52b86e530081e9732e897d8d9ab527532813742fa5139626de3aa2dd3e87861c",
+      "bytes": 980824,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGB"
+    },
+    {
+      "name": "undefined-Imgur.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/undefined-Imgur.jpg",
+      "sha256": "62829f3596a1b74bd81af0f6f40caf9a55f65a2ac6682429e2f2ed3896d73b18",
+      "bytes": 318062,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGB"
+    },
+    {
+      "name": "BVM20MASKF.png",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/BVM20MASKF.png",
+      "sha256": "e63322f9ef83502c4f5d9786830d7717422d9f68c4440051bfd4c1dcbdd596a0",
+      "bytes": 218634,
+      "width": 1200,
+      "height": 900,
+      "mode": "RGBA"
+    },
+    {
+      "name": "a03f70c4605193460dcac0e8e9cb24be9f208b70-308001.jpeg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/a03f70c4605193460dcac0e8e9cb24be9f208b70-308001.jpeg",
+      "sha256": "94987a627c5a5e41969f81110a03b1b19e2f0af37e4e431ebb133fb3d06135f2",
+      "bytes": 20622,
+      "width": 256,
+      "height": 154,
+      "mode": "RGB"
+    },
+    {
+      "name": "fd99ecf62844fb9fe9de506a4052b07e38c4432b-99187474sony-bvm-a20f1u-20-hd-broadcast-video-monitor-ebay.jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/fd99ecf62844fb9fe9de506a4052b07e38c4432b-99187474sony-bvm-a20f1u-20-hd-broadcast-video-monitor-ebay.jpg",
+      "sha256": "5b6733b871e8a962fcf670d52d28e60c5ced58a01e88ea815c324b98ed259615",
+      "bytes": 39162,
+      "width": 256,
+      "height": 218,
+      "mode": "RGB"
+    },
+    {
+      "name": "Nintendo_Entertainment_System_v1.2(1).jpg",
+      "src": "assets/crt-overlays/sony-user-20261204/originals/Nintendo_Entertainment_System_v1.2(1).jpg",
+      "sha256": "52b86e530081e9732e897d8d9ab527532813742fa5139626de3aa2dd3e87861c",
+      "bytes": 980824,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGB"
+    }
+  ],
+  "notes": [
+    "Sources fournies par l’utilisateur. Aucun téléchargement, aucune génération créative, aucune licence supposée.",
+    "Aucune image jointe n’a été rouverte avec read/file ; traitement uniquement par dimensions, alpha et profils numériques.",
+    "Les onze originaux, dont deux petites références BVM et le doublon NES, sont copiés octet pour octet.",
+    "Huit options uniques : sept photographies et le masque BVM20MASKF. Le doublon NES et les références BVM ne créent pas d’options supplémentaires.",
+    "Aucun étirement, recadrage, ajout de texte, retouche de couleur ni réétiquetage. Tous les pixels RGB décodés des photos sont inchangés, même sous alpha nul.",
+    "Les polygones arrondis suivent des limites relevées numériquement. cutout contient une enveloppe et un rayon indicatif ; cutoutOutline et le PNG alpha font foi.",
+    "opening est un rectangle intérieur intégralement alpha=0, au ratio 4:3 pour les photos et 16:9 pour BVM20MASKF. Placer la vidéo en contain, jamais stretch.",
+    "Les décors bois et Nintendo, le corps des appareils et les inscriptions restent ceux de la photographie.",
+    "NES et bois : union alpha avec le verre clair isolé par son joint sombre, sans dilatation ; contrôle final de zéro pixel de verre clair résiduel. edgeRefinement détaille ce complément au polygone.",
+    "Sur les trois fonds studio, suppression conservatrice du seul blanc quasi neutre connecté aux bords ; les blancs fermés, notamment les trous de poignée, sont conservés.",
+    "Les contrôles ne sont placés que dans les bandes connues. Aucun emplacement de potentiomètre ou POWER non confirmé n’est inventé ; les contrôles restants relèvent du dock accessible par B.",
+    "pvmneutral : bande CONTROL partiellement hors photo, hotspot limité aux 32 derniers pixels visibles. Aucun bouton inférieur hors champ reconstitué.",
+    "Le masque BVM possède déjà un trou central et un extérieur transparents. Le dérivé bvm20mask.png est identique octet pour octet au PNG fourni.",
+    "La zone BVM approximative y=642 n’est pas transparente dans la source. Le rectangle 16:9 sûr est calculé dans le véritable trou alpha, sans modifier le masque.",
+    "Les identités PVM photographiées restent PVM ; le seul pack BVM est explicitement le masque fourni, pas une fausse photo de BVM.",
+    "Géométrie affinée sans validation visuelle : un éventuel ajustement fin doit modifier les coordonnées du script, jamais recréer ou repeindre les photographies."
+  ],
+  "referenceSources": [
+    "assets/crt-overlays/sony-user-20261204/originals/a03f70c4605193460dcac0e8e9cb24be9f208b70-308001.jpeg",
+    "assets/crt-overlays/sony-user-20261204/originals/fd99ecf62844fb9fe9de506a4052b07e38c4432b-99187474sony-bvm-a20f1u-20-hd-broadcast-video-monitor-ebay.jpg"
+  ],
+  "duplicateSource": "assets/crt-overlays/sony-user-20261204/originals/Nintendo_Entertainment_System_v1.2(1).jpg"
+}

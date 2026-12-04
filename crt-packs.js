@@ -13,12 +13,23 @@
     {id:'pvm20',name:'Sony PVM-20L5 · Studio RGB',label:'SONY PVM-20L5 / STUDIO RGB',mask:'aperture',filter:'contrast(1.02)',intensity:30,pitch:3},
     {id:'kv29',name:'Sony Trinitron KV-29 · Salon 90s',label:'SONY TRINITRON / KV-29 · 90s',mask:'aperture',filter:'contrast(1.03) saturate(1.03)',intensity:25,pitch:3},
     {id:'bvm1310',name:'Sony BVM-1310 · PNG Standard fourni',label:'SONY BVM-1310 / LOONY555 · STANDARD',mask:'aperture',filter:'',intensity:25,pitch:2},
-    {id:'bvm1310slim',name:'Sony BVM-1310 · PNG Slimframe fourni',label:'SONY BVM-1310 / LOONY555 · SLIMFRAME',mask:'aperture',filter:'',intensity:25,pitch:2}
+    {id:'bvm1310slim',name:'Sony BVM-1310 · PNG Slimframe fourni',label:'SONY BVM-1310 / LOONY555 · SLIMFRAME',mask:'aperture',filter:'',intensity:25,pitch:2},
+    {"id":"bvm20f1","name":"Sony BVM-20F1E · Réalisme interactif","label":"BVM-20F1E / HR TRINITRON · ADAPTATION","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"wide"},
+    {"id":"pvm2950","name":"Sony PVM-2950QM — face studio","label":"Sony PVM-2950QM — face studio","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"pvm2950ears","name":"Sony PVM-2950QM — oreilles de rack","label":"Sony PVM-2950QM — oreilles de rack","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"pvmphoto20","name":"Sony PVM 20 — face studio","label":"Sony PVM 20 — face studio","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"pvmwooddark","name":"Sony PVM — photo sombre, décor conservé","label":"Sony PVM — photo sombre, décor conservé","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"pvmwood","name":"Sony PVM — photo sur table en bois","label":"Sony PVM — photo sur table en bois","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"nesretro","name":"Sony CRT — photo avec Nintendo NES","label":"Sony CRT — photo avec Nintendo NES","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"pvmneutral","name":"Sony PVM — photo neutre","label":"Sony PVM — photo neutre","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
+    {"id":"bvm20mask","name":"BVM20MASKF — masque fourni","label":"BVM20MASKF — masque fourni","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"wide"}
   ];
   function preset(id){for(var i=0;i<catalog.length;i++)if(catalog[i].id===id)return catalog[i];return catalog[0]}
   function classicPack(id){return id==='bvm20'||id==='pvm20'||id==='kv29'}
-  function photoPack(id){return id==='bvm1310'||id==='bvm1310slim'}
-  function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),scale=Math.min(w/1920,h/1080);return {left:(w-1920*scale)/2,top:(h-1080*scale)/2,width:1920*scale,height:1080*scale}}
+  var photos={"bvm1310":{"width":1920,"height":1080,"opening":[261,65,1402,942],"src":"assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Standard.png","hotspots":[{"action":"power","x":92.8,"y":11.3,"width":2.4,"height":3.4,"label":"POWER : image et son"},{"action":"mono","x":94.8,"y":31.3,"width":2.4,"height":3.4,"label":"Mono"},{"action":"blue","x":4.6,"y":69.7,"width":2.4,"height":3.4,"label":"Blue Only"},{"action":"underscan","x":4.6,"y":34.9,"width":2.4,"height":3.4,"label":"Underscan"},{"action":"scan","x":4.6,"y":40.3,"width":2.4,"height":3.4,"label":"Scanlines"},{"action":"format","x":4.6,"y":45.0,"width":2.4,"height":3.4,"label":"Format 4:3 / 16:9"},{"action":"settings","x":4.6,"y":25.1,"width":2.4,"height":3.4,"label":"Pupitre Image · B"},{"key":"contrast","x":90.4,"y":43.9,"width":5,"height":7.4,"label":"Contrast"},{"key":"bright","x":90.4,"y":54.099999999999994,"width":5,"height":7.4,"label":"Brightness"},{"key":"chroma","x":90.4,"y":64.0,"width":5,"height":7.4,"label":"Chroma"},{"key":"phase","x":90.4,"y":73.89999999999999,"width":5,"height":7.4,"label":"Phase"}]},"bvm1310slim":{"width":1920,"height":1080,"opening":[261,26,1402,1019],"src":"assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Slimframe.png","hotspots":[{"action":"power","x":92.8,"y":11.3,"width":2.4,"height":3.4,"label":"POWER : image et son"},{"action":"mono","x":94.8,"y":31.3,"width":2.4,"height":3.4,"label":"Mono"},{"action":"blue","x":4.6,"y":69.7,"width":2.4,"height":3.4,"label":"Blue Only"},{"action":"underscan","x":4.6,"y":34.9,"width":2.4,"height":3.4,"label":"Underscan"},{"action":"scan","x":4.6,"y":40.3,"width":2.4,"height":3.4,"label":"Scanlines"},{"action":"format","x":4.6,"y":45.0,"width":2.4,"height":3.4,"label":"Format 4:3 / 16:9"},{"action":"settings","x":4.6,"y":25.1,"width":2.4,"height":3.4,"label":"Pupitre Image · B"},{"key":"contrast","x":90.4,"y":43.9,"width":5,"height":7.4,"label":"Contrast"},{"key":"bright","x":90.4,"y":54.099999999999994,"width":5,"height":7.4,"label":"Brightness"},{"key":"chroma","x":90.4,"y":64.0,"width":5,"height":7.4,"label":"Chroma"},{"key":"phase","x":90.4,"y":73.89999999999999,"width":5,"height":7.4,"label":"Phase"}]},"bvm20f1":{"width":1920,"height":1080,"opening":[363,208,1193,540],"src":"assets/crt-overlays/bvm20f1-generated/bvm20f1.png","hotspots":[{"action":"wide","x":15.980113636363635,"y":83.71212121212122,"width":2.272727272727273,"height":3.535353535353535,"label":"Format 16:9"},{"action":"scan","x":19.211647727272727,"y":83.71212121212122,"width":2.272727272727273,"height":3.535353535353535,"label":"Scanlines"},{"action":"underscan","x":22.443181818181817,"y":83.71212121212122,"width":2.272727272727273,"height":3.535353535353535,"label":"Underscan"},{"action":"hv","x":25.603693181818183,"y":83.71212121212122,"width":2.272727272727273,"height":3.535353535353535,"label":"H/V Delay"},{"action":"classic","x":15.980113636363635,"y":90.40404040404042,"width":2.272727272727273,"height":3.535353535353535,"label":"Format 4:3"},{"action":"blue","x":19.211647727272727,"y":90.40404040404042,"width":2.272727272727273,"height":3.535353535353535,"label":"Blue Only"},{"action":"mono","x":22.443181818181817,"y":90.40404040404042,"width":2.272727272727273,"height":3.535353535353535,"label":"Mono"},{"action":"source-smpte","x":25.603693181818183,"y":90.40404040404042,"width":2.272727272727273,"height":3.535353535353535,"label":"Mire SMPTE"},{"action":"power","x":80.61079545454545,"y":86.80555555555556,"width":2.272727272727273,"height":3.535353535353535,"label":"POWER : image et son"},{"action":"settings","x":69.17613636363636,"y":89.77272727272727,"width":2.272727272727273,"height":3.535353535353535,"label":"Pupitre Image · B"},{"key":"phase","x":35.86647727272727,"y":84.59595959595958,"width":4.261363636363636,"height":7.575757575757576,"label":"Phase"},{"key":"chroma","x":42.96875,"y":84.59595959595958,"width":4.261363636363636,"height":7.575757575757576,"label":"Chroma"},{"key":"bright","x":50.07102272727273,"y":84.59595959595958,"width":4.261363636363636,"height":7.575757575757576,"label":"Brightness"},{"key":"contrast","x":57.35085227272727,"y":84.59595959595958,"width":4.261363636363636,"height":7.575757575757576,"label":"Contrast"}]},"pvm2950":{"width":1920,"height":1613,"opening":[254,324,1412,1059],"src":"assets/crt-overlays/sony-user-20261204/pvm2950.png","hotspots":[{"action":"power","x":92.91666666666667,"y":23.186608803471792,"width":3.3333333333333335,"height":3.47179169249845,"label":"POWER"},{"action":"settings","x":91.66666666666666,"y":31.61810291382517,"width":6.041666666666667,"height":5.951642901425915,"label":"CONTROL"}]},"pvm2950ears":{"width":1920,"height":1198,"opening":[436,241,1048,786],"src":"assets/crt-overlays/sony-user-20261204/pvm2950ears.png","hotspots":[{"action":"power","x":81.875,"y":22.871452420701168,"width":3.3333333333333335,"height":4.674457429048414,"label":"POWER"},{"action":"settings","x":81.14583333333333,"y":32.053422370617696,"width":5.625,"height":7.345575959933222,"label":"CONTROL"}]},"pvmphoto20":{"width":1920,"height":1867,"opening":[272,374,1384,1038],"src":"assets/crt-overlays/sony-user-20261204/pvmphoto20.png","hotspots":[{"action":"settings","x":40.10416666666667,"y":88.26995179432244,"width":46.875,"height":7.070166041778254,"label":"CONTROL"}]},"pvmwooddark":{"width":1366,"height":768,"opening":[342,104,680,510],"src":"assets/crt-overlays/sony-user-20261204/pvmwooddark.png","hotspots":[{"action":"settings","x":21.96193265007321,"y":94.66145833333334,"width":57.10102489019033,"height":5.338541666666666,"label":"CONTROL"}]},"pvmwood":{"width":1920,"height":1080,"opening":[483,78,948,711],"src":"assets/crt-overlays/sony-user-20261204/pvmwood.png","hotspots":[{"action":"settings","x":23.4375,"y":87.96296296296296,"width":54.166666666666664,"height":8.333333333333332,"label":"CONTROL"}]},"nesretro":{"width":1920,"height":1080,"opening":[495,178,712,534],"src":"assets/crt-overlays/sony-user-20261204/nesretro.png","hotspots":[{"action":"settings","x":66.66666666666666,"y":16.666666666666664,"width":10.9375,"height":15.74074074074074,"label":"CONTROL"},{"action":"power","x":73.95833333333334,"y":66.85185185185185,"width":4.166666666666666,"height":5.555555555555555,"label":"POWER"}]},"pvmneutral":{"width":1920,"height":1080,"opening":[518,207,888,666],"src":"assets/crt-overlays/sony-user-20261204/pvmneutral.png","hotspots":[{"action":"settings","x":38.02083333333333,"y":97.03703703703704,"width":31.770833333333332,"height":2.9629629629629632,"label":"CONTROL"}]},"bvm20mask":{"width":1200,"height":900,"opening":[296,291,592,333],"src":"assets/crt-overlays/sony-user-20261204/bvm20mask.png","hotspots":[{"action":"settings","x":35.833333333333336,"y":90.55555555555556,"width":28.333333333333332,"height":5.555555555555555,"label":"Pupitre Image · B"}]}};
+  function photoInfo(id){return photos[id]||null}
+  function photoPack(id){return Object.prototype.hasOwnProperty.call(photos,id)}
+  function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),info=photoInfo(pack)||{width:1920,height:1080},scale=Math.min(w/info.width,h/info.height);return {left:(w-info.width*scale)/2,top:(h-info.height*scale)/2,width:info.width*scale,height:info.height*scale}}
   function clamp(value,min,max,fallback){var n=Number(value);return value!==null&&value!==undefined&&value!==''&&isFinite(n)?Math.max(min,Math.min(max,n)):fallback}
   function normalize(value){
     var x=value&&typeof value==='object'?value:{},pack=preset(x.pack).id,p=preset(pack);
@@ -32,7 +43,7 @@
     var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720);
     if(pack==='off'||pack==='legacy'||pack==='clean'&&mode!=='classic')return {left:0,top:0,width:w,height:h,border:0};
     if(photoPack(pack)){
-      var pr=photoRect(pack,w,h),scale=pr.width/1920,opening=pack==='bvm1310'?[261,65,1402,942]:[261,26,1402,1019],ratio=mode==='classic'?4/3:16/9;
+      var info=photoInfo(pack),pr=photoRect(pack,w,h),scale=pr.width/info.width,opening=info.opening,ratio=mode==='classic'?4/3:16/9;
       var aw=opening[2]*scale,ah=opening[3]*scale,pw=aw,ph=ah;if(pw/ph>ratio)pw=ph*ratio;else ph=pw/ratio;
       return {left:pr.left+opening[0]*scale+(aw-pw)/2,top:pr.top+opening[1]*scale+(ah-ph)/2,width:pw,height:ph,border:0};
     }
@@ -56,6 +67,7 @@
     function node(id){return doc.getElementById(id)}
     function all(selector,scope){return Array.prototype.slice.call((scope||doc).querySelectorAll(selector))}
     function legacy(){return cfg.pack==='legacy'}
+    function monitor(){return host.monitor?host.monitor():null}
     function copy(value){var out={};Object.keys(value).forEach(function(k){out[k]=value[k]});return out}
     function state(){return copy(cfg)}
     function studioState(){return copy(studio)}
@@ -93,7 +105,7 @@
       var panel=node('crtstudiopanel');if(panel)panel.hidden=!active||cfg.pack!=='pvm20'||host.guideOpen();
       var bkmVisible=syncBkm();if(frame)frame.setAttribute("data-bkm-active",String(bkmVisible));
       var photo=node('crtphotohardware'),photoVisible=active&&photoPack(cfg.pack)&&!host.guideOpen();
-      if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoSrc='assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_'+(cfg.pack==='bvm1310'?'Standard':'Slimframe')+'.png';if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
+      if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoSrc=photoInfo(cfg.pack).src;if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
       if(fx)fx.hidden=!active;if(frame){frame.hidden=!active||cfg.pack==='clean'||host.guideOpen();frame.setAttribute('aria-hidden',active&&(cfg.pack==='pvm20'||bkmVisible)&&!host.guideOpen()?'false':'true')}
       if(!active||!v)return;
       var rect=v.getBoundingClientRect(),pl=host.getPlayer().getBoundingClientRect();
@@ -101,20 +113,21 @@
         fx.style.borderRadius=v.style.borderRadius||'';fx.style.setProperty('--crt-opacity',cfg.intensity/100);fx.style.setProperty('--crt-pitch',cfg.pitch+'px');fx.style.setProperty('--crt-half',cfg.pitch/2+'px');
         fx.style.setProperty('--crt-grid-opacity',cfg.mask==='off'?0:Math.min(.09,cfg.intensity/100*.3));
       }
-      if(frame){frame.className='crt-frame crt-pack-'+cfg.pack+' crt-mode-'+cfg.mode;
+      if(frame){frame.className='crt-frame crt-pack-'+cfg.pack+' crt-mode-'+cfg.mode;frame.setAttribute('data-crt-photo',String(photoPack(cfg.pack)));
         var w=root.innerWidth||1280,h=root.innerHeight||720;edges({left:rect.left-pl.left,top:rect.top-pl.top,width:rect.width,height:rect.height},w,h);
       }
       var tally=node('crttally');if(tally){var live=host.getPlayback()==='playing';tally.className='crt-tally '+(live?'is-live':'is-standby');tally.setAttribute('aria-label',live?'Tally vert : lecture en cours':'Tally rouge : signal en attente')}
       var label=node('crtlabel');if(label)label.textContent=preset(cfg.pack).label;
       var modeLabel=node('crtmodelabel');if(modeLabel)modeLabel.textContent=cfg.mode==='wide'?'16:9':'4:3';
       var input=node('crtinputname');if(input)input.textContent=cfg.pack==='regie'?cfg.input:cfg.pack==='bvm24'?'HD / SD-SDI':cfg.pack==='bvm32'?'MASTER HD · BKM-10R':cfg.pack==='pvm20'?'RGB / SYNC':cfg.pack==='bvm20'?'BROADCAST MASTER':cfg.pack==='kv29'?'TRINITRON · SALON 90s':'STUDIO';
+      if(monitor())monitor().sync();
     }
     function layout(){
       if(!host.playerOpen()){restoreGeometry();sync();return}
       if(host.guideOpen()){sync();return}
       if(legacy()||cfg.pack==='off'){restoreGeometry();sync();return}
       var v=host.getVideo();if(!geometry)geometry=capture(geometryKeys);
-      var r=frameRect(cfg.pack,cfg.mode,root.innerWidth,root.innerHeight);
+      var r=frameRect(cfg.pack,cfg.mode,root.innerWidth,root.innerHeight);if(monitor())r=monitor().adjusted(r);
       v.style.position='absolute';v.style.left=r.left+'px';v.style.top=r.top+'px';v.style.width=r.width+'px';v.style.height=r.height+'px';v.style.borderRadius=cfg.pack==='clean'?'0':cfg.pack==='kv29'?'8% / 6%':classicPack(cfg.pack)?'14px':'3px';sync();
     }
     function updateUI(){
@@ -122,7 +135,7 @@
       all('[data-crt-mode]').forEach(function(el){var on=el.getAttribute('data-crt-mode')===cfg.mode;el.setAttribute('aria-pressed',String(on));el.classList.toggle('on',on);el.disabled=legacy()||cfg.pack==='off'});
       var intensity=node('crtintensity');if(intensity)intensity.textContent=cfg.intensity+' %';
       var current=node('crtcurrent');if(current)current.textContent=preset(cfg.pack).name;
-      var status=node('crtstatus');if(status)status.textContent=legacy()?'Premier cadre conservé : ses réglages Image restent indépendants.':cfg.pack==='off'?'Affichage natif : cadre et filtres désactivés.':'Scanlines '+cfg.pitch+' px · '+cfg.intensity+' % · '+(cfg.mode==='wide'?'16:9 plein écran':'4:3 centré')+(classicPack(cfg.pack)?' · esprit du cadre original':'')+(photoPack(cfg.pack)?' · PNG fourni intact, Loony555 · boutons du PNG décoratifs':'')+' · simulation CSS';
+      var status=node('crtstatus');if(status)status.textContent=legacy()?'Premier cadre conservé : ses réglages Image restent indépendants.':cfg.pack==='off'?'Affichage natif : cadre et filtres désactivés.':'Scanlines '+cfg.pitch+' px · '+cfg.intensity+' % · '+(cfg.mode==='wide'?'16:9 plein écran':'4:3 centré')+(classicPack(cfg.pack)?' · esprit du cadre original':'')+(photoPack(cfg.pack)?' · cadre photo · commandes actives via Image · B':'')+' · simulation CSS';
       all('[data-crt-photo-group]').forEach(function(el){el.hidden=!photoPack(cfg.pack)});
       all('[data-crt-bkm-group]').forEach(function(el){el.hidden=cfg.pack!=='bvm20'});
       all('[data-crt-bkm-model]').forEach(function(el){var on=el.getAttribute('data-crt-bkm-model')===bkm.model;el.setAttribute('aria-pressed',String(on));el.classList.toggle('on',on)});
@@ -144,15 +157,16 @@
       var v=host.getVideo(),active=host.playerOpen()&&!legacy()&&cfg.pack!=='off';
       if(active){if(!image)image=capture(imageKeys);var f=cfg.tone?preset(cfg.pack).filter:'';
         if(cfg.pack==='pvm20'&&cfg.tone)f+=' hue-rotate('+studio.phase+'deg) saturate('+(studio.chroma/100)+') brightness('+(studio.bright/100)+')';
-        v.style.filter=f?(image.filter?image.filter+' ':'')+f:image.filter;v.style.transform=image.transform;v.style.visibility=image.visibility;v.style.objectFit='contain';
+        var mon=monitor(),controlled=mon&&photoPack(cfg.pack);if(controlled){var mf=mon.filter();f+=(f?' ':'')+mf}
+        v.style.filter=f?(image.filter?image.filter+' ':'')+f:image.filter;v.style.transform=controlled?mon.transform():image.transform;v.style.visibility=controlled?mon.visibility():image.visibility;v.style.objectFit='contain';
       }else restoreImage();
-      sync();updateUI();
+      sync();updateUI();if(monitor())monitor().apply();
     }
     function set(key,value){
       if(!Object.prototype.hasOwnProperty.call(cfg,key))return;
       if(key==='pack'&&preset(value).id!==value)return;
       var out=state();out[key]=value;
-      if(key==='pack'&&value!==cfg.pack){restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)||photoPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode='classic'}}
+      if(key==='pack'&&value!==cfg.pack){if(monitor())monitor().release();restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)||photoPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode=preset(value).defaultMode||'classic'}}
       cfg=normalize(out);host.save('mkt.crtPacks',state());host.cancelNumber();host.refresh();updateUI();
     }
     function setStudio(key,value){if(!Object.prototype.hasOwnProperty.call(studio,key))return;var out=studioState();out[key]=value;studio=normalizeStudio(out);host.save('mkt.crtStudio',studioState());host.cancelNumber();host.refresh();updateUI()}
@@ -161,10 +175,12 @@
     function validFocus(el){return el&&doc.body.contains(el)&&!(el.closest&&el.closest('[hidden]'))}
     function open(){
       var menu=node('crtmenu');if(!menu)return;host.cancelNumber();studioDrag=null;previousFocus=doc.activeElement;menuOpen=true;menu.hidden=false;menu.setAttribute('aria-hidden','false');updateUI();
-      var selected=all('[data-crt-pack]',menu).filter(function(el){return el.getAttribute('data-crt-pack')===cfg.pack})[0];if(selected)selected.focus({preventScroll:true});
+      if(monitor())monitor().sync();
+      var selected=all('[data-crt-pack]',menu).filter(function(el){return el.getAttribute('data-crt-pack')===cfg.pack})[0];if(selected){selected.focus({preventScroll:true});var card=menu.querySelector('.crt-menu-card');if(card){var sr=selected.getBoundingClientRect(),cr=card.getBoundingClientRect();if(sr.top<cr.top)card.scrollTop-=cr.top-sr.top+12;else if(sr.bottom>cr.bottom)card.scrollTop+=sr.bottom-cr.bottom+12}}
     }
     function close(){
       var menu=node('crtmenu');if(!menu)return;menuOpen=false;menu.hidden=true;menu.setAttribute('aria-hidden','true');host.cancelNumber();updateUI();
+      if(monitor())monitor().sync();
       var target=validFocus(previousFocus)?previousFocus:host.guideOpen()?node('plguide'):host.playerOpen()?host.getPlayer():node('screens');
       if(target&&target.focus)target.focus({preventScroll:true});previousFocus=null;
     }
@@ -206,5 +222,5 @@
     updateUI();
     return {legacy:legacy,state:state,studioState:studioState,setStudio:setStudio,bkmState:function(){return copy(bkm)},setBkm:setBkm,set:set,layout:layout,fit:fit,apply:apply,restoreGeometry:restoreGeometry,restoreImage:restoreImage,open:open,close:close,handleKey:handleKey,click:click,isOpen:function(){return menuOpen},sync:sync};
   }
-  root.CrtPacks={create:create,normalize:normalize,normalizeStudio:normalizeStudio,normalizeBkm:normalizeBkm,signalState:signalState,catalog:catalog,presets:catalog,frameRect:frameRect,photoPack:photoPack,photoRect:photoRect};
+  root.CrtPacks={create:create,normalize:normalize,normalizeStudio:normalizeStudio,normalizeBkm:normalizeBkm,signalState:signalState,catalog:catalog,presets:catalog,frameRect:frameRect,photoPack:photoPack,photoRect:photoRect,photoInfo:photoInfo};
 })(window);
