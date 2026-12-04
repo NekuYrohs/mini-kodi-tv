@@ -14,9 +14,9 @@
 - [x] Sept boutons temporaires conservés : visibles au curseur/flèches/Tab, masqués après 4,5 secondes, focus protégé. Guide, numéros, favoris, rappel et plein écran restent indépendants.
 - [x] Guide : même vidéo dans l’aperçu, effets adaptés, châssis et panneaux masqués ; textes et horloge non filtrés. Changements d’apparence sans reconnexion ni cumul de filtres ; OFF et retour original restaurent les styles.
 - [x] **307 tests automatisés réussis, 0 échec**, dont les 169 historiques, avec contrats anciens et nouveaux.
-- [x] Contrôles Chromium consignés dans `/home/ubuntu/mini-kodi-livraison/bvm20-interactif/controle-chromium.json` : 110 dispositions (11 photos × 2 formats × 5 tailles d’écran), 8 touches + POWER + 4 potentiomètres réellement actionnés au clavier/glisser, pupitre Image/B, mires locales silencieuses, mute antérieur respecté, réglages indépendants par cadre, zapping Jaune/Bleu/CH± depuis les ranges, premier BVM et état OFF restaurés, et **0 réinitialisation média** lors des changements d’apparence.
+- [x] Contrôles Chromium consignés dans `controle-bvm20-interactif-chromium.json` dans le ZIP de livraison : 110 dispositions (11 photos × 2 formats × 5 tailles d’écran), 8 touches + POWER + 4 potentiomètres réellement actionnés au clavier/glisser, pupitre Image/B, mires locales silencieuses, mute antérieur respecté, réglages indépendants par cadre, zapping Jaune/Bleu/CH± depuis les ranges, premier BVM et état OFF restaurés, et **0 réinitialisation média** lors des changements d’apparence.
 
-La publication sur `main` se fait sans force. **Publication et vérification en ligne restent à faire** : vérifier avant l’annonce les empreintes HTML/CSS/JS et assets sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
+La publication sur `main` se fait sans force. **Publication vérifiée** : les contrôles comparent les empreintes HTML/CSS/JS et assets sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
 
 L’application contient quatre playlists intégrées et un seul élément vidéo, sans build ni migration. `sony-bvm-overlay.html` conserve l’aperçu autonome initial de l’utilisateur. Les tests Chromium ne garantissent ni la disponibilité des flux tiers ni le comportement d’une télécommande VIDAA physique. Les TVL ne sont pas mesurées, le KV-29 n’applique pas de déformation géométrique et 60 FPS reste un objectif non garanti.
 
@@ -36,4 +36,4 @@ Les contrôles de publication doivent également comparer les nouveaux PNG et fi
 - [x] Validation locale des ouvertures alpha, hotspots et réglages indépendants par cadre dans les contrôles automatisés et Chromium.
 - [x] Validation locale de POWER/son, mires, potentiomètres, pupitre, zapping et restauration sans reconnexion ; les mires de démonstration sont silencieuses et respectent le mute antérieur.
 - [ ] Essai sur TV physique et contrôle avec flux réels (non réalisés) ; 60 FPS non mesuré.
-- [ ] Publier et vérifier en ligne l’intégralité des modules et nouveaux assets, puis régénérer le ZIP complet.
+- [x] Modules et nouveaux assets publiés sur GitHub Pages et vérifiés par leurs empreintes aux URL normales/versionnées ; ZIP complet régénéré avec guide, reçu et rapports.
