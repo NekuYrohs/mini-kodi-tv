@@ -1,4 +1,4 @@
-# Packs Broadcast & Régie — ajout au premier BVM
+# Packs Broadcast & Régie et commandes temporaires
 
 - [x] Premier cadre BVM, panneau, potentiomètres, mires et réglages `mkt.bvm` conservés ; choix BVM original par défaut, sans remplacement.
 - [x] Cinq packs ajoutés : BVM-D32E1WE, BVM-D24E1WE, Régie Trimaster/JVC, Megaview et Clean ; OFF (Natif) retire les deux systèmes.
@@ -8,9 +8,11 @@
 - [x] Menu Packs écran accessible depuis Accueil, Réglages, lecteur et guide : P, flèches, OK, Vert/Retour, focus visible, navigation au curseur et Tab confiné.
 - [x] Persistance `mkt.crtPacks` ; réglages des nouveaux packs indépendants de l’Auto SD original ; entrées Régie explicitement visuelles.
 - [x] Même vidéo, mêmes quatre playlists, pas de reconnexion lors des changements ; guide et horloge non filtrés ; restauration de la géométrie et des filtres sans cumul.
-- [x] 200 tests automatisés réussis, dont les 169 historiques inchangés, et tests d’intégration des deux systèmes ; contrôle Chromium avec signal synthétique et résolutions TV/compactes.
+- [x] 226 tests automatisés réussis, dont les 169 historiques inchangés, et tests d’intégration des deux systèmes ; contrôle Chromium avec signal synthétique et résolutions TV/compactes.
 
 La livraison doit comprendre un ZIP complet avec les modules, les textures et un guide. La publication sur `main` se fait sans force ; avant de l’annoncer, vérifier les empreintes HTML, CSS, JS et quatre PNG sur GitHub Pages, aux adresses normale et versionnée.
+
+La barre des sept commandes se révèle aux flèches, à Tab et au mouvement du curseur, puis se masque après 4,5 secondes sans activité. Le focus d’un bouton est protégé ; les menus et la lecture restent indépendants.
 
 ## Historique conservé
 

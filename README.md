@@ -18,9 +18,15 @@ Le petit OSD en haut à gauche indique le numéro composé, la chaîne correspon
 
 La saisie numérique reste inactive hors lecture, dans le guide, un champ de saisie, un élément éditable ou avec Ctrl/Alt/Meta/Maj. Les répétitions automatiques reconnues sont ignorées. Le tampon est annulé lors d’un autre zapping, de l’ouverture/fermeture du guide, de la fermeture du lecteur, d’un changement de playlist, du focus d’un champ ou de la mise en arrière-plan. Si un autre menu apparaît, la validation différée n’y déclenche pas de chaîne.
 
-**0, 1 et 2 ne sont donc plus les raccourcis Favori/Guide/Rappel par défaut.** Les boutons permanents du lecteur donnent accès à **Guide**, **Favori ★**, **Rappel A↔B**, **BVM**, **Image** et **Retour**. Au clavier, **G** ouvre/ferme le guide, **R** rappelle la dernière chaîne et **B** ouvre les réglages adaptés au cadre sélectionné. La touche Guide/TVGuide est reconnue si le navigateur la transmet. **F** bascule le plein écran. **P** ouvre le menu Packs écran, également accessible par ses boutons dans l’interface, le lecteur, les réglages et le guide.
+**0, 1 et 2 ne sont donc plus les raccourcis Favori/Guide/Rappel par défaut.** Les sept boutons virtuels du lecteur donnent accès à **Guide**, **Favori ★**, **Rappel A↔B**, **BVM**, **Image** et **Retour**. Au clavier, **G** ouvre/ferme le guide, **R** rappelle la dernière chaîne et **B** ouvre les réglages adaptés au cadre sélectionné. La touche Guide/TVGuide est reconnue si le navigateur la transmet. **F** bascule le plein écran. **P** ouvre le menu Packs écran, également accessible par ses boutons dans l’interface, le lecteur, les réglages et le guide.
 
 Dans **Réglages → Touches numériques**, il est possible de revenir aux anciens raccourcis : **0** pour les favoris, **1** pour le guide et **2** pour le rappel. Ce mode désactive alors la composition de numéros. Le choix est enregistré dans `mkt.numeric`.
+
+### Sept boutons virtuels à affichage temporaire
+
+La barre **Guide / Favori / Rappel / BVM original / Image / Packs écran / Retour Vert** apparaît au lancement de la lecture, quand les flèches sont reçues par la page ou quand le curseur se déplace (événements souris ou pointeur). Elle se masque après **4,5 secondes sans nouvelle activité**. Un mouvement ou une nouvelle flèche renouvelle ce délai. Tab permet également de la rendre accessible. Aucune touche de zapping n’est réaffectée et un déplacement du pointeur ne change ni la chaîne ni le focus.
+
+Un bouton sélectionné au clavier reste visible pour ne pas interrompre son utilisation ; le délai reprend lorsque le focus quitte la barre. Dans le guide ou le menu Packs écran, les mouvements n’affichent pas les boutons par-dessus le menu. Au retour du guide, le bouton précédent est de nouveau accessible. La barre masquée ne capte ni le pointeur ni la navigation et son délai est annulé à la fermeture du lecteur ou quand la page passe en arrière-plan. Cette visibilité est indépendante du bandeau d’informations de la chaîne.
 
 ### File, favoris et rappel
 
@@ -112,7 +118,7 @@ Changer de profil ne recharge pas la playlist, ne reconnecte pas la vidéo et ne
 
 ## Vérifications et limites réseau
 
-Exécuter `node --test tests/*.test.cjs` avec Node.js récent. Les tests instrumentent le vrai script en mémoire et utilisent un DOM, des lecteurs et des timers simulés, sans dépendance npm ni flux tiers. Les **200 tests** couvrent les anciennes commandes dans leur mode explicite, les numéros, le BVM, les cinq packs, les deux cadrages, les transitions dans le guide, la qualité, les callbacks obsolètes, les menus à la télécommande, le classement, la restauration des styles, le Tally et le plein écran simulé. Les 169 tests historiques sont conservés sans modifier leurs assertions. Un contrôle Chromium séparé inspecte les dispositions grand écran, compactes et téléphone ; il ne garantit pas le comportement d’une télécommande VIDAA physique.
+Exécuter `node --test tests/*.test.cjs` avec Node.js récent. Les tests instrumentent le vrai script en mémoire et utilisent un DOM, des lecteurs et des timers simulés, sans dépendance npm ni flux tiers. Les **226 tests** couvrent les anciennes commandes dans leur mode explicite, les numéros, le BVM, les cinq packs, les deux cadrages, les transitions dans le guide, la qualité, les callbacks obsolètes, les menus à la télécommande, le classement, la restauration des styles, le Tally et le plein écran simulé. Les 169 tests historiques sont conservés sans modifier leurs assertions. Un contrôle Chromium séparé inspecte les dispositions grand écran, compactes et téléphone ; il ne garantit pas le comportement d’une télécommande VIDAA physique.
 
 Le même élément vidéo et son conteneur sont conservés entre chaînes. Les callbacks HLS/DASH d’une ancienne session sont invalidés au changement ou à l’arrêt. La lecture dépend néanmoins des flux tiers, des codecs du navigateur, des restrictions géographiques, du DRM et des autorisations CORS. GitHub Pages ne fournit pas de proxy réseau. Les polices Google Fonts, bibliothèques HLS/DASH et guides XMLTV nécessitent aussi Internet. La disponibilité de toutes les chaînes n’a pas été vérifiée.
 

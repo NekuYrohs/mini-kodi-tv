@@ -10,6 +10,12 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const playerToolbarMarkup = html.match(/<div\b([^>]*\bid="plactions"[^>]*)>([\s\S]*?)<\/div>/);
+assert.ok(playerToolbarMarkup, 'barre du lecteur présente dans le vrai HTML');
+function markupAttributes(markup) {
+  return Object.fromEntries(Array.from(markup.matchAll(/([:\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g),
+    ([, name, doubleQuoted, singleQuoted, unquoted]) => [name, doubleQuoted ?? singleQuoted ?? unquoted ?? '']));
+}
 const crtScript = fs.readFileSync(path.join(root, 'crt-packs.js'), 'utf8');
 const scriptStart = html.lastIndexOf('<script>') + '<script>'.length;
 const script = html.slice(scriptStart, html.indexOf('</script>', scriptStart));
@@ -46,6 +52,8 @@ const instrumented = script.slice(0, script.indexOf(bootMarker)) + '\n' +
   'numberInput:typeof numberInput==="function"?numberInput:undefined,' +
   'cancelNumber:typeof cancelNumber==="function"?cancelNumber:undefined,' +
   'commitNumber:typeof commitNumber==="function"?commitNumber:undefined,' +
+  'showPlayerActions:typeof showPlayerActions==="function"?showPlayerActions:undefined,' +
+  'hidePlayerActions:typeof hidePlayerActions==="function"?hidePlayerActions:undefined,' +
   'PG_WINDOW:typeof PG_WINDOW!=="undefined"?PG_WINDOW:typeof PG!=="undefined"?PG:undefined};\n})();';
 
 function fixture(options = {}) {
@@ -161,6 +169,16 @@ function fixture(options = {}) {
   }
   for (const id of ['crtframe', 'crteffects', 'crtscan', 'crtmask', 'crtglare', 'crttally', 'crtlabel',
     'crtmodelabel', 'crtinputname', 'crtmenu', 'crtchoices', 'crtintensity', 'crtcurrent', 'crtstatus', 'clock', 'screens']) nodes[id] = element(id);
+  for (const [name, value] of Object.entries(markupAttributes(playerToolbarMarkup[1]))) nodes.plactions.setAttribute(name, value);
+  // Comme le vrai DOM, hidden=false retire l’attribut : closest('[hidden]') reste fiable pour CRT.
+  let toolbarHidden = nodes.plactions.hasAttribute('hidden');
+  Object.defineProperty(nodes.plactions, 'hidden', {
+    get() { return toolbarHidden; },
+    set(value) {
+      toolbarHidden = !!value;
+      if (toolbarHidden) this.attrs.hidden = ''; else delete this.attrs.hidden;
+    }
+  });
   nodes.crtframe.className = 'crt-frame'; nodes.crteffects.className = 'crt-effects';
   nodes.crtmenu.className = 'crt-menu'; nodes.crtchoices.className = 'crt-choices';
   nodes.crtframe.hidden = nodes.crteffects.hidden = nodes.crtmenu.hidden = true;
@@ -210,9 +228,27 @@ function fixture(options = {}) {
     const range = element('bvm-range-' + name, 'INPUT', { 'data-f': '', 'data-bvm-range': name, type: 'range', class: 'bvm-range' }, 750 + i * 50);
     range.type = 'range'; range.tabIndex = 0; nodes.bvmpanel.appendChild(range); return range;
   });
-  const playerActions = ['guide', 'fav', 'recall', 'controls'].map((action, i) =>
-    element('player-' + action, 'BUTTON', { 'data-f': '', 'data-player-action': action }, 100 + i * 50));
-  for (const control of playerActions) nodes.plactions.appendChild(control);
+  // Les sept contrôles et leur ordre proviennent du vrai HTML, y compris BVM et Retour.
+  // Réutiliser l’ouvreur CRT conserve son identité dans les anciens tests.
+  nodes.plactions.children = [];
+  const playerToolbarButtons = Array.from(playerToolbarMarkup[2].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g),
+    ([, attributes, label], i) => {
+      const attrs = markupAttributes(attributes);
+      const control = Object.hasOwn(attrs, 'data-crt-open') ? crtOpeners[1] :
+        element('player-' + (attrs['data-player-action'] || 'bvm-' + attrs['data-bvm']), 'BUTTON', attrs, 100 + i * 50);
+      for (const [name, value] of Object.entries(attrs)) control.setAttribute(name, value);
+      control.textContent = label.replace(/<[^>]*>/g, '');
+      nodes.plactions.appendChild(control); return control;
+    });
+  // Les corps historiques gardent leurs cinq doubles et le compte BVM 12+2.
+  // Les nouveaux tests optent explicitement pour toute la structure HTML réelle.
+  if (!options.realPlayerToolbar) {
+    for (const child of nodes.plactions.children) child.parentNode = null;
+    nodes.plactions.children = [];
+    for (const child of [crtOpeners[1], ...playerToolbarButtons.filter(control =>
+      control.hasAttribute('data-player-action') && control.getAttribute('data-player-action') !== 'back')]) nodes.plactions.appendChild(child);
+  }
+  const playerActions = nodes.plactions.children.filter(control => control.hasAttribute('data-player-action'));
   const guideBvmControls = ['enabled', 'scan'].map(action => element('guide-bvm-' + action, 'BUTTON', { 'data-f': '', 'data-bvm': action }));
   for (const control of guideBvmControls) nodes.plguide.appendChild(control);
   function guideButton(action, id, attrs = {}, y = 100) {
@@ -420,7 +456,7 @@ function fixture(options = {}) {
   }
   return { app, context, doc, nodes, video, media, scripts, timers, storage, key, click, advance, element, installDash,
     guideButton, syncGuideDOM, change, input, emit, resize, blur, visibility, topScreenControls, guideScreenControls,
-    bvmControls, bvmRanges, playerActions, guideBvmControls, qualityBadges,
+    bvmControls, bvmRanges, playerActions, playerToolbarButtons, guideBvmControls, qualityBadges,
     crtPacks, crtModes, crtActions, crtOpeners, crtEdges,
     scrolls: () => scrolls, exits: () => exits, queue: () => Array.from(app.S.zapQueue) };
 }
@@ -2920,4 +2956,319 @@ test('CRT : tally is-live/is-standby et data-crt-view restent isolés des classe
   f.app.closePlayer(); assert.equal(f.nodes.pl.hasAttribute('data-crt-view'), false);
   const css = fs.readFileSync(path.join(root, 'crt-packs.css'), 'utf8');
   assert.match(css, /\.pl\[data-crt-view\]\s+\.pl-info\s*\{[^}]*z-index\s*:\s*4/);
+});
+
+// Barre temporaire du lecteur : timers déterministes, vrais sept boutons, aucun autofocus.
+function actionsFixture(options = {}) { return fixture({ ...options, realPlayerToolbar: true }); }
+function assertPlayerActions(f, visible, message = '') {
+  assert.equal(f.nodes.plactions.hidden, !visible, message + ' hidden');
+  assert.equal(f.nodes.plactions.getAttribute('aria-hidden'), String(!visible), message + ' aria-hidden');
+}
+function actionsTimer(f) {
+  const id = f.app.S.actionsTimer;
+  assert.ok(id && f.timers.has(id), 'délai de la barre effectivement armé');
+  return id;
+}
+function assertNoActionsTimer(f) {
+  assert.ok(!f.app.S.actionsTimer, 'aucun identifiant de délai résiduel');
+  assert.equal(f.timers.has(f.app.S.actionsTimer), false, 'aucun délai actif pour la barre');
+}
+function focusPlayerAction(f, button = playerButton(f, 'fav')) {
+  button.focus(); f.emit('focusin', button); return button;
+}
+function leavePlayerAction(f, button, target = f.nodes.pl) {
+  target.focus(); f.emit('focusout', button, { relatedTarget: target });
+}
+
+test('Actions : le vrai HTML et la fixture ont exactement sept boutons, initialement hidden et aria-hidden=true', () => {
+  assert.equal((html.match(/\bid="plactions"/g) || []).length, 1);
+  const attrs = markupAttributes(playerToolbarMarkup[1]);
+  assert.ok(Object.hasOwn(attrs, 'hidden')); assert.equal(attrs['aria-hidden'], 'true');
+  assert.equal(attrs['data-player-menu'], undefined); assert.notEqual(attrs.role, 'menu'); assert.notEqual(attrs.role, 'dialog');
+  const f = actionsFixture(), buttons = f.nodes.plactions.querySelectorAll('button');
+  assertPlayerActions(f, false); assert.equal(buttons.length, 7);
+  const signature = button => button.getAttribute('data-player-action') ||
+    (button.hasAttribute('data-bvm') ? 'bvm:' + button.getAttribute('data-bvm') : 'crt');
+  assert.deepEqual(buttons.map(signature), ['guide', 'fav', 'recall', 'bvm:enabled', 'controls', 'crt', 'back']);
+  const realButtons = Array.from(playerToolbarMarkup[2].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g));
+  assert.equal(realButtons.length, 7);
+  buttons.forEach((button, i) => {
+    assert.equal(button.tagName, 'BUTTON'); assert.ok(button.hasAttribute('data-f'));
+    assert.equal(button.closest('#plactions'), f.nodes.plactions); assert.equal(button.offsetWidth, 0);
+    assert.equal(button.textContent, realButtons[i][2].replace(/<[^>]*>/g, ''));
+    for (const [name, value] of Object.entries(markupAttributes(realButtons[i][1]))) assert.equal(button.getAttribute(name), value, name);
+  });
+  assert.equal(buttons[5], f.crtOpeners[1]); assert.equal(playerButton(f, 'back'), buttons[6]);
+});
+
+test('Actions : API et mouvements restent inertes hors lecture, sans timer, flux ni autofocus', () => {
+  const f = actionsFixture(), focus = f.doc.activeElement, before = playbackSnapshot(f);
+  assert.equal(typeof f.app.showPlayerActions, 'function'); assert.equal(typeof f.app.hidePlayerActions, 'function');
+  assertNoActionsTimer(f); f.app.showPlayerActions();
+  f.emit('window:mousemove', f.video, { clientX: 10, clientY: 20 });
+  f.emit('window:pointermove', f.video, { clientX: 30, clientY: 40 }); f.click(f.video);
+  assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(f.doc.activeElement, focus); assertSamePlayback(f, before);
+});
+
+test('Actions : play affiche au lancement et éteint exactement après 4500 ms', () => {
+  const f = actionsFixture(); f.app.play('b', true);
+  assertPlayerActions(f, true); const id = actionsTimer(f); assert.equal(f.timers.get(id).at, 4500);
+  assert.equal(f.doc.activeElement, f.nodes.pl);
+  f.advance(4499); assertPlayerActions(f, true);
+  f.advance(1); assertPlayerActions(f, false); assertNoActionsTimer(f); assert.equal(f.timers.has(id), false);
+  assert.equal(f.doc.activeElement, f.nodes.pl);
+});
+
+test('Actions : show renouvelle un seul délai et neutralise l’ancien callback sans déplacer le focus', () => {
+  const f = actionsFixture(); f.app.play('b', true); const focus = f.doc.activeElement, count = focus.focusCount;
+  const first = actionsTimer(f); f.advance(4000); f.app.showPlayerActions(); const second = actionsTimer(f);
+  assert.notEqual(second, first); assert.equal(f.timers.has(first), false); assert.equal(f.timers.get(second).at, 8500);
+  f.advance(500); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, second);
+  f.advance(3999); assertPlayerActions(f, true); f.advance(1); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(f.doc.activeElement, focus); assert.equal(focus.focusCount, count);
+});
+
+test('Actions : le mousemove fenêtre révèle sans autofocus, sans défilement et sans réveiller l’OSD', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); f.advance(4500);
+  assertPlayerActions(f, false); const focus = f.doc.activeElement, count = focus.focusCount, scrolls = f.scrolls();
+  const before = playbackSnapshot(f), info = f.nodes.plinfo.className, infoTimer = f.app.S.infoTimer;
+  f.emit('window:mousemove', f.video, { clientX: 123, clientY: 456 });
+  assertPlayerActions(f, true); actionsTimer(f);
+  assert.equal(f.doc.activeElement, focus); assert.equal(focus.focusCount, count); assert.equal(f.scrolls(), scrolls);
+  assert.equal(f.nodes.plinfo.className, info); assert.equal(f.app.S.infoTimer, infoTimer); assertSamePlayback(f, before);
+});
+
+test('Actions : pointermove fenêtre révèle et renouvelle le délai, sans autofocus sur les sept boutons', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.advance(4500);
+  const focus = f.doc.activeElement, counts = f.playerToolbarButtons.map(button => button.focusCount);
+  f.emit('window:pointermove', f.video, { clientX: 51, clientY: 62 }); const first = actionsTimer(f);
+  f.advance(4000); f.emit('window:pointermove', f.video, { clientX: 53, clientY: 64 }); const second = actionsTimer(f);
+  assert.equal(f.timers.has(first), false); assert.notEqual(second, first);
+  f.advance(500); assertPlayerActions(f, true); f.advance(3999); assertPlayerActions(f, true);
+  f.advance(1); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(f.doc.activeElement, focus); assert.deepEqual(f.playerToolbarButtons.map(button => button.focusCount), counts);
+});
+
+test('Actions : clic sur la vidéo renouvelle le délai, clic hors lecteur ne révèle rien', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); f.advance(4500);
+  const before = playbackSnapshot(f), focus = f.doc.activeElement;
+  f.click(f.nodes.shell); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  f.click(f.video); assertPlayerActions(f, true); const first = actionsTimer(f);
+  f.advance(4000); f.click(f.video); const second = actionsTimer(f); assert.equal(f.timers.has(first), false);
+  f.advance(500); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, second);
+  f.advance(3999); assertPlayerActions(f, true); f.advance(1); assertPlayerActions(f, false);
+  assert.equal(f.doc.activeElement, focus); assertSamePlayback(f, before);
+});
+
+test('Actions : les quatre flèches, alias TV et keyCode révèlent avant leurs comportements zap/favori/masquage existants', () => {
+  for (const [direction, code] of [['Up', 38], ['Down', 40], ['Left', 37], ['Right', 39]]) {
+    for (const [key, keyCode] of [['Arrow' + direction, 0], [direction, 0], ['Unidentified', code], ['', code]]) {
+      const f = actionsFixture(); f.app.S.fav = []; f.app.play('b', true); f.advance(4500);
+      const focus = f.doc.activeElement, count = focus.focusCount, plays = f.video.playCount;
+      const event = f.key(key, keyCode); assert.ok(event.prevented && event.stopped, key + '/' + keyCode);
+      assertPlayerActions(f, true, key + '/' + keyCode); actionsTimer(f);
+      assert.equal(f.doc.activeElement, focus); assert.equal(focus.focusCount, count); assert.deepEqual(f.queue(), ['c', 'b', 'a']);
+      if (direction === 'Up' || direction === 'Down') {
+        assert.equal(f.app.S.cur.id, direction === 'Up' ? 'c' : 'a'); assert.equal(f.video.playCount, plays + 1);
+      } else {
+        assert.equal(f.app.S.cur.id, 'b'); assert.equal(f.video.playCount, plays);
+        if (direction === 'Right') assert.deepEqual(f.app.S.fav, ['b']);
+        else { assert.equal(f.app.S.pendingHide.id, 'b'); assert.equal(f.app.S.hidden.length, 0); }
+      }
+    }
+  }
+});
+
+test('Actions : Tab révèle avant le focus et garde le cycle des sept commandes, y compris Shift-Tab et Retour', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.advance(4500); const first = playerButton(f, 'guide'), last = playerButton(f, 'back');
+  const focus = first.focus;
+  first.focus = function () { assertPlayerActions(f, true, 'avant restauration Tab'); focus.call(this); };
+  const event = f.key('Tab'); assert.ok(event.prevented && event.stopped); assert.equal(f.doc.activeElement, first); actionsTimer(f);
+  f.key('Tab', 0, { shiftKey: true }); assert.equal(f.doc.activeElement, last);
+  f.key('Tab'); assert.equal(f.doc.activeElement, first);
+  assert.equal(f.app.S.cur.id, 'b'); assert.deepEqual(f.queue(), ['c', 'b', 'a']);
+});
+
+test('Actions : une flèche depuis un bouton garde la navigation locale sans zap et les repeats ne relancent pas une file singleton', () => {
+  const f = actionsFixture(); f.app.play('b', true); const button = focusPlayerAction(f, playerButton(f, 'guide'));
+  const before = playbackSnapshot(f); f.app.hidePlayerActions(true);
+  const event = f.key('Down'); assert.ok(event.prevented && event.stopped); assertPlayerActions(f, true);
+  assert.notEqual(f.doc.activeElement, button); assert.ok(f.nodes.pl.contains(f.doc.activeElement)); assertSamePlayback(f, before);
+  const single = actionsFixture({ urls: ['a.mp4'], order: ['a'] }); single.app.play('a', true); single.advance(4500);
+  const same = playbackSnapshot(single); single.key('Unidentified', 40, { repeat: true }); assertPlayerActions(single, true);
+  single.advance(4000); const first = actionsTimer(single); single.key('Up', 0, { repeat: true });
+  assert.equal(single.timers.has(first), false); single.advance(500); assertPlayerActions(single, true); assertSamePlayback(single, same);
+});
+
+test('Actions : focusin sur un descendant du bouton renouvelle les 4500 ms sans changer le focus', () => {
+  const f = actionsFixture(); f.app.play('b', true); const first = actionsTimer(f); f.advance(4000);
+  const button = playerButton(f, 'fav'), child = f.element('actions-label', 'SPAN'); button.appendChild(child);
+  button.focus(); const count = button.focusCount; f.emit('focusin', child); const second = actionsTimer(f);
+  assert.equal(f.timers.has(first), false); assert.equal(f.timers.get(second).at, 8500);
+  f.advance(500); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, second);
+  assert.equal(f.doc.activeElement, button); assert.equal(button.focusCount, count);
+});
+
+test('Actions : expiration avec focus dans la barre la protège sans timer, même longtemps après', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); const button = focusPlayerAction(f), id = actionsTimer(f);
+  f.advance(4500); assertPlayerActions(f, true); assertNoActionsTimer(f); assert.equal(f.timers.has(id), false);
+  const before = playbackSnapshot(f); f.advance(9000); assertPlayerActions(f, true); assertNoActionsTimer(f);
+  assert.equal(f.doc.activeElement, button); assertSamePlayback(f, before);
+});
+
+test('Actions : hide non forcé annule le délai mais protège le focus ; hide forcé masque aussi une barre focalisée', () => {
+  const f = actionsFixture(); f.app.play('b', true); const button = focusPlayerAction(f), id = actionsTimer(f);
+  f.app.hidePlayerActions(); assertPlayerActions(f, true); assertNoActionsTimer(f); assert.equal(f.timers.has(id), false);
+  f.app.showPlayerActions(); const next = actionsTimer(f); f.app.hidePlayerActions(true);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); assert.equal(f.timers.has(next), false); assert.equal(f.doc.activeElement, button);
+  f.advance(4500); assertPlayerActions(f, false); assertNoActionsTimer(f);
+});
+
+test('Actions : focusout vers le lecteur réarme le délai après une protection et laisse la barre s’éteindre', () => {
+  const f = actionsFixture(); f.app.play('b', true); const button = focusPlayerAction(f);
+  f.advance(4500); assertPlayerActions(f, true); assertNoActionsTimer(f);
+  leavePlayerAction(f, button); const id = actionsTimer(f); assert.equal(f.timers.get(id).at, 9000);
+  f.advance(4499); assertPlayerActions(f, true); f.advance(1); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(f.doc.activeElement, f.nodes.pl);
+});
+
+test('Actions : focusout entre deux boutons renouvelle sans masquer, puis protège le nouveau focus à expiration', () => {
+  const f = actionsFixture(); f.app.play('b', true); const old = focusPlayerAction(f, playerButton(f, 'guide'));
+  f.advance(4000); const first = actionsTimer(f), next = playerButton(f, 'fav');
+  leavePlayerAction(f, old, next); const outTimer = actionsTimer(f); assert.equal(f.timers.has(first), false);
+  f.emit('focusin', next); const inTimer = actionsTimer(f); assert.equal(f.timers.has(outTimer), false);
+  f.advance(500); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, inTimer);
+  f.advance(4000); assertPlayerActions(f, true); assertNoActionsTimer(f); assert.equal(f.doc.activeElement, next);
+});
+
+test('Actions : play et chaque vrai zapping affichent à nouveau et réinitialisent le délai sans changer la file ou le plein écran', () => {
+  const f = actionsFixture(); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true); f.advance(4500);
+  assertPlayerActions(f, false); f.app.play('a'); assertPlayerActions(f, true); const first = actionsTimer(f);
+  f.advance(4000); f.key('ArrowUp'); assert.equal(f.app.S.cur.id, 'b'); assertPlayerActions(f, true);
+  assert.equal(f.timers.has(first), false); const second = actionsTimer(f);
+  f.advance(500); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, second);
+  f.advance(4000); assertPlayerActions(f, false); f.key('ArrowDown'); assert.equal(f.app.S.cur.id, 'a'); assertPlayerActions(f, true);
+  assert.deepEqual(f.queue(), ['c', 'b', 'a']); assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+});
+
+test('Actions : fermer annule force malgré le focus puis relancer arme un nouveau délai sans extinction tardive', () => {
+  const f = actionsFixture(), previous = f.doc.activeElement; f.app.play('b', true); focusPlayerAction(f); const old = actionsTimer(f);
+  f.advance(4000); f.app.closePlayer(); assertPlayerActions(f, false); assertNoActionsTimer(f); assert.equal(f.timers.has(old), false);
+  assert.equal(f.doc.activeElement, previous); assert.equal(f.nodes.pl.hidden, true);
+  f.emit('window:mousemove', f.video, { clientX: 10, clientY: 20 }); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  f.advance(100); f.app.play('a', true); assertPlayerActions(f, true); const current = actionsTimer(f);
+  assert.notEqual(current, old); f.advance(400); assertPlayerActions(f, true); assert.equal(f.app.S.actionsTimer, current);
+  f.advance(4099); assertPlayerActions(f, true); f.advance(1); assertPlayerActions(f, false); assertNoActionsTimer(f);
+});
+
+test('Actions : ouvrir le guide cache force et annule le timer ; mouvements/clic/focus ne perturbent ni guide ni média', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); focusPlayerAction(f, playerButton(f, 'guide'));
+  const id = actionsTimer(f); f.app.openPlayerGuide(); assertPlayerActions(f, false); assertNoActionsTimer(f); assert.equal(f.timers.has(id), false);
+  const focus = f.doc.activeElement, before = playbackSnapshot(f), list = f.nodes.pglist, markup = f.nodes.plguidebody.innerHTML;
+  list.scrollTop = 157; list.scrollLeft = 263;
+  f.app.showPlayerActions(); f.emit('window:mousemove', f.video, { clientX: 90, clientY: 100 });
+  f.emit('window:pointermove', f.video, { clientX: 95, clientY: 105 }); f.click(f.video); f.emit('focusin', focus);
+  assert.equal(f.doc.activeElement, focus); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(list.scrollTop, 157); assert.equal(list.scrollLeft, 263);
+  f.key('ArrowDown'); assert.ok(f.nodes.plguide.contains(f.doc.activeElement)); assert.notEqual(f.doc.activeElement, focus);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); f.advance(4500); assertPlayerActions(f, false);
+  assert.equal(f.nodes.pglist, list); assert.equal(f.nodes.plguidebody.innerHTML, markup);
+  // La navigation guide peut révéler sa cible, mais le mouvement du pointeur ci-dessus n’a rien rerendu.
+  assertSamePlayback(f, before); assert.equal(f.app.S.guideOpen, true);
+});
+
+test('Actions : un menu interactif visible bloque les révélations mais conserve sa navigation clavier', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); f.app.hidePlayerActions(true);
+  const menu = f.element('actions-dialog', 'DIV', { role: 'dialog', 'aria-hidden': 'false' });
+  for (const button of f.doc.nav) menu.appendChild(button); f.doc.menus.push(menu); f.doc.nav[0].focus();
+  const before = playbackSnapshot(f), focus = f.doc.activeElement;
+  f.app.showPlayerActions(); f.emit('window:mousemove', f.video, { clientX: 11, clientY: 22 });
+  f.emit('window:pointermove', f.video, { clientX: 33, clientY: 44 }); f.click(f.video);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); assert.equal(f.doc.activeElement, focus);
+  const event = f.key('Down'); assert.ok(event.prevented && event.stopped); assert.equal(f.doc.activeElement, f.doc.nav[1]);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); assertSamePlayback(f, before);
+  menu.hidden = true; f.emit('window:pointermove', f.video, { clientX: 55, clientY: 66 }); assertPlayerActions(f, true); actionsTimer(f);
+});
+
+test('Actions : packs CRT ouverts depuis le guide restent inertes aux mouvements et gardent le focus modal puis celui du guide', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); f.app.openPlayerGuide();
+  const opener = f.crtOpeners[2]; opener.focus(); f.click(opener); assert.equal(f.app.CRT.isOpen(), true);
+  const focus = f.doc.activeElement, before = playbackSnapshot(f), state = plain(f.app.CRT.state());
+  f.app.showPlayerActions(); f.emit('window:mousemove', f.video, { clientX: 71, clientY: 82 });
+  f.emit('window:pointermove', f.video, { clientX: 73, clientY: 84 }); f.click(f.video);
+  assert.equal(f.doc.activeElement, focus); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  f.key('Right'); assert.ok(f.nodes.crtmenu.contains(f.doc.activeElement)); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.deepEqual(plain(f.app.CRT.state()), state); assertSamePlayback(f, before);
+  f.key('Green'); assert.equal(f.app.CRT.isOpen(), false); assert.equal(f.app.S.guideOpen, true); assert.equal(f.doc.activeElement, opener);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); assertSamePlayback(f, before);
+});
+
+test('Actions : fermer le guide révèle avant de restaurer un ancien bouton toolbar, puis protège son focus', () => {
+  const f = actionsFixture(); f.app.play('b', true); f.video.onplaying(); const button = focusPlayerAction(f, playerButton(f, 'guide'));
+  f.app.openPlayerGuide(); assertPlayerActions(f, false); assertNoActionsTimer(f); assert.ok(f.nodes.plguide.contains(f.doc.activeElement));
+  const before = playbackSnapshot(f), originalFocus = button.focus; let restores = 0;
+  button.focus = function () { restores++; assertPlayerActions(f, true, 'avant focus du bouton'); originalFocus.call(this); };
+  f.app.closePlayerGuide(); assert.equal(restores, 1); assert.equal(f.doc.activeElement, button); assertPlayerActions(f, true); actionsTimer(f);
+  assert.equal(f.app.S.guideOpen, false); assertSamePlayback(f, before);
+  f.advance(4500); assertPlayerActions(f, true); assertNoActionsTimer(f);
+  leavePlayerAction(f, button); f.advance(4500); assertPlayerActions(f, false); assertNoActionsTimer(f);
+});
+
+test('Actions : fermeture lecteur avec guide ouvert ne restaure ni bouton toolbar ni timer', () => {
+  const f = actionsFixture(); f.app.play('b', true); const button = focusPlayerAction(f, playerButton(f, 'guide'));
+  f.app.openPlayerGuide(); const count = button.focusCount; f.app.closePlayer();
+  assert.equal(f.app.S.guideOpen, false); assert.equal(f.nodes.pl.hidden, true); assert.equal(button.focusCount, count);
+  assertPlayerActions(f, false); assertNoActionsTimer(f); f.advance(4500); assertPlayerActions(f, false); assertNoActionsTimer(f);
+});
+
+test('Actions : blur et visibility cachent force une barre focalisée et annulent aussi la composition numérique sans toucher au média', () => {
+  for (const kind of ['blur', 'visibility']) {
+    const f = actionsFixture({ numeric: true }); f.app.play('b', true); f.video.onplaying(); const button = focusPlayerAction(f);
+    enterNumber(f, 103); const id = actionsTimer(f), before = playbackSnapshot(f);
+    if (kind === 'blur') f.blur(); else f.visibility(true);
+    assertPlayerActions(f, false, kind); assertNoActionsTimer(f); assert.equal(f.timers.has(id), false); assertNoNumber(f);
+    assert.equal(f.doc.activeElement, button); f.advance(4500); assertPlayerActions(f, false); assertSamePlayback(f, before);
+    if (kind === 'visibility') { f.visibility(false); assertPlayerActions(f, false); assertNoActionsTimer(f); }
+  }
+});
+
+test('Actions : révéler/cacher/focus/mouvements/clic préservent callbacks, file par identité, vidéo, média et fullscreen en MP4/HLS/DASH', () => {
+  for (const suffix of ['mp4', 'm3u8', 'mpd']) {
+    const f = actionsFixture({ urls: ['a.' + suffix, 'b.' + suffix, 'c.' + suffix] });
+    if (suffix === 'mpd') f.installDash(); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true); f.video.onplaying();
+    const before = playbackSnapshot(f), queue = f.app.S.zapQueue, video = f.video, media = f.media.slice(), styles = videoStyles(f);
+    f.advance(4500); assertPlayerActions(f, false); f.app.showPlayerActions();
+    f.emit('window:mousemove', f.video, { clientX: 100, clientY: 200 }); f.emit('window:pointermove', f.video, { clientX: 102, clientY: 202 });
+    f.click(f.video); const button = focusPlayerAction(f); f.advance(4500); assertPlayerActions(f, true); assertNoActionsTimer(f);
+    leavePlayerAction(f, button); f.advance(4500); assertPlayerActions(f, false); f.app.showPlayerActions(); f.app.hidePlayerActions(true);
+    assertSamePlayback(f, before, suffix); assert.equal(f.app.S.zapQueue, queue, suffix + ' identité file'); assert.equal(f.nodes.vid, video);
+    assert.equal(f.media.length, media.length); media.forEach((player, i) => assert.equal(f.media[i], player, suffix + ' identité média'));
+    assert.deepEqual(videoStyles(f), styles, suffix + ' styles vidéo'); assertNoActionsTimer(f);
+  }
+});
+
+test('Actions : mouvements et affichage ne valident ni n’annulent un numéro en cours ; validation à 750 ms reste unique', () => {
+  const f = actionsFixture({ numeric: true }); f.app.play('b', true); f.app.hidePlayerActions(true); enterNumber(f, 103);
+  const before = playbackSnapshot(f), numberTimer = f.app.S.numberTimer, focus = f.doc.activeElement;
+  f.advance(200); f.emit('window:mousemove', f.video, { clientX: 1, clientY: 2 });
+  f.emit('window:pointermove', f.video, { clientX: 3, clientY: 4 }); f.app.showPlayerActions(); f.app.hidePlayerActions(true);
+  assert.equal(f.app.S.numberBuffer, '103'); assert.equal(f.app.S.numberTimer, numberTimer); assert.equal(f.doc.activeElement, focus);
+  f.advance(549); assertSamePlayback(f, before); assert.equal(f.app.S.numberBuffer, '103');
+  f.advance(1); assert.equal(f.app.S.cur.id, 'c'); assert.equal(f.video.playCount, before.plays + 1); assertNoNumber(f); assertPlayerActions(f, true);
+  f.advance(750); assert.equal(f.video.playCount, before.plays + 1);
+});
+
+test('Actions : couleurs et anciens raccourcis 0/1/2 restent inchangés après extinction et mouvement souris', () => {
+  const f = actionsFixture(); f.app.S.fav = []; f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true); f.advance(4500);
+  f.emit('window:mousemove', f.video, { clientX: 15, clientY: 25 });
+  let event = f.key('0'); assert.ok(event.prevented && event.stopped); assert.deepEqual(f.app.S.fav, ['b']); assert.equal(f.app.S.cur.id, 'b');
+  event = f.key('Yellow'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.cur.id, 'c');
+  event = f.key('ColorF3Blue'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.cur.id, 'b');
+  event = f.key('2'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.cur.id, 'c');
+  event = f.key('1'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.guideOpen, true); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  f.key('1'); assert.equal(f.app.S.guideOpen, false); f.nodes.pl.focus();
+  event = f.key('ColorF0Red'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.pendingHide.id, 'c'); assert.equal(f.app.S.hidden.length, 0);
+  event = f.key('ColorF1Green'); assert.ok(event.prevented && event.stopped); assert.equal(f.nodes.pl.hidden, true); assertPlayerActions(f, false); assertNoActionsTimer(f);
+  assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
 });
