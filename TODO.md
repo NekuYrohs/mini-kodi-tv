@@ -1,10 +1,14 @@
-# Évolution du guide et des profils d’écran
+# Moniteur BVM, qualité et numéros directs
 
-- [x] Le style du guide s’inspire de Fluger et d’une interface Apple TV, sans marque Apple ni lecteur tiers : aperçu vidéo à gauche, fiches d’informations à droite, grille chronologique en dessous, panneaux sombres arrondis et focus visible.
-- [x] Les profils Ordinateur, Tablette, Téléphone et Smart TV sont cliquables et sauvegardés dans le navigateur. Smart TV propose des commandes et une lecture à distance adaptées ; les profils ne redémarrent pas le flux et ne quittent pas le plein écran. Les petits paysages ont un repli compact.
-- [x] La grille conserve toutes les chaînes disponibles, les favoris, les catégories, le classement sauvegardé et ajoute une recherche. Elle affiche les programmes XMLTV sur six heures avec horaires, progression et indications honnêtes lorsque les données manquent. Cliquer un programme montre ses détails ; Regarder en direct ou le nom de chaîne lance le flux en direct et ferme le guide.
-- [x] Les boutons cliquables permettent de défiler entre chaînes, de parcourir les horaires et de revenir à Maintenant sans dépendre des flèches du curseur TV. Le focus et le défilement restent cohérents après les filtres, le classement et les rafraîchissements.
-- [x] La touche 1 et Vert conservent leur priorité ; 0, 2, Jaune et Bleu gardent les comportements existants hors guide. Le même lecteur vidéo est conservé : ouverture, fermeture, choix du profil et consultation des programmes n’arrêtent pas la chaîne. Les files de zapping et l’historique restent stables, sauf sélection explicite d’une chaîne.
-- [x] Les 114 tests automatisés et une revue en lecture seule couvrent l’évolution sans modifier les playlists intégrées. Les cas de saisie Backspace, cellule longue, renouvellement d’intervalle et règles CSS paysage sont couverts. Les contrôles de densité sont statiques, pas une validation visuelle ; le rendu physique, la télécommande et les flux restent à vérifier sur la TV.
+- [x] Application toujours monofichier, mêmes quatre playlists et un seul élément vidéo ; aucun outil de compilation ni migration.
+- [x] Cadre fixe à centre non bloquant, panneau Sony avec format, scanlines, underscan, H/V Delay simulé, Blue Only, Mono et Power ; quatre potentiomètres au glisser, curseur et clavier.
+- [x] Filtres appliqués à la vraie vidéo, sans filtrer le guide ; Power et mires locales restaurent le son précédent et ne reconnectent pas le flux. Mire SMPTE et TV Info explicitement fictive disponibles.
+- [x] Scanlines et légère grille CRT, mode Auto SD / Toujours ON / Toujours OFF, opacité et pas sauvegardés. Aucun effet automatique en qualité inconnue.
+- [x] Qualité SD/HD/FHD/UHD/? à partir des dimensions actives, puis des métadonnées ou tags explicites ; callbacks invalidés au changement de flux et mesures réinitialisées.
+- [x] Chiffres 0–9, Digit/Numpad et codes clavier, composition 750 ms et validation OK ; numéros source dont 4001, doublons déterministes, inconnu et chaîne courante sans reconnexion. Tampon annulé aux changements de contexte.
+- [x] Boutons permanents Guide/Favori/Rappel/BVM/Image/Retour ; G/R/B au clavier ; mode historique 0/1/2 optionnel et non imposé. Jaune/Bleu/Vert et CH± préservés, y compris couleurs/CH depuis un potentiomètre.
+- [x] Guide : aperçu avec effets, BVM/scanlines rapides, numéros télécommande et badges hors du texte tronqué ; aucun redémarrage de flux lors d’un réglage ou d’un changement de profil.
+- [x] Tests automatisés historiques et nouveaux cas BVM/numérique/qualité, revue ciblée en lecture seule, contrôle Chromium des grands écrans et replis compacts. Le rendu VIDAA physique et les flux tiers restent à vérifier sur la TV.
+- [ ] Publier en avance rapide, confirmer le HTML servi par SHA256 et actualiser les fichiers de livraison.
 
-La publication utilise le dépôt GitHub Pages existant, sans push forcé. La version servie est confirmée par comparaison SHA256 après le push, avec un reçu hors dépôt.
+L’aperçu autonome d’origine est conservé séparément dans `sony-bvm-overlay.html`. Les améliorations du guide chronologique, du classement et des quatre profils d’écran restent en place.

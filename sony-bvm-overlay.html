@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sony BVM-D32E1WE Trinitron Overlay</title>
+<style>
+  :root {
+    --phase-hue: 0deg;
+    --chroma-sat: 1;
+    --bright-val: 1;
+    --contrast-val: 1;
+    --scanline-opacity: 0.42;
+    --scanline-pitch: 4px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    user-select: none;
+  }
+
+  /* Barre de contrôle aperçu (masquable avec H) */
+  .preview-toolbar {
+    position: fixed;
+    top: 10px;
+    left: 14px;
+    z-index: 99999;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(12, 14, 18, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 6px 10px;
+    backdrop-filter: blur(6px);
+  }
+
+  .preview-toolbar.hidden {
+    display: none;
+  }
+
+  .tool-btn {
+    background: #1f232a;
+    color: #d1d5db;
+    border: 1px solid #374151;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tool-btn:hover {
+    border-color: #60a5fa;
+    color: #fff;
+  }
+
+  .tool-btn.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+
+  /* Châssis principal Sony BVM */
+  .bvm-chassis {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    background: linear-gradient(155deg, #32363d 0%, #1f2227 55%, #16181c 100%);
+    padding: 2.2vh 1.8vw;
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.92);
+    transition: opacity 0.25s ease;
+  }
+
+  .bvm-chassis.powered-off .crt-content,
+  .bvm-chassis.powered-off .crt-scanlines,
+  .bvm-chassis.powered-off .crt-grille,
+  .bvm-chassis.powered-off .crt-glare {
+    opacity: 0 !important;
+  }
+
+  .bvm-chassis.powered-off .power-led {
+    background: #4b5563;
+    box-shadow: none;
+  }
+
+  /* Badge haut SONY + Tally */
+  .top-badge {
+    position: absolute;
+    top: 0.55vh;
+    left: 43%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .sony-logo {
+    color: #d4d8dd;
+    font-family: 'Times New Roman', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 4px;
+    font-size: 1.35vh;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  .tally-light {
+    width: 26px;
+    height: 7px;
+    background: #ff2424;
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(255, 36, 36, 0.85);
+  }
+
+  /* Cadre interne (Bezel) */
+  .screen-bezel {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    background: #0d0f12;
+    border-radius: 16px;
+    padding: 1.4vh;
+    box-shadow:
+      inset 0 3px 14px rgba(0, 0, 0, 0.95),
+      0 1px 3px rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Fenêtre d'affichage CRT */
+  .crt-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px / 20px;
+    overflow: hidden;
+    background: transparent;
+    box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.82);
+    transition: width 0.25s ease, border-radius 0.25s ease;
+  }
+
+  .crt-viewport.aspect-4-3 {
+    width: 75%;
+    border-radius: 22px / 18px;
+  }
+
+  .crt-viewport.underscan {
+    transform: scale(0.88);
+    border: 1px dashed rgba(74, 222, 128, 0.45);
+  }
+
+  /* Couche contenu (transparente par défaut pour laisser passer le flux vidéo/portail) */
+  .crt-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    filter:
+      hue-rotate(var(--phase-hue))
+      saturate(var(--chroma-sat))
+      brightness(var(--bright-val))
+      contrast(var(--contrast-val));
+    transition: filter 0.08s linear, opacity 0.2s ease;
+  }
+
+  /* Damier transparent (uniquement en mode aperçu Transparent) */
+  .crt-content.mode-transparent {
+    background-image:
+      linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+  }
+
+  /* Mode Mire SMPTE */
+  .crt-content.mode-smpte {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .smpte-bars-top {
+    flex: 0.68;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .smpte-bars-mid {
+    flex: 0.1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .smpte-bars-bot {
+    flex: 0.22;
+    display: grid;
+    grid-template-columns: 1.25fr 1.25fr 1.25fr 1.25fr 0.75fr 0.75fr 0.75fr 1.75fr;
+  }
+
+  /* Mode Chaîne TV Info */
+  .crt-content.mode-tv {
+    background: linear-gradient(135deg, #0b1936 0%, #132c5e 55%, #091329 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3vh;
+    color: #fff;
+  }
+
+  .tv-ticker {
+    background: #dc2626;
+    border-left: 8px solid #facc15;
+    padding: 10px 18px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    font-size: clamp(14px, 1.8vw, 24px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Scanlines type RetroArch */
+  .crt-scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: var(--scanline-opacity);
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) calc(var(--scanline-pitch) * 0.5),
+      rgba(0, 0, 0, 0.85) calc(var(--scanline-pitch) * 0.5),
+      rgba(0, 0, 0, 0.85) var(--scanline-pitch)
+    );
+    transition: opacity 0.2s ease;
+  }
+
+  .crt-scanlines.off {
+    opacity: 0;
+  }
+
+  /* Masque de grille CRT subtil */
+  .crt-grille {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0.14;
+    background-image: repeating-linear-gradient(
+      to right,
+      rgba(255, 0, 0, 0.35) 0px,
+      rgba(0, 255, 0, 0.35) 1px,
+      rgba(0, 120, 255, 0.35) 2px,
+      transparent 3px
+    );
+  }
+
+  /* Reflet verre */
+  .crt-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    background: radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.06) 0%, transparent 55%);
+  }
+
+  /* Panneau de contrôle latéral droit */
+  .control-panel {
+    width: 13.5vw;
+    min-width: 185px;
+    max-width: 265px;
+    margin-left: 1.6vw;
+    background: #22252b;
+    border: 2px solid #121417;
+    border-radius: 8px;
+    padding: 1.8vh 0.9vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.09);
+    z-index: 20;
+  }
+
+  .model-label {
+    color: #9ca3af;
+    font-size: 1.15vh;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #373c46;
+    padding-bottom: 0.9vh;
+  }
+
+  .model-label span {
+    display: block;
+    color: #fbbf24;
+    font-size: 1.45vh;
+    margin-top: 2px;
+  }
+
+  .button-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1vh 0.7vw;
+    margin: 1.5vh 0;
+  }
+
+  .bvm-btn {
+    background: #17191d;
+    border: 1px solid #0b0c0e;
+    border-radius: 4px;
+    padding: 0.9vh 0.35vw;
+    color: #8b929e;
+    font-size: 0.9vh;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+    transition: all 0.12s ease;
+  }
+
+  .bvm-btn:hover {
+    color: #e5e7eb;
+    border-color: #4b5563;
+  }
+
+  .bvm-btn.active-green {
+    color: #4ade80;
+    border-color: #22c55e;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.28), inset 0 0 5px rgba(74, 222, 128, 0.18);
+  }
+
+  .bvm-btn.active-amber {
+    color: #fbbf24;
+    border-color: #f59e0b;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.28), inset 0 0 5px rgba(251, 191, 36, 0.18);
+  }
+
+  .knobs-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+    align-items: center;
+  }
+
+  .knob-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45vh;
+  }
+
+  .knob {
+    width: 4.2vh;
+    height: 4.2vh;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #525862, #1b1e23);
+    border: 2px solid #0e1013;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(0deg);
+  }
+
+  .knob::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 2px;
+    height: 36%;
+    background: #f3f4f6;
+    transform: translateX(-50%);
+  }
+
+  .knob-label {
+    color: #9ca3af;
+    font-size: 0.85vh;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .power-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #373c46;
+    padding-top: 1.2vh;
+  }
+
+  .power-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+
+  .power-btn {
+    background: #2c3038;
+    color: #e5e7eb;
+    border: 1px solid #111317;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 1vh;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Barre d'aperçu rapide (touche H pour masquer) -->
+  <div class="preview-toolbar" id="toolbar">
+    <button class="tool-btn active" data-mode="transparent">Transparent</button>
+    <button class="tool-btn" data-mode="smpte">Mire SMPTE</button>
+    <button class="tool-btn" data-mode="tv">Chaîne TV Info</button>
+    <button class="tool-btn active" id="scanlinesToggle">Scanlines RetroArch: ON</button>
+    <button class="tool-btn" id="resetKnobs">Reset Potars</button>
+  </div>
+
+  <div class="bvm-chassis" id="chassis">
+    <div class="top-badge">
+      <span class="sony-logo">SONY</span>
+      <div class="tally-light"></div>
+    </div>
+
+    <div class="screen-bezel">
+      <div class="crt-viewport" id="viewport">
+        <div class="crt-content mode-transparent" id="content"></div>
+        <div class="crt-scanlines" id="scanlines"></div>
+        <div class="crt-grille"></div>
+        <div class="crt-glare"></div>
+      </div>
+    </div>
+
+    <aside class="control-panel">
+      <div class="model-label">
+        TRINITRON
+        <span>BVM-D32E1WE</span>
+      </div>
+
+      <div class="button-grid">
+        <button class="bvm-btn active-green" id="btnFormat">16:9</button>
+        <button class="bvm-btn" id="btnScanlines">SCANLINES</button>
+        <button class="bvm-btn" id="btnUnderscan">UNDERSCAN</button>
+        <button class="bvm-btn" id="btnHvDelay">H/V DELAY</button>
+        <button class="bvm-btn" id="btnBlueOnly">BLUE ONLY</button>
+        <button class="bvm-btn" id="btnMono">MONO</button>
+      </div>
+
+      <div class="knobs-section">
+        <div class="knob-unit">
+          <div class="knob" data-param="phase" data-angle="0"></div>
+          <span class="knob-label">Phase</span>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="chroma" data-angle="0"></div>
+          <span class="knob-label">Chroma</span>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="bright" data-angle="0"></div>
+          <span class="knob-label">Brightness</span>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="contrast" data-angle="0"></div>
+          <span class="knob-label">Contrast</span>
+        </div>
+      </div>
+
+      <div class="power-section">
+        <span class="knob-label">POWER</span>
+        <div class="power-led"></div>
+        <button class="power-btn" id="btnPower">I / O</button>
+      </div>
+    </aside>
+  </div>
+
+<script>
+  const root = document.documentElement;
+  const chassis = document.getElementById('chassis');
+  const viewport = document.getElementById('viewport');
+  const content = document.getElementById('content');
+  const scanlines = document.getElementById('scanlines');
+  const scanlinesToggle = document.getElementById('scanlinesToggle');
+  const btnScanlines = document.getElementById('btnScanlines');
+  const toolbar = document.getElementById('toolbar');
+
+  function renderMode(mode) {
+    content.className = 'crt-content mode-' + mode;
+    if (mode === 'smpte') {
+      content.innerHTML = `
+        <div class="smpte-bars-top">
+          <div style="background:#c0c0c0"></div>
+          <div style="background:#c0c000"></div>
+          <div style="background:#00c0c0"></div>
+          <div style="background:#00c000"></div>
+          <div style="background:#c000c0"></div>
+          <div style="background:#c00000"></div>
+          <div style="background:#0000c0"></div>
+        </div>
+        <div class="smpte-bars-mid">
+          <div style="background:#0000c0"></div>
+          <div style="background:#101010"></div>
+          <div style="background:#c000c0"></div>
+          <div style="background:#101010"></div>
+          <div style="background:#00c0c0"></div>
+          <div style="background:#101010"></div>
+          <div style="background:#c0c0c0"></div>
+        </div>
+        <div class="smpte-bars-bot">
+          <div style="background:#00214c"></div>
+          <div style="background:#ffffff"></div>
+          <div style="background:#32006a"></div>
+          <div style="background:#101010"></div>
+          <div style="background:#090909"></div>
+          <div style="background:#101010"></div>
+          <div style="background:#1d1d1d"></div>
+          <div style="background:#101010"></div>
+        </div>
+      `;
+    } else if (mode === 'tv') {
+      content.innerHTML = `
+        <div class="tv-ticker">FLASH INFO • MONITEUR BROADCAST SONY BVM • SCANLINES SD ACTIVES</div>
+      `;
+    } else {
+      content.innerHTML = '';
+    }
+  }
+
+  document.querySelectorAll('.tool-btn[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tool-btn[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMode(btn.dataset.mode);
+    });
+  });
+
+  let scanlinesEnabled = true;
+  function setScanlines(state) {
+    scanlinesEnabled = state;
+    scanlines.classList.toggle('off', !state);
+    scanlinesToggle.textContent = 'Scanlines RetroArch: ' + (state ? 'ON' : 'OFF');
+    scanlinesToggle.classList.toggle('active', state);
+    btnScanlines.classList.toggle('active-green', state);
+  }
+  setScanlines(true);
+
+  scanlinesToggle.addEventListener('click', () => setScanlines(!scanlinesEnabled));
+  btnScanlines.addEventListener('click', () => setScanlines(!scanlinesEnabled));
+
+  // Format 16:9 / 4:3
+  const btnFormat = document.getElementById('btnFormat');
+  btnFormat.addEventListener('click', () => {
+    const is43 = viewport.classList.toggle('aspect-4-3');
+    btnFormat.textContent = is43 ? '4:3' : '16:9';
+    btnFormat.classList.toggle('active-amber', is43);
+    btnFormat.classList.toggle('active-green', !is43);
+  });
+
+  // Underscan
+  const btnUnderscan = document.getElementById('btnUnderscan');
+  btnUnderscan.addEventListener('click', () => {
+    const active = viewport.classList.toggle('underscan');
+    btnUnderscan.classList.toggle('active-green', active);
+  });
+
+  // H/V Delay, Blue Only, Mono
+  let hvDelay = false, blueOnly = false, mono = false;
+  function updateImageFilters() {
+    let extra = '';
+    if (mono) extra += ' grayscale(1)';
+    if (blueOnly) extra += ' sepia(1) hue-rotate(180deg) saturate(3)';
+    if (hvDelay) extra += ' blur(1.2px)';
+    content.style.filter =
+      `hue-rotate(var(--phase-hue)) saturate(var(--chroma-sat)) brightness(var(--bright-val)) contrast(var(--contrast-val))` + extra;
+  }
+
+  document.getElementById('btnHvDelay').addEventListener('click', function() {
+    hvDelay = !hvDelay;
+    this.classList.toggle('active-amber', hvDelay);
+    updateImageFilters();
+  });
+
+  document.getElementById('btnBlueOnly').addEventListener('click', function() {
+    blueOnly = !blueOnly;
+    this.classList.toggle('active-green', blueOnly);
+    updateImageFilters();
+  });
+
+  document.getElementById('btnMono').addEventListener('click', function() {
+    mono = !mono;
+    this.classList.toggle('active-green', mono);
+    updateImageFilters();
+  });
+
+  // Power
+  document.getElementById('btnPower').addEventListener('click', () => {
+    chassis.classList.toggle('powered-off');
+  });
+
+  // Potentiomètres rotatifs au glisser vertical
+  document.querySelectorAll('.knob').forEach(knob => {
+    let dragging = false, startY = 0, startAngle = 0;
+    knob.addEventListener('mousedown', e => {
+      dragging = true;
+      startY = e.clientY;
+      startAngle = parseFloat(knob.dataset.angle) || 0;
+    });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const delta = (startY - e.clientY) * 1.4;
+      const angle = Math.max(-135, Math.min(135, startAngle + delta));
+      knob.dataset.angle = angle;
+      knob.style.transform = `rotate(${angle}deg)`;
+      const norm = (angle + 135) / 270; // 0..1
+      const param = knob.dataset.param;
+      if (param === 'phase') root.style.setProperty('--phase-hue', `${(norm - 0.5) * 90}deg`);
+      if (param === 'chroma') root.style.setProperty('--chroma-sat', `${(norm * 2).toFixed(2)}`);
+      if (param === 'bright') root.style.setProperty('--bright-val', `${(0.4 + norm * 1.2).toFixed(2)}`);
+      if (param === 'contrast') root.style.setProperty('--contrast-val', `${(0.5 + norm * 1.2).toFixed(2)}`);
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+  });
+
+  document.getElementById('resetKnobs').addEventListener('click', () => {
+    document.querySelectorAll('.knob').forEach(knob => {
+      knob.dataset.angle = 0;
+      knob.style.transform = 'rotate(0deg)';
+    });
+    root.style.setProperty('--phase-hue', '0deg');
+    root.style.setProperty('--chroma-sat', '1');
+    root.style.setProperty('--bright-val', '1');
+    root.style.setProperty('--contrast-val', '1');
+    hvDelay = false; blueOnly = false; mono = false;
+    document.querySelectorAll('#btnHvDelay, #btnBlueOnly, #btnMono').forEach(b => {
+      b.classList.remove('active-green', 'active-amber');
+    });
+    updateImageFilters();
+  });
+
+  // Touche H pour masquer/afficher la barre d'aperçu
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'h') toolbar.classList.toggle('hidden');
+  });
+</script>
+</body>
+</html>

@@ -1,75 +1,99 @@
 # Mini Kodi TV
 
-Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au clavier ou à la télécommande. Le fichier `index.html` conserve l’interface et les playlists d’origine ; sa navigation et son lecteur sont maintenus dans ce dépôt.
+Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au curseur, au clavier ou à la télécommande. Le fichier `index.html` contient l’application et ses quatre playlists intégrées. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
 
-## Utilisation
+Le site est publié sur https://nekuyrohs.github.io/mini-kodi-tv/. Pour les fonctions réseau, utiliser de préférence cet hébergement HTTPS ou un serveur HTTP local. Les vidéos, logos, guides et bibliothèques externes nécessitent Internet.
 
-Ouvrir `index.html` dans un navigateur. Pour les fonctions réseau, utiliser de préférence un serveur HTTP local ou un hébergement HTTPS. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
+## Télécommande et zapping
 
-L’interface propose un accueil, une grille de chaînes, un guide des programmes, des réglages, des favoris et un lecteur vidéo. Les réglages et préférences sont conservés dans le stockage local du navigateur.
+**Jaune** passe à la chaîne précédente et **Bleu** à la suivante. **CH+ / CH−** gardent la convention suivante / précédente. Les flèches Haut / Bas fonctionnent aussi si le navigateur les transmet à la page ; sur certaines TV elles commandent plutôt le curseur. Les couleurs restent utilisables lorsqu’un potentiomètre BVM a le focus, tandis que ses flèches gardent leur réglage natif. Aucun zapping ne s’exécute derrière un guide ou un autre menu interactif ouvert.
 
-Le site publié est accessible à l’adresse https://nekuyrohs.github.io/mini-kodi-tv/.
+**Vert** ferme d’abord le guide, sans interrompre la chaîne. Sinon il ferme le lecteur et restaure l’interface précédente, sans demander de sortie du plein écran. Le bouton **Retour · Vert** fait de même pour quitter le lecteur. Retour/Échap depuis les commandes du panneau rend d’abord le focus au lecteur ; Vert reste le retour direct. Le comportement de la sortie native Échap dépend du navigateur.
 
-## Zapping et télécommande
+### Numéros directs : nouveau comportement par défaut
 
-Au lancement depuis l’Accueil, le lecteur mémorise les chaînes dans l’ordre du rendu : bandeau « Regarder », favoris, puis catégories. Une chaîne présente plusieurs fois n’est retenue qu’à sa première apparition. Les chaînes non rendues, notamment au-delà de la limite de 60 par catégorie, ne sont pas ajoutées à cette file. Le Guide utilise de la même manière l’ordre des chaînes rendues dans le filtre actif.
+Pendant la lecture, composer **0–9** pour choisir le numéro fourni par la playlist. Un délai de **750 ms après le dernier chiffre** laisse composer `1`, `12`, `105`, mais aussi `4001`, comme dans la playlist France. **OK** valide sans attendre. Le pavé numérique, `Digit0`–`Digit9`, `Numpad0`–`Numpad9` et les codes clavier correspondants sont reconnus. Jusqu’à six chiffres peuvent être composés. Un numéro absent affiche un message et conserve la chaîne ; en cas de doublon, la première chaîne de ce numéro dans la playlist est retenue.
 
-Pendant la lecture, **Flèche Bas** ou **Bleu** passe à la chaîne suivante et **Flèche Haut** ou **Jaune** à la précédente. La file et son ordre restent stables pendant la session, même si les favoris changent. Le zapping boucle par défaut aux extrémités ; le réglage « Zapping en boucle » permet de rester sur la chaîne courante à une borne au lieu de boucler. Une file d’une seule chaîne ne redémarre pas inutilement le flux.
+Le petit OSD en haut à gauche indique le numéro composé, la chaîne correspondante lorsqu’elle existe, sa qualité et le mode scanlines. Il affiche sinon « Composer le numéro… ». Le numéro source ne change pas lorsqu’on classe le guide. Choisir une chaîne déjà en lecture ne reconnecte pas le flux. Une chaîne absente de la file active y est ajoutée à la fin, sans déplacer les autres.
 
-Le bandeau affiche le numéro, le nom, la position dans la file et l’état de lecture. Il disparaît après 4,5 secondes ; un petit indicateur reste visible si le chargement continue. **OK** affiche ou masque les informations, et relance le flux en cas d’erreur. **0** ou **Droite** modifie les favoris. **Gauche ou Rouge**, appuyé deux fois, masque la chaîne et passe à la suivante dans la file restante.
+La saisie numérique reste inactive hors lecture, dans le guide, un champ de saisie, un élément éditable ou avec Ctrl/Alt/Meta/Maj. Les répétitions automatiques reconnues sont ignorées. Le tampon est annulé lors d’un autre zapping, de l’ouverture/fermeture du guide, de la fermeture du lecteur, d’un changement de playlist, du focus d’un champ ou de la mise en arrière-plan. Si un autre menu apparaît, la validation différée n’y déclenche pas de chaîne.
 
-Pendant la lecture, un appui sur **0** ajoute la chaîne aux favoris ; un nouvel appui la retire. Un message confirme l’action et les favoris sont enregistrés dans le stockage local du navigateur (`mkt.fav`). La chaîne, la file et le plein écran ne changent pas. Les répétitions automatiques signalées par `event.repeat` sont ignorées pour éviter de retirer immédiatement un favori en maintenant la touche. Le raccourci reconnaît `0`, `Digit0`, `Numpad0` et les codes 48/96 ; la touche `0` est aussi enregistrée si l’API Tizen est disponible. Il reste inactif hors lecture, dans un menu interactif ou un champ de saisie, et avec Ctrl, Alt ou Meta.
+**0, 1 et 2 ne sont donc plus les raccourcis Favori/Guide/Rappel par défaut.** Les boutons permanents du lecteur donnent accès à **Guide**, **Favori ★**, **Rappel A↔B**, **BVM**, **Image** et **Retour**. Au clavier, **G** ouvre/ferme le guide, **R** rappelle la dernière chaîne et **B** donne le focus aux réglages d’image. La touche Guide/TVGuide est reconnue si le navigateur la transmet. **F** bascule le plein écran.
 
-Une étoile distincte apparaît à côté du nom dans le bandeau : **étoile pleine dorée** pour une chaîne favorite, **étoile vide grise** sinon. Elle se met à jour immédiatement après un appui sur **0**, ainsi qu’à chaque changement de chaîne. Elle suit le masquage automatique du bandeau et possède un libellé d’accessibilité indiquant l’état du favori.
+Dans **Réglages → Touches numériques**, il est possible de revenir aux anciens raccourcis : **0** pour les favoris, **1** pour le guide et **2** pour le rappel. Ce mode désactive alors la composition de numéros. Le choix est enregistré dans `mkt.numeric`.
 
-Pendant la lecture, **2** rappelle la dernière chaîne différente ouverte dans cette page. Les appuis suivants permettent de basculer entre les deux dernières chaînes : A → B → **2** → A → **2** → B. Rejouer la même chaîne ou relancer un flux ne remplace pas cet historique. Il est conservé après un simple retour à l’Accueil, mais remis à zéro au rechargement de la page ou au remplacement de la playlist. Une chaîne masquée ou devenue indisponible ne peut pas être rappelée. Si aucune chaîne précédente n’est disponible, un message l’indique sans relancer le flux courant.
+### File, favoris et rappel
 
-Le rappel conserve le lecteur, le plein écran et l’ordre de la file active. Si la chaîne rappelée est encore disponible mais absente de cette file après un changement de contexte, elle est ajoutée à la fin, sans réordonner les autres chaînes. **2** reconnaît `2`, `Digit2`, `Numpad2` et les codes 50/98 ; la touche est enregistrée si l’API Tizen est disponible. Comme **0**, ce raccourci ignore les répétitions automatiques, les menus interactifs, les champs de saisie et les appuis avec Ctrl, Alt ou Meta.
+Au lancement depuis l’Accueil, le lecteur mémorise l’ordre rendu : bandeau « Regarder », favoris, puis catégories, sans doublons. Les chaînes non rendues, notamment au-delà de 60 par catégorie, n’y sont pas ajoutées. Le Guide principal utilise de la même manière son filtre actif. La file reste stable pendant la session, même si les favoris changent. Le réglage **Zapping en boucle** permet de boucler aux extrémités ou de rester à une borne. Une file d’une seule chaîne ne redémarre pas inutilement le flux.
 
-**Vert** ou **Retour** ferme d’abord le guide transparent s’il est ouvert, sans arrêter la chaîne. Sinon, il ferme le lecteur et restaure l’interface précédente sans demander de sortie du plein écran. La touche verte est reconnue via `ColorF1Green`, `Green` ou le code 404 ; les touches couleur et de chaîne sont enregistrées si l’API Samsung Tizen est disponible. Les touches dédiées **CH+ / CH−** gardent leur convention suivante / précédente. Les flèches fonctionnent aussi avec les seuls codes clavier 38 et 40.
+Le bandeau indique la chaîne, sa position dans la file et son état. Il disparaît après 4,5 secondes, avec l’OSD broadcast ; une composition numérique reste visible jusqu’à sa validation. Un indicateur de chargement reste présent si nécessaire. **OK** affiche/masque les informations et réessaie un flux en erreur. **Rouge**, appuyé deux fois, masque la chaîne puis passe à la suivante disponible. Hors des commandes à l’écran, Gauche conserve aussi le masquage et Droite les favoris.
 
-**Jaune** est reconnu via `ColorF2Yellow`, `Yellow` ou le code 405 ; **Bleu** via `ColorF3Blue`, `Blue` ou le code 406. Ils suivent la même file, les mêmes réglages de boucle et le même OSD que les flèches. Ils ne déclenchent pas de zapping hors lecture ou lorsqu’un menu interactif est ouvert.
+Le bouton **Favori ★** ajoute ou retire la chaîne. L’étoile du bandeau est pleine et dorée si elle est favorite, vide sinon. Les favoris sont sauvegardés dans `mkt.fav`, sans changer de chaîne, de file ou de plein écran.
 
-Hors lecture, les flèches gardent la navigation des menus. Un menu interactif visible (`data-player-menu`, `role="dialog"` ou `role="menu"`) reçoit la navigation au lieu du zapping. L’OSD et la carte d’erreur ne sont pas considérés comme des menus : changer de chaîne reste possible lorsqu’un flux échoue.
+**Rappel A↔B** rappelle la dernière chaîne différente et permet de basculer entre les deux dernières. Rejouer la même chaîne ne remplace pas cet historique. Celui-ci est conservé après un retour à l’Accueil, mais remis à zéro au rechargement ou au remplacement de la playlist. Une chaîne masquée n’est plus rappelée. Si elle manque seulement à la file actuelle, elle est ajoutée en fin sans réordonner celle-ci.
 
-Le même élément vidéo et le même conteneur sont conservés entre chaînes. Les callbacks HLS/DASH d’une ancienne session sont invalidés au changement ou à l’arrêt. Le comportement exact des boutons couleur et de la sortie native Échap reste dépendant du navigateur de la TV.
+Jaune, Bleu et Vert sont reconnus via les noms de touches couleur usuels et les codes 405, 406 et 404. Les couleurs, CH± et les dix chiffres sont enregistrés si l’API Samsung Tizen est disponible. Cela ne transforme pas le portail en application Tizen ou VIDAA native.
+
+## Moniteur Sony BVM / Trinitron
+
+Le cadre et le panneau s’inspirent du fichier fourni par l’utilisateur. Ils sont actifs par défaut pendant la lecture. Le cadre fixe, les effets et l’espace vide du panneau ne captent pas le pointeur : seuls les boutons, curseurs et potentiomètres sont interactifs. La vidéo utilise l’espace central restant. **BVM · OFF** retire le cadre et tous ses effets et rend sa surface initiale à la vidéo ; le bouton permanent permet de le réactiver.
+
+Les commandes agissent sur le même élément vidéo, sans changer son URL ni le reconnecter :
+
+- **16:9 / 4:3** change le format de la fenêtre ; la vidéo conserve ses proportions à l’intérieur, sans étirement forcé. **UNDERSCAN** réduit cette fenêtre.
+- **SCANLINES** parcourt **Auto SD → Toujours ON → Toujours OFF → Auto SD**. Les réglages **Opacité** et **Pas des lignes** ajustent l’effet CSS, avec une légère grille RGB. Les lignes et la grille sont désactivées lorsque BVM ou POWER est OFF.
+- **H/V DELAY** simule un décalage de l’image, sans flou. **BLUE ONLY** conserve le canal bleu via un filtre SVG ; **MONO** applique des niveaux de gris. Ce sont des simulations visuelles, pas les circuits d’un moniteur de calibration.
+- Les quatre potentiomètres **Phase**, **Chroma**, **Brightness** et **Contrast** se règlent au glisser vertical sur le bouton rond, au pointeur sur leur curseur, ou au clavier une fois le curseur sélectionné. **RESET POTARS** rétablit les réglages d’image et le format, puis le direct ; il conserve le mode, l’opacité et le pas des scanlines.
+- **MIRE SMPTE** et **TV INFO · démo** affichent des mires locales en coupant temporairement le son. TV Info ne contient aucune actualité réelle. **DIRECT** retrouve la vidéo et l’état sonore précédent. Le flux reste connecté pendant ces aperçus.
+- **POWER · OFF** masque l’image et coupe temporairement le son, sans éteindre la TV ni déconnecter le flux. POWER ON, DIRECT, la désactivation BVM ou la fermeture du lecteur restaurent le son antérieur, y compris s’il était déjà coupé.
+
+Les paramètres d’affichage sont validés et sauvegardés dans `mkt.bvm`. Power et la mire sélectionnée restent temporaires : fermer le lecteur les remet au direct avec Power ON. En petit écran, certains réglages secondaires des scanlines sont masqués pour garder les contrôles principaux accessibles.
+
+### Détection de qualité
+
+La qualité est d’abord calculée à partir de `videoWidth` et `videoHeight` de la session active. Elle est réévaluée lors de l’arrivée des métadonnées et des changements de dimensions, notamment si un flux adaptatif change de résolution. Une nouvelle lecture remet la mesure courante à zéro ; les callbacks d’une ancienne session ne peuvent pas lui attribuer les dimensions de l’ancienne chaîne.
+
+À défaut de mesure, l’application utilise les métadonnées explicites : `resolution`, `isSd: true`, `quality`, puis les tags isolés du nom, comme SD, HD, FHD ou UHD/4K. Pour une playlist M3U, les attributs `resolution` / `tvg-resolution`, `quality` / `tvg-quality`, `isSd` / `is-sd` / `tvg-sd` sont reconnus. Exemple :
+
+```m3u
+#EXTINF:-1 tvg-chno="105" resolution="720x576" quality="SD",Chaîne exemple
+https://exemple.invalid/chaine.m3u8
+```
+
+Les badges indiquent **SD**, **HD**, **FHD**, **UHD**, ou **?** si aucune information défendable n’est disponible. Le mode **Auto SD** active les lignes seulement si la qualité est SD, notamment jusqu’à 576 lignes. Il reste désactivé en HD/FHD/UHD et pour une qualité inconnue. Les badges des autres chaînes reflètent leurs métadonnées ou une mesure déjà obtenue pendant cette session, pas une vérification simultanée de tous leurs flux. Ils ne sont pas sauvegardés comme une résolution garantie.
+
+Les scanlines sont une **simulation CSS inspirée de RetroArch**, pas un shader RetroArch ni une amélioration de définition. Les filtres vidéo, notamment BLUE ONLY, et leur coût de rendu dépendent du navigateur et du décodage matériel de la TV. Si l’image ralentit ou si un effet est mal pris en charge, désactiver l’effet ou BVM. Aucun test sur un écran VIDAA physique de 55 pouces n’est revendiqué.
+
+Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome original fourni : mire, TV Info fictive et contrôles de démonstration. Il ne contient pas le portail ni sa détection de flux ; l’intégration réelle est dans `index.html`.
+
+## Guide pendant la lecture
+
+Cliquer **Guide · G** ou appuyer sur **G** ouvre le guide à panneaux sombres et arrondis. La même vidéo reste en lecture dans un aperçu à gauche ; les informations XMLTV sont à droite et la grille chronologique en dessous. La fermeture lui rend son rectangle précédent. **Vert**, **Retour**, **G** et le bouton **Fermer** ferment le guide sans arrêter la chaîne. L’ancien raccourci **1** n’est disponible que dans le mode numérique historique.
+
+Dans le guide, le panneau BVM latéral est masqué pour dégager la grille. Ses effets restent visibles dans l’aperçu, et les réglages rapides **BVM ON/OFF** et **SCANLINES Auto SD/ON/OFF** restent accessibles au-dessus. Ils ne reconnectent pas la vidéo, ne modifient pas le classement et ne recréent pas la grille. Chaque chaîne a un badge qualité et un **N°** télécommande, distinct de sa position dans le filtre ; les noms longs ne masquent pas le badge.
+
+**Toutes**, **Favoris**, **Catégorie** et la recherche filtrent les chaînes par nom, groupe ou numéro. Le panneau contient toutes les chaînes disponibles, sauf celles masquées, sans limite de 60. Les chaînes restent fixées à gauche au défilement horizontal. La grille montre six heures, débutant environ une demi-heure avant l’heure actuelle, avec les horaires XMLTV réels, le programme en cours et un repère de temps. Les données manquantes restent signalées comme telles ; aucun programme n’est inventé à partir du flux.
+
+Cliquer une case programme montre ses détails sans changer de chaîne. **Regarder en direct** ou le nom d’une chaîne lance le flux actuel puis ferme le guide : aucun rattrapage ni lecture de programme futur n’est ajouté. La file devient la liste filtrée, recherche comprise, dans l’ordre affiché. Si la chaîne est déjà en lecture, la file est actualisée sans reconnecter le flux. Cliquer une étoile ne modifie que le favori de cette ligne.
+
+Les boutons **Page précédente / Page suivante**, **Plus tôt / Plus tard** et **Maintenant** permettent de tout parcourir au curseur. Les rafraîchissements conservent la grille, son défilement et son focus ; les horaires sont renouvelés si le guide XMLTV change ou si l’heure sort de la fenêtre. Les touches numériques, couleurs de zapping, CH± et masquage n’agissent pas derrière le guide. Les flèches naviguent si elles sont transmises ; OK active le bouton sélectionné. Les champs gardent leur saisie native et Tab/Maj+Tab restent dans le panneau.
+
+**Classer**, puis **Monter / Descendre** échange une chaîne avec sa voisine dans le filtre actif. Le classement est sauvegardé dans `mkt.order`, séparément pour chaque playlist et la démo, selon l’identité TVG ou le nom et l’URL du flux, pas selon les seuls IDs automatiques. **Ordre d’origine** ne réinitialise que la playlist actuelle. Les numéros télécommande ne changent pas. Le classement est repris à l’Accueil et dans le Guide principal ; il ne réordonne pas une file de lecture déjà capturée.
 
 ## Profils d’écran
 
-Les boutons **Ordinateur**, **Tablette**, **Téléphone** et **Smart TV** sont disponibles au-dessus de l’Accueil et dans le guide ouvert pendant la lecture. Ils adaptent la largeur et la densité de l’interface ; le profil **Smart TV** agrandit les commandes et la typographie pour une lecture à distance. Le profil Téléphone utilise une présentation compacte. Lors du premier lancement, un petit écran choisit Téléphone ou Tablette, et un grand écran choisit Smart TV. Le choix explicite est enregistré dans le stockage local (`mkt.screen`) et repris aux visites suivantes.
+Les boutons **Ordinateur**, **Tablette**, **Téléphone** et **Smart TV** adaptent largeur et densité sur l’interface et dans le guide. Le mode Smart TV privilégie les commandes et la lecture à distance. Au premier lancement, un petit écran choisit Téléphone/Tablette, un grand écran Smart TV ; le choix explicite est sauvegardé dans `mkt.screen`. En paysage bas, la densité se compacte. Sur un écran très bas, le sélecteur du guide peut être masqué : celui de l’interface principale reste disponible.
 
-Sur un écran bas en paysage, tous les profils passent en densité compacte afin de garder la grille accessible. Sur les écrans de 360 pixels de haut ou moins, le sélecteur de profils est masqué uniquement dans le guide : il reste accessible sur l’interface principale après fermeture du guide.
+Changer de profil ne recharge pas la playlist, ne reconnecte pas la vidéo et ne quitte pas le plein écran. Ces profils ne créent pas d’application tvOS, ne changent pas les codecs et ne synchronisent pas les préférences entre navigateurs. Effacer le stockage local efface ces préférences.
 
-Changer de profil ne recharge pas la playlist, ne reconnecte pas la vidéo et ne quitte pas le plein écran. Il s’agit de profils d’affichage dans le navigateur : le mode Smart TV et l’esthétique inspirée d’Apple TV ne créent pas une application native tvOS et ne changent pas les codecs pris en charge par la TV.
+## Vérifications et limites réseau
 
-## Guide chronologique et classement
+Exécuter `node --test tests/navigation.test.cjs` avec Node.js récent. Les tests instrumentent le vrai script en mémoire et utilisent un DOM, des lecteurs et des timers simulés, sans dépendance npm ni flux tiers. Ils couvrent les anciennes commandes dans leur mode explicite, les numéros, le BVM, la qualité, les callbacks obsolètes, le guide, le classement, la restauration des styles et le plein écran simulé. Un contrôle Chromium séparé inspecte les dispositions grand écran, compactes et téléphone ; il ne garantit pas le comportement d’une télécommande VIDAA physique.
 
-Pendant la lecture, **1** ouvre ou ferme le guide TV à panneaux sombres et arrondis. Le même élément vidéo reste en lecture dans une zone d’aperçu à gauche ; les fiches du programme sont à droite et la grille horaire en dessous. La fermeture rend à la vidéo toute sa surface initiale. Le flux et le plein écran sont conservés. **Vert**, **Retour** et le bouton **Fermer** ferment le panneau sans arrêter la chaîne ; un nouvel appui sur Vert ou Retour, une fois le panneau fermé, quitte le lecteur. Les répétitions automatiques reconnues sont ignorées pour ces fermetures et pour la bascule **1**. La touche reconnaît `1`, `Digit1`, `Numpad1` et les codes 49/97 ; elle est enregistrée avec les touches **0** et **2** si Tizen est disponible. Le raccourci reste inactif hors lecture, dans un champ de saisie ou un autre menu, et avec Ctrl, Alt ou Meta.
+Le même élément vidéo et son conteneur sont conservés entre chaînes. Les callbacks HLS/DASH d’une ancienne session sont invalidés au changement ou à l’arrêt. La lecture dépend néanmoins des flux tiers, des codecs du navigateur, des restrictions géographiques, du DRM et des autorisations CORS. GitHub Pages ne fournit pas de proxy réseau. Les polices Google Fonts, bibliothèques HLS/DASH et guides XMLTV nécessitent aussi Internet. La disponibilité de toutes les chaînes n’a pas été vérifiée.
 
-**Toutes**, **Favoris** et la liste déroulante **Catégorie** filtrent les chaînes. Le champ de recherche filtre leur nom, catégorie ou numéro, sans distinction de majuscules. Ce panneau contient toutes les chaînes disponibles de la playlist, sauf celles déjà masquées, sans la limite de 60 de l’Accueil ou de l’ancienne grille Guide. Les chaînes restent fixées à gauche lors du défilement horizontal. La grille montre une fenêtre de six heures débutant environ une demi-heure avant l’heure actuelle ; les programmes sont placés et dimensionnés selon leurs horaires XMLTV. Le programme en cours est surligné et un repère vertical indique l’heure actuelle. Une chaîne sans données conserve une case « Programme non disponible » et reste accessible en direct. Aucun planning n’est déduit ou inventé à partir du seul flux vidéo.
-
-Un clic sur une case programme affiche son titre, ses horaires et sa description disponible dans les fiches de droite. Cette consultation ne change pas la chaîne en lecture. Le bouton **Regarder en direct** lance la chaîne associée à la sélection, pas la vidéo d’un programme futur ou passé : aucun service de rattrapage n’est ajouté. Un clic sur le nom d’une chaîne la lance directement puis ferme le panneau. La nouvelle file de zapping est la liste filtrée, recherche comprise, dans l’ordre affiché. Si c’est déjà la chaîne en lecture, la file est actualisée sans reconnecter le flux. Un clic sur son étoile ajoute ou retire uniquement cette chaîne des favoris, même si une autre chaîne est en lecture.
-
-Les boutons **Page précédente / Page suivante** font défiler les lignes de chaînes ; **Plus tôt / Plus tard** parcourent horizontalement les horaires de cette fenêtre et **Maintenant** revient au repère de l’heure actuelle. Toutes ces commandes sont cliquables pour les TV dont les flèches contrôlent le curseur. Le rafraîchissement conserve le conteneur de grille, ses défilements et le focus ; les cases horaires sont actualisées si de nouvelles données XMLTV arrivent. La fenêtre est recentrée lorsque l’heure actuelle en sort.
-
-Ouvrir, fermer, filtrer, consulter un programme, classer le guide ou changer le profil d’écran ne change pas la file active : celle-ci n’est remplacée qu’en sélectionnant explicitement une chaîne à regarder. Les touches **0**, **2**, **Jaune**, **Bleu**, **CH+ / CH−** et le masquage ne s’exécutent pas derrière le panneau. Les flèches déplacent le focus dans ce guide si le navigateur les transmet ; **OK** active le bouton sélectionné. La liste des catégories et le champ de recherche gardent leur comportement natif de saisie. Le focus reste dans le guide pour Tab et Maj+Tab.
-
-Clique **Classer**, puis **Monter** ou **Descendre** à côté d’une chaîne. Elle échange sa place avec la voisine dans le filtre actif, recherche comprise ; les autres chaînes conservent leur position relative. **Terminer le classement** masque ces commandes. Le premier nombre de chaque ligne est sa position dans le filtre ; le numéro fourni par la playlist n’est pas modifié. **Ordre d’origine** supprime seulement le classement de la playlist actuelle, sans retirer les favoris.
-
-L’ordre personnalisé (`mkt.order`) est sauvegardé automatiquement dans le stockage local de ce navigateur, séparément pour chaque adresse de playlist et pour la démo. Il utilise l’identifiant TVG explicite ou le nom de la chaîne, ainsi que l’adresse du flux, jamais le seul ID automatique `c1`, `c2`, etc. Un remplacement ou un réordonnancement de la même playlist ne réattribue donc pas une position à une autre chaîne parce que son numéro de parsing a changé. Les nouvelles chaînes non classées sont ajoutées après les chaînes reconnues. Un changement d’adresse de playlist, de nom sans identifiant TVG ou d’adresse de flux peut rendre une ancienne préférence inapplicable. Le classement est aussi repris dans les rangées de l’Accueil et l’ancien Guide ; la file capturée depuis l’Accueil garde sa logique bandeau, favoris, catégories. Ces préférences ne se synchronisent pas entre navigateurs et disparaissent si leur stockage local est effacé.
-
-## Vérifications de développement
-
-Exécuter `node --test tests/navigation.test.cjs` avec une version récente de Node.js. Les tests utilisent un DOM et des lecteurs simulés, sans dépendance npm ni accès aux flux tiers. Ils vérifient la navigation, l’OSD, le retour, le plein écran simulé, la grille horaire, les profils d’écran, le classement et l’isolation des callbacks asynchrones. Ils ne garantissent pas la disponibilité des chaînes ni le rendu ou le comportement physique d’une télécommande donnée.
-
-## Ressources externes et limites
-
-Le fichier intègre des playlists M3U et des références à des flux vidéo et logos tiers. Il charge également des polices Google Fonts, des bibliothèques de lecture HLS/DASH depuis des CDN et des guides XMLTV en ligne. Une connexion Internet est nécessaire pour ces ressources ; le dépôt n’héberge pas les vidéos.
-
-La lecture dépend de la disponibilité des flux, des codecs du navigateur, des restrictions géographiques, des protections DRM et des autorisations CORS. Un hébergement statique ne fournit aucun proxy réseau. La disponibilité des chaînes n’a pas été vérifiée lors de l’importation.
-
-Utiliser uniquement les sources pour lesquelles vous disposez des autorisations nécessaires. Les marques, logos et contenus tiers restent soumis aux droits de leurs titulaires.
+Utiliser uniquement les sources autorisées. Les marques, logos et contenus tiers restent soumis aux droits de leurs titulaires. Cette simulation n’est pas affiliée à Sony.
 
 ## Sécurité
 
-Ne jamais placer de token GitHub, de mot de passe ni d’URL privée contenant des identifiants dans ce fichier ou dans un commit.
+Ne jamais placer de token GitHub, de mot de passe ou d’URL privée contenant des identifiants dans le HTML ou dans un commit.

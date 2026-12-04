@@ -34,14 +34,32 @@ const instrumented = script.slice(0, script.indexOf(bootMarker)) + '\n' +
   'guideWindow:typeof guideWindow==="function"?guideWindow:undefined,' +
   'guidePrograms:typeof guidePrograms==="function"?guidePrograms:undefined,' +
   'guideTrackHtml:typeof guideTrackHtml==="function"?guideTrackHtml:undefined,' +
+  'normalizeBvm:typeof normalizeBvm==="function"?normalizeBvm:undefined,' +
+  'channelQuality:typeof channelQuality==="function"?channelQuality:undefined,' +
+  'scanActive:typeof scanActive==="function"?scanActive:undefined,' +
+  'applyBvm:typeof applyBvm==="function"?applyBvm:undefined,' +
+  'layoutBvm:typeof layoutBvm==="function"?layoutBvm:undefined,' +
+  'setBvmOption:typeof setBvmOption==="function"?setBvmOption:undefined,' +
+  'bvmAction:typeof bvmAction==="function"?bvmAction:undefined,' +
+  'digitKey:typeof digitKey==="function"?digitKey:undefined,' +
+  'numberInput:typeof numberInput==="function"?numberInput:undefined,' +
+  'cancelNumber:typeof cancelNumber==="function"?cancelNumber:undefined,' +
+  'commitNumber:typeof commitNumber==="function"?commitNumber:undefined,' +
   'PG_WINDOW:typeof PG_WINDOW!=="undefined"?PG_WINDOW:typeof PG!=="undefined"?PG:undefined};\n})();';
 
-function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', 'a', 'b'], stored = {},
-  width = 1280, userAgent = 'Test desktop', tizen = false, now = Date.now() } = {}) {
+function fixture(options = {}) {
+  const { urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', 'a', 'b'], stored = {},
+    width = 1280, userAgent = 'Test desktop', tizen = false, now = Date.now() } = options;
+  // Les tests antérieurs gardent intentionnellement leur mode de raccourcis 0/1/2.
+  // undefined explicite supprime l’injection et teste le vrai défaut applicatif.
+  const numeric = Object.hasOwn(options, 'numeric') ? options.numeric : false;
+  const bvm = Object.hasOwn(options, 'bvm') ? options.bvm : false;
   const listeners = {}, timers = new Map(), nodes = {}, media = [], scripts = [], storage = new Map(Object.entries(stored));
+  if (!storage.has('mkt.numeric') && numeric !== undefined) storage.set('mkt.numeric', JSON.stringify(numeric));
+  if (!storage.has('mkt.bvm') && bvm !== undefined) storage.set('mkt.bvm', JSON.stringify(typeof bvm === 'object' ? bvm : { enabled: bvm }));
   let time = 0, serial = 0, scrolls = 0, exits = 0;
   let app;
-  const doc = { activeElement: null, fullscreenElement: null, menus: [], nav: [], rendered: [], guideControls: [] };
+  const doc = { activeElement: null, fullscreenElement: null, hidden: false, visibilityState: 'visible', menus: [], nav: [], rendered: [], guideControls: [] };
   const screenModes = ['desktop', 'tablet', 'phone', 'smarttv'];
   const guideNodeIds = ['pglist', 'pgfilters', 'pgsort', 'pgcount', 'pgcategory', 'pgsearch', 'pgair',
     'pgdetailchannel', 'pgdetailnow', 'pgdetailnext', 'pgdetailmeta', 'pgdetailnextmeta', 'pgdetaildesc',
@@ -89,7 +107,7 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
       id, tagName: tag, attrs, hidden: false, disabled: false, tabIndex: tag === 'BUTTON' ? 0 : -1,
       textContent: '', className: attrs.class || '', style: styleObject(), children: [], parentNode: null, focusCount: 0,
       scrollTop: 0, scrollLeft: 0, clientHeight: 400, clientWidth: 900, scrollWidth: 1600, value: '',
-      selectionStart: 0, selectionEnd: 0, selectionDirection: 'none', rect: null,
+      selectionStart: 0, selectionEnd: 0, selectionDirection: 'none', rect: null, isContentEditable: false,
       getAttribute(k) { if (k === 'id') return this.id || null; if (k === 'class') return this.className; return Object.hasOwn(this.attrs, k) ? this.attrs[k] : null; },
       setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'id') this.id = String(v); if (k === 'class') this.className = String(v); if (k === 'tabindex') this.tabIndex = +v; },
       hasAttribute(k) { return Object.hasOwn(this.attrs, k); },
@@ -136,7 +154,8 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     });
     return el;
   }
-  for (const id of ['pl', 'vid', 'plinfo', 'plnum', 'plname', 'plfav', 'plpos', 'plstatus', 'plloading', 'plerr', 'plerrmsg', 'plnow', 'plnext', 'plbar', 'toast', 'app', 'shell', 'plguide', 'plguidebody']) {
+  for (const id of ['pl', 'vid', 'plinfo', 'plnum', 'plname', 'plfav', 'plpos', 'plstatus', 'plloading', 'plerr', 'plerrmsg', 'plnow', 'plnext', 'plbar', 'toast', 'app', 'shell', 'plguide', 'plguidebody',
+    'bvmframe', 'bvmbezel', 'bvmpanel', 'bvmfx', 'bvmscan', 'bvmgrille', 'bvmdemo', 'bvmblack', 'bvmosd', 'bvmnumber', 'bvmchannel', 'bvmquality', 'bvmscanstate', 'plactions']) {
     nodes[id] = element(id);
   }
   nodes.pl.hidden = true;
@@ -150,6 +169,24 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
   nodes.pl.appendChild(nodes.vid);
   nodes.pl.appendChild(nodes.plguide);
   nodes.plguide.appendChild(nodes.plguidebody);
+  for (const id of ['bvmframe', 'bvmfx', 'bvmdemo', 'bvmblack', 'bvmosd', 'plactions']) nodes.pl.appendChild(nodes[id]);
+  nodes.bvmframe.appendChild(nodes.bvmbezel); nodes.bvmframe.appendChild(nodes.bvmpanel);
+  for (const id of ['bvmscan', 'bvmgrille']) nodes.bvmfx.appendChild(nodes[id]);
+  for (const id of ['bvmnumber', 'bvmchannel', 'bvmquality', 'bvmscanstate']) nodes.bvmosd.appendChild(nodes[id]);
+  nodes.pl.rect = { left: 0, top: 0, right: width, bottom: 800, width, height: 800 };
+  nodes.bvmbezel.rect = { left: 50, top: 40, right: width - 250, bottom: 720, width: width - 300, height: 680 };
+  const bvmControls = ['format', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-live', 'source-smpte', 'source-info', 'reset', 'enabled']
+    .map((action, i) => element('bvm-' + action, 'BUTTON', { 'data-f': '', 'data-bvm': action }, 100 + i * 50));
+  for (const control of bvmControls) nodes.bvmpanel.appendChild(control);
+  const bvmRanges = ['phase', 'chroma', 'bright', 'contrast', 'opacity', 'pitch'].map((name, i) => {
+    const range = element('bvm-range-' + name, 'INPUT', { 'data-f': '', 'data-bvm-range': name, type: 'range', class: 'bvm-range' }, 750 + i * 50);
+    range.type = 'range'; range.tabIndex = 0; nodes.bvmpanel.appendChild(range); return range;
+  });
+  const playerActions = ['guide', 'fav', 'recall', 'controls'].map((action, i) =>
+    element('player-' + action, 'BUTTON', { 'data-f': '', 'data-player-action': action }, 100 + i * 50));
+  for (const control of playerActions) nodes.plactions.appendChild(control);
+  const guideBvmControls = ['enabled', 'scan'].map(action => element('guide-bvm-' + action, 'BUTTON', { 'data-f': '', 'data-bvm': action }));
+  for (const control of guideBvmControls) nodes.plguide.appendChild(control);
   function guideButton(action, id, attrs = {}, y = 100) {
     return element('pg-' + action + '-' + (id || ''), 'BUTTON', { 'data-f': '', 'data-pg': action, ...(id ? { 'data-id': id } : {}), ...attrs }, y);
   }
@@ -214,6 +251,7 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     for (const [i, c] of list.entries()) {
       const row = element('pg-row-' + c.id, 'DIV', { class: 'pg-row' + (app.S.cur === c ? ' current' : ''), 'data-guide-row': c.id }, 200 + i * 60);
       const column = element('pg-channel-' + c.id, 'DIV', { class: 'pg-channel' }); row.appendChild(column);
+      column.appendChild(element('pg-quality-' + c.id, 'SPAN', { class: 'quality-badge', 'data-quality': c.id }));
       const buttons = ['play', 'fav'].concat(app.S.guideSort ? ['up', 'down'] : []).map(action => guideButton(action, c.id, {}, 200 + i * 60));
       for (const button of buttons) {
         if ((button.getAttribute('data-pg') === 'up' && i === 0) || (button.getAttribute('data-pg') === 'down' && i === list.length - 1)) button.disabled = true;
@@ -258,6 +296,7 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     const scoped = /^(#[\w-]+)\s+(.+)$/.exec(s);
     if (scoped && nodes[scoped[1].slice(1)]) return nodes[scoped[1].slice(1)].querySelector(scoped[2]);
     if (s.includes('data-pg')) return doc.guideControls.find(el => matches(el, s)) || null;
+    if (/data-bvm|data-player-action|data-quality/.test(s)) return doc.querySelectorAll(s)[0] || null;
     return null;
   };
   doc.querySelectorAll = s => {
@@ -268,11 +307,13 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     if (scoped && nodes[scoped[1].slice(1)]) return nodes[scoped[1].slice(1)].querySelectorAll(scoped[2]);
     if (s.includes('data-pg')) return doc.guideControls.filter(el => matches(el, s));
     if (s.includes('data-screen') || s.includes('screen-choice')) return [doc.documentElement, ...topScreenControls, ...guideScreenControls].filter(el => matches(el, s));
+    if (/data-bvm|data-player-action|data-quality/.test(s)) return [...descendants(nodes.pl), ...descendants(nodes.app)].filter(el => matches(el, s));
     return [];
   };
   doc.getElementById = id => nodes[id] || null;
   const video = nodes.vid;
   video.playCount = 0; video.pauseCount = 0; video.loadCount = 0; video.playRejections = [];
+  video.videoWidth = 0; video.videoHeight = 0;
   video.play = () => { video.playCount++; return { catch(fn) { video.playRejections.push(fn); } }; };
   video.pause = () => { video.pauseCount++; };
   video.load = () => { video.loadCount++; };
@@ -294,7 +335,7 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     }, DOMParser: function () {},
     navigator: { userAgent }, innerWidth: width,
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) },
-    getComputedStyle: () => ({ fontSize: '16px' }),
+    getComputedStyle: () => ({ fontSize: '16px', getPropertyValue: () => '' }),
     setTimeout(fn, delay) { const id = ++serial; timers.set(id, { fn, at: time + delay }); return id; },
     clearTimeout(id) { timers.delete(id); },
     fetch: () => Promise.reject(new Error('Network disabled in tests')),
@@ -308,11 +349,13 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
   vm.runInNewContext(instrumented, context, { filename: 'mini-kodi-tv-script.js' });
   app = context.__test;
   app.S.channels = urls.map((url, i) => ({ id: String.fromCharCode(97 + i), num: i + 101, name: 'Chaîne ' + String.fromCharCode(65 + i), group: 'TV', tvg: 'test' + i, url }));
+  const qualityBadges = app.S.channels.map(c => element('home-quality-' + c.id, 'SPAN', { class: 'quality-badge', 'data-quality': c.id }));
+  for (const badge of qualityBadges) nodes.app.appendChild(badge);
   doc.rendered = order.map((id, i) => element('tile-' + i, 'BUTTON', { 'data-play': id }, 100 + i * 60));
   doc.nav = [element('menu-a', 'BUTTON', { 'data-f': '' }, 100), element('menu-b', 'BUTTON', { 'data-f': '' }, 200)];
   doc.activeElement = doc.rendered[0] || doc.nav[0];
   function key(key, keyCode = 0, options = {}) {
-    const event = { key, keyCode, code: options.code || '', repeat: !!options.repeat,
+    const event = { key, keyCode, code: options.code || '', repeat: !!options.repeat, target: options.target || doc.activeElement,
       ctrlKey: !!options.ctrlKey, altKey: !!options.altKey, metaKey: !!options.metaKey,
       shiftKey: !!options.shiftKey,
       prevented: false, stopped: false,
@@ -325,6 +368,8 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
   function change(el, value) { el.value = value; emit('change', el); }
   function input(el, value, start = value.length, end = start) { el.value = value; el.setSelectionRange(start, end); emit('input', el); }
   function resize() { for (const { fn } of listeners['window:resize'] || []) fn({ type: 'resize' }); }
+  function blur() { for (const { fn } of listeners['window:blur'] || []) fn({ type: 'blur' }); }
+  function visibility(hidden) { doc.hidden = hidden; doc.visibilityState = hidden ? 'hidden' : 'visible'; emit('visibilitychange', doc); }
   function advance(ms) {
     const end = time + ms;
     while (true) {
@@ -344,7 +389,8 @@ function fixture({ urls = ['a.mp4', 'b.mp4', 'c.mp4'], order = ['c', 'b', 'c', '
     } }) };
   }
   return { app, context, doc, nodes, video, media, scripts, timers, storage, key, click, advance, element, installDash,
-    guideButton, syncGuideDOM, change, input, emit, resize, topScreenControls, guideScreenControls,
+    guideButton, syncGuideDOM, change, input, emit, resize, blur, visibility, topScreenControls, guideScreenControls,
+    bvmControls, bvmRanges, playerActions, guideBvmControls, qualityBadges,
     scrolls: () => scrolls, exits: () => exits, queue: () => Array.from(app.S.zapQueue) };
 }
 
@@ -721,12 +767,12 @@ test('Le retour simple garde les deux dernières chaînes, mais une nouvelle pla
   assert.equal(f.nodes.toast.textContent, 'Aucune chaîne précédente');
 });
 
-test('Tizen enregistre les touches 0, 1 et 2 sans perdre les couleurs et tolère une API absente ou refusée', () => {
+test('Tizen enregistre les touches 0 à 9 sans perdre les couleurs et tolère une API absente ou refusée', () => {
   const registration = script.match(/if\(window\.tizen&&window\.tizen\.tvinputdevice\)\{\n[\s\S]*?\n\}/);
   assert.ok(registration);
   const keys = [];
   vm.runInNewContext(registration[0], { window: { tizen: { tvinputdevice: { registerKey: key => keys.push(key) } } } });
-  assert.deepEqual(keys, ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'ChannelUp', 'ChannelDown', '0', '1', '2']);
+  assert.deepEqual(keys, ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
   assert.doesNotThrow(() => vm.runInNewContext(registration[0], { window: {} }));
   assert.doesNotThrow(() => vm.runInNewContext(registration[0], { window: { tizen: { tvinputdevice: { registerKey: () => { throw new Error('Privilege unavailable'); } } } } }));
 });
@@ -743,6 +789,7 @@ function playbackSnapshot(f) {
     hls: s.hls, dash: s.dash, mediaCount: f.media.length,
     destroyed: f.media.map(m => m.destroyed), dashResets: f.media.map(m => m.resetCount),
     playingHandler: f.video.onplaying, errorHandler: f.video.onerror, waitingHandler: f.video.onwaiting, stalledHandler: f.video.onstalled,
+    metadataHandler: f.video.onloadedmetadata, videoResizeHandler: f.video.onresize,
     fullscreen: f.doc.fullscreenElement, exits: f.exits(), playerHidden: f.nodes.pl.hidden };
 }
 function assertSamePlayback(f, before, message) {
@@ -1908,4 +1955,562 @@ test('updatePlayerGuide renouvelle à n >= t1 le coin horaire, la règle et tous
     assert.equal(f.app.S.epg, epg); assert.equal(f.app.S.zapQueue, queue);
     assertSamePlayback(f, before, 'file, lecteur HLS, callbacks et flux conservés au renouvellement');
   }
+});
+// Numérotation directe et moniteur BVM : même vrai script, DOM explicite, aucun flux réseau.
+const plain = value => JSON.parse(JSON.stringify(value));
+const BVM_DEFAULTS = { enabled: true, scan: 'auto', opacity: 0.32, pitch: 4, format: '16:9',
+  underscan: false, hv: false, blue: false, mono: false, phase: 0, chroma: 100, bright: 100, contrast: 100 };
+function numericFixture(options = {}) { return fixture({ numeric: true, ...options }); }
+function bvmFixture(options = {}) { return fixture({ bvm: true, ...options }); }
+function bvmButton(f, action) { return f.bvmControls.find(button => button.getAttribute('data-bvm') === action); }
+function playerButton(f, action) { return f.playerActions.find(button => button.getAttribute('data-player-action') === action); }
+function enterNumber(f, number) { for (const digit of String(number)) f.key(digit); }
+function assertNoNumber(f) {
+  assert.equal(f.app.S.numberBuffer, ''); assert.equal(f.app.S.numberTimer, null);
+}
+function measured(f, width, height, kind = 'onloadedmetadata') {
+  f.video.videoWidth = width; f.video.videoHeight = height;
+  assert.equal(typeof f.video[kind], 'function', kind + ' attachée au vrai lecteur');
+  f.video[kind]();
+}
+
+test('La fixture legacy désactive explicitement numeric/BVM mais undefined teste leurs vrais défauts actifs', () => {
+  const legacy = fixture();
+  assert.equal(legacy.app.S.numeric, false); assert.equal(legacy.app.S.bvm.enabled, false);
+  assert.equal(legacy.storage.get('mkt.numeric'), 'false');
+  assert.deepEqual(JSON.parse(legacy.storage.get('mkt.bvm')), { enabled: false });
+  const defaults = fixture({ numeric: undefined, bvm: undefined });
+  assert.equal(defaults.storage.has('mkt.numeric'), false); assert.equal(defaults.storage.has('mkt.bvm'), false);
+  assert.equal(defaults.app.S.numeric, true); assert.deepEqual(plain(defaults.app.S.bvm), BVM_DEFAULTS);
+  assert.equal(defaults.app.S.bvmPower, true); assert.equal(defaults.app.S.bvmSource, 'live');
+  assert.equal(defaults.app.S.qualitySize, null); assertNoNumber(defaults);
+});
+
+test('Le stockage explicite prime les options de fixture et garde les réglages BVM entre sessions', () => {
+  const saved = { ...BVM_DEFAULTS, enabled: false, scan: 'on', format: '4:3', blue: true, phase: -12 };
+  const f = fixture({ numeric: true, bvm: true, stored: { 'mkt.numeric': 'false', 'mkt.bvm': JSON.stringify(saved) } });
+  assert.equal(f.app.S.numeric, false); assert.deepEqual(plain(f.app.S.bvm), saved);
+  const enabled = fixture({ stored: { 'mkt.numeric': 'true', 'mkt.bvm': '{"enabled":true,"scan":"off"}' } });
+  assert.equal(enabled.app.S.numeric, true); assert.equal(enabled.app.S.bvm.enabled, true); assert.equal(enabled.app.S.bvm.scan, 'off');
+});
+
+test('digitKey reconnaît chacun des dix chiffres, Digit, Numpad et les deux séries keyCode', () => {
+  const f = numericFixture(); assert.equal(typeof f.app.digitKey, 'function');
+  for (let i = 0; i < 10; i++) for (const event of [
+    { key: String(i) }, { key: 'Unidentified', code: 'Digit' + i }, { code: 'Numpad' + i },
+    { keyCode: 48 + i }, { key: 'Unidentified', keyCode: 96 + i }
+  ]) assert.equal(f.app.digitKey(event), String(i), JSON.stringify(event));
+  for (const event of [{}, { key: 'a' }, { key: '10' }, { code: 'Digit10' }, { code: 'NumpadEnter' },
+    { keyCode: 47 }, { keyCode: 58 }, { keyCode: 95 }, { keyCode: 106 }]) assert.equal(f.app.digitKey(event), null, JSON.stringify(event));
+});
+
+test('La saisie numérique attend exactement 750 ms après le dernier chiffre, sans changer immédiatement de chaîne', () => {
+  const f = numericFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  const one = f.key('1'); assert.ok(one.prevented && one.stopped);
+  assert.equal(f.app.S.numberBuffer, '1'); assertSamePlayback(f, before); assert.equal(f.app.S.guideOpen, false);
+  f.advance(500); f.key('0'); assert.equal(f.app.S.numberBuffer, '10'); assertSamePlayback(f, before);
+  f.advance(500); f.key('3'); assert.equal(f.app.S.numberBuffer, '103'); assertSamePlayback(f, before);
+  f.advance(749); assertSamePlayback(f, before);
+  f.advance(1); assert.equal(f.app.S.cur.id, 'c'); assertNoNumber(f);
+  assert.equal(f.video.playCount, before.plays + 1); assert.equal(f.video.loadCount, before.loads + 1);
+});
+
+test('En mode numérique 0, 1 et 2 composent un numéro au lieu de favoris, guide ou rappel', () => {
+  const f = numericFixture(); f.app.S.fav = []; f.app.play('a', true); f.app.play('b');
+  const before = playbackSnapshot(f);
+  for (const digit of ['0', '1', '2']) { const event = f.key(digit); assert.ok(event.prevented && event.stopped); }
+  assert.equal(f.app.S.numberBuffer, '012'); assert.equal(f.app.S.guideOpen, false);
+  assert.deepEqual(f.app.S.fav, []); assert.equal(f.storage.has('mkt.fav'), false); assertSamePlayback(f, before);
+  f.app.cancelNumber(); assertNoNumber(f); f.advance(750); assertSamePlayback(f, before);
+});
+
+test('OK valide le numéro composé et annule son timer, sans double lecture tardive', () => {
+  for (const [key, code] of [['Enter', 0], ['OK', 0], ['', 13]]) {
+    const f = numericFixture(); f.app.play('b', true); enterNumber(f, 101);
+    const event = f.key(key, code); assert.ok(event.prevented && event.stopped);
+    assert.equal(f.app.S.cur.id, 'a'); assertNoNumber(f); const before = playbackSnapshot(f);
+    f.advance(750); assertSamePlayback(f, before, key + '/' + code);
+  }
+});
+
+test('Les numéros de quatre et six chiffres sont composables sans validation automatique au troisième', () => {
+  for (const number of [1234, 654321]) {
+    const f = numericFixture(); f.app.S.channels[2].num = number; f.app.play('b', true);
+    const before = playbackSnapshot(f); enterNumber(f, number);
+    assert.equal(f.app.S.numberBuffer, String(number)); assertSamePlayback(f, before);
+    f.key('Enter'); assert.equal(f.app.S.cur.id, 'c'); assertNoNumber(f);
+  }
+});
+
+test('Le tampon numérique est borné à six chiffres et une frappe invalide ne pollue pas le numéro', () => {
+  const f = numericFixture(); f.app.play('b', true); enterNumber(f, '987654321');
+  assert.ok(f.app.S.numberBuffer.length <= 6); assert.match(f.app.S.numberBuffer, /^\d+$/);
+  const before = f.app.S.numberBuffer;
+  for (const invalid of ['', 'x', '12', null, undefined]) f.app.numberInput(invalid);
+  assert.equal(f.app.S.numberBuffer, before); f.app.cancelNumber(); assertNoNumber(f);
+});
+
+test('La validation utilise c.num et le premier doublon de S.channels, jamais l’ordre personnalisé', () => {
+  const f = numericFixture();
+  f.app.S.channels[0].num = 47; f.app.S.channels[1].num = 700; f.app.S.channels[2].num = 47;
+  f.app.play('b', true); const queue = f.queue(); assert.deepEqual(queue, ['c', 'b', 'a']);
+  enterNumber(f, 47); f.key('Enter'); assert.equal(f.app.S.cur.id, 'a'); assert.deepEqual(f.queue(), queue);
+  assert.equal(f.app.S.zapIndex, 2);
+});
+
+test('Une chaîne numérique absente de la file est ajoutée en fin, sans changer les éléments précédents', () => {
+  const f = numericFixture({ order: ['b', 'a'] }); f.app.play('b', true);
+  assert.deepEqual(f.queue(), ['b', 'a']); enterNumber(f, 103); f.key('Enter');
+  assert.equal(f.app.S.cur.id, 'c'); assert.deepEqual(f.queue(), ['b', 'a', 'c']); assert.equal(f.app.S.zapIndex, 2);
+});
+
+test('Un numéro inconnu affiche un toast, conserve chaîne/file/flux et vide le tampon', () => {
+  const f = numericFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  enterNumber(f, 9999); f.key('Enter'); assertSamePlayback(f, before); assertNoNumber(f);
+  assert.match(f.nodes.toast.textContent, /9999/); assert.match(f.nodes.toast.textContent, /inconnu|introuvable|aucune/i);
+});
+
+test('Valider le numéro de la chaîne courante ne reconnecte aucun lecteur, même en HLS', () => {
+  for (const suffix of ['mp4', 'm3u8', 'mpd']) {
+    const f = numericFixture({ urls: ['a.' + suffix, 'b.' + suffix, 'c.' + suffix] });
+    if (suffix === 'mpd') f.installDash(); f.app.play('b', true); const before = playbackSnapshot(f);
+    enterNumber(f, 102); f.key('Enter'); assertSamePlayback(f, before, suffix); assertNoNumber(f);
+  }
+});
+
+test('La saisie numérique conserve le plein écran et le focus du lecteur à la validation', () => {
+  const f = numericFixture(); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true);
+  const focus = f.doc.activeElement; enterNumber(f, 101); f.advance(750);
+  assert.equal(f.app.S.cur.id, 'a'); assert.equal(f.doc.activeElement, focus);
+  assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+});
+
+test('Les alias physiques de chaque chiffre passent par le vrai gestionnaire de saisie', () => {
+  for (const alias of ['key', 'Digit', 'Numpad', 'topCode', 'padCode']) {
+    const f = numericFixture(); f.app.play('b', true);
+    for (const digit of '103') {
+      const event = alias === 'key' ? f.key(digit) : alias === 'Digit' || alias === 'Numpad'
+        ? f.key('Unidentified', 0, { code: alias + digit })
+        : f.key('Unidentified', Number(digit) + (alias === 'topCode' ? 48 : 96));
+      assert.ok(event.prevented && event.stopped, alias);
+    }
+    assert.equal(f.app.S.numberBuffer, '103'); f.key('Enter'); assert.equal(f.app.S.cur.id, 'c', alias);
+  }
+});
+
+test('Les chiffres sont ignorés hors lecture et ne lancent rien depuis le guide ouvert', () => {
+  const idle = numericFixture(); for (const digit of '0123456789') idle.key(digit);
+  assertNoNumber(idle); assert.equal(idle.app.S.cur, null); assert.equal(idle.video.playCount, 0);
+  const f = numericFixture(); f.app.play('b', true); f.app.openPlayerGuide(); const before = playbackSnapshot(f);
+  for (const digit of '234567890') f.key(digit);
+  assertNoNumber(f); assert.equal(f.app.S.guideOpen, true); assertSamePlayback(f, before);
+});
+
+test('Champs natifs et contenu éditable ne déclenchent pas de saisie numérique', () => {
+  for (const [tag, attrs, editable] of [['INPUT', {}, false], ['TEXTAREA', {}, false], ['SELECT', {}, false],
+    ['DIV', { contenteditable: 'true' }, true]]) {
+    const f = numericFixture(); f.app.play('b', true);
+    const field = f.element('number-field', tag, attrs); field.isContentEditable = editable; field.focus();
+    const before = playbackSnapshot(f);
+    for (const digit of '0123456789') { const event = f.key(digit); assert.equal(event.prevented, false, tag); }
+    assertNoNumber(f); assertSamePlayback(f, before);
+  }
+});
+
+test('Modificateurs et répétition ne rajoutent aucun chiffre au tampon', () => {
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'shiftKey', 'repeat']) {
+    const f = numericFixture(); f.app.play('b', true); f.key('1');
+    const before = playbackSnapshot(f), timer = f.app.S.numberTimer;
+    f.key('9', 0, { [modifier]: true }); assert.equal(f.app.S.numberBuffer, '1', modifier);
+    assert.equal(f.app.S.numberTimer, timer, modifier); assertSamePlayback(f, before);
+  }
+});
+
+test('Un menu tiers actif garde les chiffres sans créer de sélection numérique', () => {
+  const f = numericFixture(); f.app.play('b', true);
+  const menu = f.element('third-party-numeric', 'DIV', { role: 'dialog' });
+  menu.appendChild(f.doc.nav[0]); f.doc.menus = [menu]; menu.children[0].focus(); const before = playbackSnapshot(f);
+  for (const digit of '103') f.key(digit); assertNoNumber(f); assertSamePlayback(f, before);
+});
+
+test('Zap, play et ouverture/fermeture du guide annulent la saisie en cours', () => {
+  for (const action of [f => f.app.zap(1), f => f.key('Yellow'), f => f.app.play('a'),
+    f => f.app.openPlayerGuide(), f => f.app.closePlayerGuide(), f => f.app.closePlayer()]) {
+    const f = numericFixture(); f.app.play('b', true); enterNumber(f, 103); action(f); assertNoNumber(f);
+    const before = playbackSnapshot(f); f.advance(750); assertSamePlayback(f, before);
+  }
+});
+
+test('Blur, changement de visibilité et focusin dans un champ annulent le numéro sans validation tardive', () => {
+  for (const cancel of [f => f.blur(), f => f.visibility(true), f => {
+    const field = f.element('cancel-field', 'INPUT'); field.focus(); f.emit('focusin', field);
+  }, f => {
+    const field = f.element('cancel-editable', 'DIV', { contenteditable: 'true' }); field.isContentEditable = true;
+    field.focus(); f.emit('focusin', field);
+  }]) {
+    const f = numericFixture(); f.app.play('b', true); enterNumber(f, 103); const before = playbackSnapshot(f);
+    cancel(f); assertNoNumber(f); f.advance(750); assertSamePlayback(f, before);
+  }
+});
+
+test('cancelNumber et commitNumber vides sont idempotentes et ne relancent pas la vidéo', () => {
+  const f = numericFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  for (let i = 0; i < 3; i++) { f.app.cancelNumber(); f.app.commitNumber(); }
+  assertNoNumber(f); assertSamePlayback(f, before);
+});
+
+test('Les actions lecteur guide/favori/rappel restent disponibles quand numeric est actif', () => {
+  const f = numericFixture(); f.app.S.fav = []; f.app.play('a', true); f.app.play('b');
+  const before = playbackSnapshot(f); f.click(playerButton(f, 'fav'));
+  assert.deepEqual(f.app.S.fav, ['b']); assertSamePlayback(f, before);
+  f.click(playerButton(f, 'recall')); assert.equal(f.app.S.cur.id, 'a');
+  const recalled = playbackSnapshot(f); f.click(playerButton(f, 'guide'));
+  assert.equal(f.app.S.guideOpen, true); assertSamePlayback(f, recalled);
+});
+
+test('normalizeBvm fournit tous les défauts et accepte un objet de réglages valide sans le muter', () => {
+  const f = bvmFixture(); assert.equal(typeof f.app.normalizeBvm, 'function');
+  for (const invalid of [undefined, null, false, 42, 'incorrect', []])
+    assert.deepEqual(plain(f.app.normalizeBvm(invalid)), BVM_DEFAULTS, String(invalid));
+  const saved = { ...BVM_DEFAULTS, scan: 'on', enabled: false, underscan: true, format: '4:3', phase: 12,
+    chroma: 0, bright: 40, contrast: 160, blue: true, mono: true, hv: true, opacity: 0.45, pitch: 5 };
+  const before = JSON.stringify(saved); assert.deepEqual(plain(f.app.normalizeBvm(saved)), saved);
+  assert.equal(JSON.stringify(saved), before);
+});
+
+test('normalizeBvm borne les réglages image et rejette les formats et scans inconnus', () => {
+  const f = bvmFixture();
+  for (const [key, low, high] of [['phase', -45, 45], ['chroma', 0, 200], ['bright', 40, 160], ['contrast', 40, 160]]) {
+    assert.equal(f.app.normalizeBvm({ [key]: -1000 })[key], low, key);
+    assert.equal(f.app.normalizeBvm({ [key]: 1000 })[key], high, key);
+  }
+  const invalid = f.app.normalizeBvm({ scan: 'sometimes', format: 'cinema', phase: NaN, chroma: Infinity, bright: 'abc', contrast: null });
+  assert.equal(invalid.scan, 'auto'); assert.equal(invalid.format, '16:9');
+  for (const key of ['phase', 'chroma', 'bright', 'contrast']) assert.ok(Number.isFinite(invalid[key]), key);
+});
+
+test('Un stockage BVM corrompu retrouve des défauts utilisables sans erreur de démarrage', () => {
+  for (const stored of ['{invalide', 'null', '42', '[]', '"non"']) {
+    const f = fixture({ stored: { 'mkt.bvm': stored } }); assert.deepEqual(plain(f.app.S.bvm), BVM_DEFAULTS, stored);
+    assert.doesNotThrow(() => f.app.applyBvm());
+  }
+});
+
+test('Le vrai HTML contient une seule instance de chaque couche BVM et conserve le span étoile dédié', () => {
+  for (const id of ['bvmframe', 'bvmbezel', 'bvmpanel', 'bvmfx', 'bvmscan', 'bvmgrille', 'bvmdemo', 'bvmblack',
+    'bvmosd', 'bvmnumber', 'bvmchannel', 'bvmquality', 'bvmscanstate', 'plactions'])
+    assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
+  for (const action of ['format', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-live', 'source-smpte', 'source-info', 'reset', 'enabled'])
+    assert.match(html, new RegExp('<button\\b[^>]*data-bvm="' + action + '"'), action);
+  for (const action of ['guide', 'fav', 'recall', 'controls']) assert.match(html, new RegExp('<button\\b[^>]*data-player-action="' + action + '"'), action);
+  for (const name of ['phase', 'chroma', 'bright', 'contrast', 'opacity', 'pitch'])
+    assert.match(html, new RegExp('<input\\b[^>]*data-bvm-range="' + name + '"'), name);
+  assert.match(html, /<span[^>]*id="plfav"[^>]*>☆<\/span>/);
+});
+
+test('Les queries BVM de la fixture retournent de vrais doubles explicites et non du HTML parsé', () => {
+  const f = bvmFixture();
+  assert.equal(f.doc.querySelectorAll('[data-bvm]').length, 14);
+  assert.equal(f.doc.querySelectorAll('[data-bvm-range]').length, 6);
+  assert.deepEqual(f.doc.querySelectorAll('[data-quality]'), f.qualityBadges);
+  for (const range of f.bvmRanges) assert.ok(f.nodes.bvmpanel.contains(range));
+  assert.equal(f.nodes.bvmpanel.hasAttribute('data-player-menu'), false);
+  assert.equal(f.nodes.bvmpanel.getAttribute('role'), null);
+});
+
+test('channelQuality reconnaît résolution explicite, isSd, qualité et suffixe du nom sans faux HD', () => {
+  const f = bvmFixture(); assert.equal(typeof f.app.channelQuality, 'function');
+  for (const [channel, expected] of [
+    [{}, '?'], [null, '?'], [{ name: 'Chaîne sans métadonnées' }, '?'],
+    [{ resolution: '576p' }, 'SD'], [{ resolution: '720p' }, 'HD'], [{ resolution: '1080p' }, 'FHD'],
+    [{ resolution: '3840x2160' }, 'UHD'], [{ isSd: true }, 'SD'],
+    [{ quality: 'SD' }, 'SD'], [{ quality: 'HD' }, 'HD'], [{ quality: 'FHD' }, 'FHD'], [{ quality: 'UHD' }, 'UHD'], [{ quality: '4K' }, 'UHD'],
+    [{ name: 'Télé locale SD' }, 'SD'], [{ name: 'Télé locale HD' }, 'HD'], [{ name: 'Télé locale FHD' }, 'FHD'],
+    [{ name: 'Télé locale UHD' }, 'UHD'], [{ name: 'Télé locale 4K' }, 'UHD'], [{ name: 'SHADOW' }, '?']
+  ]) assert.equal(f.app.channelQuality(channel), expected, JSON.stringify(channel));
+});
+
+test('La taille mesurée valide prévaut sur les métadonnées et le suffixe du nom', () => {
+  const f = bvmFixture();
+  for (const [width, height, expected] of [[720, 576, 'SD'], [1280, 720, 'HD'], [1920, 1080, 'FHD'], [3840, 2160, 'UHD']]) {
+    assert.equal(f.app.channelQuality({ name: 'Télé SD', resolution: '576p', isSd: true,
+      qualitySize: { width, height } }), expected);
+  }
+  assert.equal(f.app.channelQuality({ name: 'Télé HD', qualitySize: { width: 0, height: 0 } }), 'HD');
+});
+
+test('scanActive en auto suit uniquement une qualité SD, avec forçages on/off explicites', () => {
+  const f = bvmFixture(); f.app.play('b', true); f.app.setBvmOption('scan', 'auto');
+  for (const [quality, expected] of [['SD', true], ['HD', false], ['FHD', false], ['UHD', false], ['?', false]]) {
+    f.app.S.cur.quality = quality; assert.equal(f.app.scanActive(), expected, quality);
+  }
+  f.app.setBvmOption('scan', 'on'); assert.equal(f.app.scanActive(), true);
+  f.app.S.cur.quality = 'SD'; f.app.setBvmOption('scan', 'off'); assert.equal(f.app.scanActive(), false);
+});
+
+test('loadedmetadata puis resize mesurent la même vidéo, actualisent la qualité et le scan automatique', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  measured(f, 720, 576); assert.deepEqual(plain(f.app.S.qualitySize), { width: 720, height: 576 });
+  assert.deepEqual(plain(f.app.S.cur.qualitySize), { width: 720, height: 576 });
+  assert.equal(f.app.channelQuality(f.app.S.cur), 'SD'); assert.equal(f.app.scanActive(), true);
+  assert.match(f.nodes.bvmquality.textContent, /SD/);
+  measured(f, 1920, 1080, 'onresize'); assert.equal(f.app.channelQuality(f.app.S.cur), 'FHD'); assert.equal(f.app.scanActive(), false);
+  assert.match(f.nodes.bvmquality.textContent, /FHD/); assertSamePlayback(f, before);
+});
+
+test('Les métadonnées invalides ne fabriquent pas de qualité mesurée', () => {
+  const f = bvmFixture(); f.app.play('b', true);
+  for (const [width, height] of [[0, 0], [0, 576], [720, 0], [-1, 576], [Infinity, 1080], [1920, NaN]]) {
+    measured(f, width, height); assert.equal(f.app.S.qualitySize, null, width + '/' + height);
+    assert.equal(f.app.channelQuality(f.app.S.cur), '?');
+  }
+});
+
+test('Un nouvel attach remet la mesure courante à zéro et ignore les callbacks vidéo obsolètes', () => {
+  const f = bvmFixture(); f.app.play('b', true); measured(f, 720, 576);
+  const oldChannel = f.app.S.cur, metadata = f.video.onloadedmetadata, resize = f.video.onresize;
+  f.app.play('a'); assert.equal(f.app.S.qualitySize, null); assert.equal(f.app.channelQuality(f.app.S.cur), '?');
+  const before = playbackSnapshot(f); f.video.videoWidth = 3840; f.video.videoHeight = 2160;
+  metadata(); resize(); assert.equal(f.app.S.qualitySize, null); assert.ok(f.app.S.cur.qualitySize == null);
+  assert.deepEqual(plain(oldChannel.qualitySize), { width: 720, height: 576 }); assertSamePlayback(f, before);
+  measured(f, 1280, 720); assert.equal(f.app.channelQuality(f.app.S.cur), 'HD');
+});
+
+test('La fermeture invalide les callbacks de qualité et les retire du lecteur', () => {
+  const f = bvmFixture(); f.app.play('b', true); const metadata = f.video.onloadedmetadata, resize = f.video.onresize;
+  assert.equal(typeof metadata, 'function'); assert.equal(typeof resize, 'function'); f.app.closePlayer();
+  assert.equal(f.video.onloadedmetadata, null); assert.equal(f.video.onresize, null);
+  f.video.videoWidth = 3840; f.video.videoHeight = 2160; metadata(); resize(); assert.equal(f.app.S.qualitySize, null);
+  assert.equal(f.app.S.cur, null); assert.equal(f.video.playCount, 1);
+});
+
+test('Les réglages BVM persistants se modifient par API sans reconnecter le flux ou changer la file', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  for (const [key, value] of Object.entries({ scan: 'on', format: '4:3', underscan: true, hv: true, blue: true,
+    mono: true, phase: 20, chroma: 120, bright: 110, contrast: 90, opacity: 0.5, pitch: 5 })) {
+    f.app.setBvmOption(key, value); assert.equal(f.app.S.bvm[key], value, key);
+    assert.equal(JSON.parse(f.storage.get('mkt.bvm'))[key], value, key); assertSamePlayback(f, before, key);
+  }
+  const fresh = fixture({ stored: { 'mkt.bvm': f.storage.get('mkt.bvm') } });
+  assert.deepEqual(plain(fresh.app.S.bvm), plain(f.app.S.bvm));
+});
+
+test('Les boutons BVM délégués et leurs descendants activent les réglages sans toucher aux médias', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  for (const action of ['format', 'underscan', 'hv', 'blue', 'mono']) {
+    const button = bvmButton(f, action), icon = f.element('bvm-icon-' + action, 'SPAN'); button.appendChild(icon);
+    const initial = f.app.S.bvm[action]; f.click(icon); assert.notEqual(f.app.S.bvm[action], initial, action);
+    f.click(button); assert.equal(f.app.S.bvm[action], initial, action); assertSamePlayback(f, before, action);
+  }
+  const modes = new Set([f.app.S.bvm.scan]);
+  for (let i = 0; i < 3; i++) { f.click(bvmButton(f, 'scan')); modes.add(f.app.S.bvm.scan); }
+  assert.deepEqual([...modes].sort(), ['auto', 'off', 'on']); assertSamePlayback(f, before);
+});
+
+test('Les six ranges BVM traitent input et change sans changement de lecteur', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  const values = { phase: 15, chroma: 130, bright: 110, contrast: 90, opacity: 0.4, pitch: 5 };
+  for (const range of f.bvmRanges) {
+    const key = range.getAttribute('data-bvm-range'); f.input(range, String(values[key]));
+    assert.equal(f.app.S.bvm[key], values[key], key + ' input');
+    f.change(range, String(BVM_DEFAULTS[key])); assert.equal(f.app.S.bvm[key], BVM_DEFAULTS[key], key + ' change');
+    assertSamePlayback(f, before, key);
+  }
+});
+
+test('Power et les trois sources BVM sont des états visuels volatils, jamais des commandes média', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  f.app.setBvmOption('phase', 7); const saved = f.storage.get('mkt.bvm');
+  f.click(bvmButton(f, 'power')); assert.equal(f.app.S.bvmPower, false); assert.equal(f.nodes.bvmblack.hidden, false);
+  assertSamePlayback(f, before); f.click(bvmButton(f, 'power')); assert.equal(f.app.S.bvmPower, true);
+  for (const source of ['smpte', 'info', 'live']) {
+    f.click(bvmButton(f, 'source-' + source)); assert.equal(f.app.S.bvmSource, source);
+    assertSamePlayback(f, before); assert.equal(f.storage.get('mkt.bvm'), saved);
+  }
+  f.click(bvmButton(f, 'power')); f.click(bvmButton(f, 'source-smpte'));
+  const fresh = fixture({ bvm: true, stored: { 'mkt.bvm': saved } });
+  assert.equal(fresh.app.S.bvmPower, true); assert.equal(fresh.app.S.bvmSource, 'live');
+});
+
+test('Reset rétablit les réglages image BVM sans relancer le flux et garde les préférences de scan', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  for (const [key, value] of Object.entries({ phase: 30, format: '4:3', blue: true, mono: true, underscan: true,
+    hv: true, chroma: 150, bright: 120, contrast: 80, scan: 'off', opacity: 0.5, pitch: 5 })) f.app.setBvmOption(key, value);
+  const expected = { ...BVM_DEFAULTS, scan: 'off', opacity: 0.5, pitch: 5 };
+  f.click(bvmButton(f, 'reset')); assert.deepEqual(plain(f.app.S.bvm), expected);
+  assert.deepEqual(JSON.parse(f.storage.get('mkt.bvm')), expected); assertSamePlayback(f, before);
+});
+
+test('Le panneau BVM n’est pas un menu global : le zap reste actif tant que le focus reste sur le lecteur', () => {
+  const f = bvmFixture(); f.app.play('b', true); f.nodes.pl.focus(); f.key('ArrowDown');
+  assert.equal(f.app.S.cur.id, 'a'); assert.equal(f.doc.activeElement, f.nodes.pl);
+  f.key('ArrowUp'); assert.equal(f.app.S.cur.id, 'b');
+});
+
+test('Les flèches dans le panneau BVM naviguent entre contrôles au lieu de zapper', () => {
+  const f = bvmFixture(); f.app.play('b', true); bvmButton(f, 'format').focus();
+  const before = playbackSnapshot(f), focused = f.doc.activeElement, event = f.key('ArrowDown');
+  assert.ok(event.prevented && event.stopped); assert.notEqual(f.doc.activeElement, focused);
+  assert.ok(f.nodes.bvmpanel.contains(f.doc.activeElement)); assertSamePlayback(f, before);
+  f.key('ArrowUp'); assert.equal(f.doc.activeElement, focused); assertSamePlayback(f, before);
+});
+
+test('Les réglages rapides BVM du guide ne rerendent pas le guide et gardent focus et scroll', () => {
+  const f = bvmFixture(); f.app.play('b', true); f.app.openPlayerGuide();
+  const list = f.nodes.pglist, body = f.nodes.plguidebody.innerHTML, before = playbackSnapshot(f);
+  list.scrollTop = 123; list.scrollLeft = 345; const controls = f.guideBvmControls;
+  for (const button of controls) {
+    button.focus(); const action = button.getAttribute('data-bvm'), value = f.app.S.bvm[action]; f.click(button);
+    assert.notEqual(f.app.S.bvm[action], value, action); assert.equal(f.app.S.guideOpen, true);
+    assert.equal(f.nodes.pglist, list); assert.equal(f.nodes.plguidebody.innerHTML, body); assert.equal(f.doc.activeElement, button);
+    assert.equal(list.scrollTop, 123); assert.equal(list.scrollLeft, 345); assertSamePlayback(f, before);
+  }
+});
+
+test('Guide ouvert masque le cadre mais garde les effets actifs ; désactiver BVM masque cadre et effets', () => {
+  const f = bvmFixture(); f.app.play('b', true); f.app.applyBvm(); const before = playbackSnapshot(f);
+  assert.equal(f.nodes.bvmframe.hidden, false); assert.equal(f.nodes.bvmfx.hidden, false); assert.equal(f.nodes.pl.className, 'pl');
+  f.app.openPlayerGuide(); assert.equal(f.nodes.bvmframe.hidden, true); assert.equal(f.nodes.bvmfx.hidden, false);
+  assert.equal(f.nodes.pl.className, 'pl guide-active'); f.app.closePlayerGuide();
+  assert.equal(f.nodes.bvmframe.hidden, false); assert.equal(f.nodes.pl.className, 'pl');
+  f.app.setBvmOption('enabled', false); assert.equal(f.nodes.bvmframe.hidden, true); assert.equal(f.nodes.bvmfx.hidden, true);
+  assert.equal(f.nodes.pl.className, 'pl'); assertSamePlayback(f, before);
+});
+
+test('layoutBvm utilise le même élément vidéo et désactiver BVM restaure ses styles préexistants exactement', () => {
+  const f = fixture({ bvm: false }); f.app.play('b', true);
+  const styles = { position: 'relative', left: '2px', top: '3px', width: '96%', height: '95%', borderRadius: '4px' };
+  Object.assign(f.video.style, styles); const before = playbackSnapshot(f), video = f.video;
+  f.app.setBvmOption('enabled', true);
+  for (const width of [700, 800, 900]) {
+    f.nodes.bvmbezel.rect = { left: 40, top: 30, right: 40 + width, bottom: 630, width, height: 600 };
+    f.app.layoutBvm(); assert.equal(f.nodes.vid, video);
+    assert.ok(parseFloat(f.video.style.width) > 0); assert.ok(parseFloat(f.video.style.height) > 0);
+  }
+  f.app.setBvmOption('enabled', false);
+  for (const [key, value] of Object.entries(styles)) assert.equal(f.video.style[key], value, key);
+  assertSamePlayback(f, before);
+});
+
+test('Guide et BVM préservent leurs restaurations imbriquées des six styles vidéo', () => {
+  const f = fixture({ bvm: false }); f.app.play('b', true);
+  const styles = { position: 'relative', left: '2px', top: '3px', width: '96%', height: '95%', borderRadius: '4px' };
+  Object.assign(f.video.style, styles); const before = playbackSnapshot(f);
+  f.app.setBvmOption('enabled', true); const monitor = Object.fromEntries(Object.keys(styles).map(key => [key, f.video.style[key]]));
+  f.app.openPlayerGuide(); f.app.layoutGuideVideo(); assert.equal(parseFloat(f.video.style.width), 400);
+  f.app.closePlayerGuide(); for (const [key, value] of Object.entries(monitor)) assert.equal(f.video.style[key], value, key + ' BVM');
+  f.app.setBvmOption('enabled', false); for (const [key, value] of Object.entries(styles)) assert.equal(f.video.style[key], value, key + ' original');
+  assertSamePlayback(f, before);
+});
+
+test('Les ranges du panneau BVM restent interactifs et les couches FX ne capturent pas le pointeur', () => {
+  const css = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), match => match[1]).join('\n');
+  assert.match(css, /(?:\[data-bvm-range\]|\.bvm-range)[^{]*\{[^}]*pointer-events\s*:\s*auto/);
+  assert.match(css, /(?:#bvmfx|\.bvm-fx)[^{]*\{[^}]*pointer-events\s*:\s*none/);
+});
+
+test('Le réglage numeric persiste, annule la composition puis rend les raccourcis legacy à nouveau disponibles', () => {
+  const f = numericFixture(); f.app.S.fav = []; f.app.play('b', true); f.key('1');
+  const before = playbackSnapshot(f), setting = f.element('numeric-setting', 'BUTTON', { 'data-act': 'numeric' });
+  f.click(setting); assert.equal(f.app.S.numeric, false); assert.equal(f.storage.get('mkt.numeric'), 'false');
+  assertNoNumber(f); f.advance(750); assertSamePlayback(f, before);
+  f.key('0'); assert.deepEqual(f.app.S.fav, ['b']);
+  f.click(setting); assert.equal(f.app.S.numeric, true); assert.equal(f.storage.get('mkt.numeric'), 'true');
+  const fresh = fixture({ stored: { 'mkt.numeric': f.storage.get('mkt.numeric') } }); assert.equal(fresh.app.S.numeric, true);
+});
+
+test('Une nouvelle session vidéo ignore resize avant metadata, puis accepte resize après playing', () => {
+  const f = bvmFixture(); f.app.play('b', true);
+  f.video.videoWidth = 720; f.video.videoHeight = 576; f.video.onresize();
+  assert.equal(f.app.S.qualitySize, null); assert.equal(f.app.channelQuality(f.app.S.cur), '?');
+  f.video.onplaying(); assert.equal(f.app.channelQuality(f.app.S.cur), 'SD');
+  measured(f, 3840, 2160, 'onresize'); assert.equal(f.app.channelQuality(f.app.S.cur), 'UHD');
+});
+
+test('Les badges qualité Accueil et guide sont actualisés sans rerendre la grille ni remplacer les nœuds', () => {
+  const f = bvmFixture(); f.app.play('b', true); measured(f, 720, 576);
+  const homeBadge = f.qualityBadges.find(badge => badge.getAttribute('data-quality') === 'b');
+  assert.equal(homeBadge.textContent, 'SD'); assert.match(homeBadge.getAttribute('title'), /SD/);
+  f.app.openPlayerGuide(); const list = f.nodes.pglist, body = f.nodes.plguidebody.innerHTML;
+  const badge = list.querySelector('[data-quality="b"]'), focus = f.doc.activeElement;
+  assert.ok(badge); list.scrollTop = 123; list.scrollLeft = 345; const before = playbackSnapshot(f);
+  measured(f, 1920, 1080, 'onresize');
+  assert.equal(homeBadge.textContent, 'FHD'); assert.equal(badge.textContent, 'FHD');
+  assert.equal(f.nodes.pglist, list); assert.equal(f.nodes.plguidebody.innerHTML, body); assert.equal(f.doc.activeElement, focus);
+  assert.equal(list.scrollTop, 123); assert.equal(list.scrollLeft, 345); assertSamePlayback(f, before);
+});
+
+test('Les effets BVM produisent un filtre image et restaurent exactement filter/transform/visibility/objectFit après OFF', () => {
+  const f = fixture({ bvm: false }); f.app.play('b', true);
+  const original = { filter: 'sepia(.2)', transform: 'scale(.97)', visibility: 'visible', objectFit: 'cover' };
+  Object.assign(f.video.style, original); const before = playbackSnapshot(f);
+  f.app.setBvmOption('enabled', true);
+  for (const [key, value] of Object.entries({ phase: 15, chroma: 130, bright: 110, contrast: 90, blue: true, mono: true, hv: true })) f.app.setBvmOption(key, value);
+  assert.match(f.video.style.filter, /hue-rotate\(15deg\)/); assert.match(f.video.style.filter, /saturate\(1\.3\)/);
+  assert.match(f.video.style.filter, /brightness\(1\.1\)/); assert.match(f.video.style.filter, /contrast\(0\.9\)/);
+  assert.match(f.video.style.filter, /grayscale\(1\)/); assert.match(f.video.style.filter, /bvm-blue/);
+  assert.notEqual(f.video.style.transform, original.transform); assert.equal(f.video.style.objectFit, 'contain');
+  f.app.setBvmOption('enabled', false);
+  for (const [key, value] of Object.entries(original)) assert.equal(f.video.style[key], value, key);
+  assertSamePlayback(f, before);
+});
+
+test('Les mires locales et POWER coupent temporairement le son puis restaurent aussi un mute préexistant', () => {
+  for (const muted of [false, true]) {
+    const f = bvmFixture(); f.video.muted = muted; f.app.play('b', true); const before = playbackSnapshot(f);
+    f.app.bvmAction('source-smpte'); assert.equal(f.video.muted, true); assert.equal(f.nodes.bvmdemo.hidden, false);
+    f.app.bvmAction('source-info'); assert.match(f.nodes.bvmdemo.innerHTML, /DÉMONSTRATION/);
+    assert.match(f.nodes.bvmdemo.innerHTML, /Aucune actualité/); assert.equal(f.video.muted, true);
+    f.app.bvmAction('source-live'); assert.equal(f.video.muted, muted); assert.equal(f.nodes.bvmdemo.hidden, true);
+    f.app.bvmAction('power'); assert.equal(f.video.muted, true); assert.equal(f.nodes.bvmblack.hidden, false);
+    f.app.bvmAction('power'); assert.equal(f.video.muted, muted); assert.equal(f.nodes.bvmblack.hidden, true);
+    f.app.bvmAction('source-info'); f.app.setBvmOption('enabled', false); assert.equal(f.video.muted, muted);
+    assertSamePlayback(f, before);
+  }
+});
+
+test('scanActive est faux quand BVM ou POWER est éteint, même avec forçage Toujours ON', () => {
+  const f = bvmFixture(); f.app.play('b', true); f.app.setBvmOption('scan', 'on'); assert.equal(f.app.scanActive(), true);
+  f.app.bvmAction('power'); assert.equal(f.app.scanActive(), false); f.app.bvmAction('power'); assert.equal(f.app.scanActive(), true);
+  f.app.setBvmOption('enabled', false); assert.equal(f.app.scanActive(), false);
+});
+
+test('Les deux ranges scan supplémentaires sont bornés et les options BVM inconnues ne polluent pas le stockage', () => {
+  const f = bvmFixture();
+  for (const [key, min, max] of [['opacity', 0, 0.8], ['pitch', 2, 8]]) {
+    assert.equal(f.app.normalizeBvm({ [key]: -100 })[key], min); assert.equal(f.app.normalizeBvm({ [key]: 100 })[key], max);
+  }
+  f.app.play('b', true); f.app.setBvmOption('phase', 10); const saved = f.storage.get('mkt.bvm'), state = plain(f.app.S.bvm);
+  for (const key of ['url', 'src', 'volume', 'inconnu', '__proto__']) f.app.setBvmOption(key, 'incorrect');
+  assert.deepEqual(plain(f.app.S.bvm), state); assert.equal(f.storage.get('mkt.bvm'), saved);
+});
+
+test('Les dimensions BVM suivent format/underscan et resize sans recréer le lecteur', () => {
+  const f = bvmFixture(); f.app.play('b', true); const before = playbackSnapshot(f);
+  for (const [format, ratio] of [['16:9', 16 / 9], ['4:3', 4 / 3]]) {
+    f.app.setBvmOption('format', format); const w = parseFloat(f.video.style.width), h = parseFloat(f.video.style.height);
+    assert.ok(Math.abs(w / h - ratio) < 0.001, format);
+    f.app.setBvmOption('underscan', true); assert.ok(parseFloat(f.video.style.width) < w); assert.ok(parseFloat(f.video.style.height) < h);
+    f.app.setBvmOption('underscan', false);
+  }
+  const oldWidth = f.video.style.width; f.context.innerWidth = 900; f.resize(); assert.notEqual(f.video.style.width, oldWidth);
+  assertSamePlayback(f, before);
+});
+
+
+test('Jaune/Bleu et CH± restent disponibles sur les potentiomètres sans détourner leurs flèches natives', () => {
+  for (const [key, code, expected] of [['Yellow', 0, 'c'], ['Blue', 0, 'a'], ['ChannelUp', 427, 'a'], ['ChannelDown', 428, 'c']]) {
+    const f = fixture({ bvm: true, numeric: true }); f.app.play('b', true);
+    f.doc.fullscreenElement = f.doc.documentElement;
+    const range = f.bvmRanges.find(el => el.getAttribute('data-bvm-range') === 'phase');
+    range.focus(); const queue = f.queue();
+    const arrow = f.key('ArrowRight'); assert.equal(arrow.prevented, false); assert.equal(f.app.S.cur.id, 'b');
+    const event = f.key(key, code); assert.ok(event.prevented && event.stopped);
+    assert.equal(f.app.S.cur.id, expected); assert.deepEqual(f.queue(), queue);
+    assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+  }
+  const f = fixture({ bvm: true, numeric: true }); f.app.play('b', true);
+  f.doc.activeElement = f.element('ordinary-input', 'INPUT');
+  for (const key of ['Yellow', 'Blue', 'ChannelUp', 'ChannelDown']) f.key(key);
+  assert.equal(f.app.S.cur.id, 'b');
 });
