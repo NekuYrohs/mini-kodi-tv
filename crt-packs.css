@@ -945,3 +945,17 @@
 }
 
 #crtframe.crt-pack-bvm20[data-bkm-active="true"] .crt-classic-chin{display:none}
+
+/* Sony BVM-1310 fourni par l’utilisateur : PNG Loony555 intact, aucun traçage.
+   La toile garde le 16:9 original ; la vidéo est contenue dans son ouverture. */
+#crtphotohardware{display:none;position:absolute;pointer-events:none;z-index:2}
+#crtphotohardware[hidden]{display:none!important}
+#crtframe.crt-pack-bvm1310 #crtphotohardware,
+#crtframe.crt-pack-bvm1310slim #crtphotohardware{display:block}
+#crtphotohardware #crtphotoimg{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#crtframe.crt-pack-bvm1310 .crt-edge,
+#crtframe.crt-pack-bvm1310slim .crt-edge,
+#crtframe.crt-pack-bvm1310 .crt-strip,
+#crtframe.crt-pack-bvm1310slim .crt-strip,
+#crtframe.crt-pack-bvm1310 .crt-inputs-strip,
+#crtframe.crt-pack-bvm1310slim .crt-inputs-strip{display:none}

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const sourcePath = path.join(root, 'crt-packs.js');
@@ -28,16 +29,18 @@ function rectEdges(rect) {
   return { left, top, width, height };
 }
 
-test('le module expose dix packs distincts et conserve legacy comme préférence initiale', () => {
+test('le module expose douze packs distincts et conserve legacy comme préférence initiale', () => {
   const crt = loadCrtPacks();
   assert.equal(typeof crt.create, 'function');
   assert.equal(typeof crt.normalize, 'function');
   assert.equal(typeof crt.frameRect, 'function');
-  const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean'];
+  const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim'];
   const catalogIds = Array.isArray(crt.catalog)
     ? crt.catalog.map(item => typeof item === 'string' ? item : item.id)
     : Object.keys(crt.catalog || {});
   for (const id of expected) assert.ok(catalogIds.includes(id), `pack catalogue ${id}`);
+  assert.equal(catalogIds.length, 12, 'les dix packs historiques et les deux packs photo');
   assert.equal(new Set(catalogIds).size, catalogIds.length, 'identifiants uniques');
   assert.equal(crt.normalize(null).pack, 'legacy', 'le pack historique reste le défaut');
 });
@@ -114,7 +117,7 @@ test('le catalogue de styles CRT ne dépend pas de WebGL et évite les filtres e
 test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamais normalize', () => {
   const crt = loadCrtPacks();
   const ids = crt.catalog.map(item => typeof item === 'string' ? item : item.id);
-  assert.equal(ids.length, 10);
+  assert.equal(ids.length, 12);
   for (const pack of ['bvm20', 'pvm20', 'kv29']) {
     assert.ok(ids.includes(pack), pack);
     for (const mode of ['wide', 'classic']) {
@@ -156,4 +159,119 @@ test('les cinq anciens packs pro conservent exactement leurs rectangles wide et 
     assert.equal(r.top, clean ? 0 : border);
     assert.equal(r.width, classicWidth); assert.equal(r.height, classicHeight); assert.equal(r.border, clean ? 0 : border);
   }
+});
+
+// Packs photo BVM-1310 : la photo 1920×1080 est distincte de sa fenêtre vidéo.
+const PHOTO_PACKS = ['bvm1310', 'bvm1310slim'];
+const ORIGINAL_CRT_PACKS = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'];
+const PHOTO_VIEWPORTS = [[1280, 720], [1920, 1080], [3840, 2160], [7680, 4320], [1024, 768], [390, 844], [844, 390]];
+
+// Référence indépendante, figée avant l’ajout des photos : égalité stricte, border compris.
+function originalFrameRect(pack, mode, w, h) {
+  if (pack === 'off' || pack === 'legacy' || pack === 'clean' && mode !== 'classic')
+    return { left: 0, top: 0, width: w, height: h, border: 0 };
+  let border = pack === 'clean' ? 0 : Math.min(40, Math.max(25, Math.round(w / 64)));
+  border = Math.min(border, Math.round(Math.min(w, h) * .035));
+  const area = { left: border, top: border, width: Math.max(1, w - 2 * border), height: Math.max(1, h - 2 * border), border };
+  if (['bvm20', 'pvm20', 'kv29'].includes(pack)) {
+    const side = Math.min(160, w * .06), top = Math.min(90, h * .06);
+    const bottom = pack === 'pvm20' ? Math.min(195, Math.max(150, h * .18), h * .4)
+      : pack === 'bvm20' ? Math.min(210, Math.max(160, h * .17), h * .4)
+        : Math.min(130, Math.max(75, h * .12), h * .25);
+    Object.assign(area, { left: side, top, width: Math.max(1, w - side * 2), height: Math.max(1, h - top - bottom), border: side });
+    const ratio = mode === 'classic' ? 4 / 3 : 16 / 9;
+    let cw = area.width, ch = area.height;
+    if (cw / ch > ratio) cw = ch * ratio; else ch = cw / ratio;
+    area.left += (area.width - cw) / 2; area.top += (area.height - ch) / 2;
+    area.width = cw; area.height = ch;
+  } else if (mode === 'classic') {
+    let ww = area.width, hh = area.height;
+    if (ww / hh > 4 / 3) ww = hh * 4 / 3; else hh = ww * 3 / 4;
+    area.left += (area.width - ww) / 2; area.top += (area.height - hh) / 2;
+    area.width = ww; area.height = hh;
+  }
+  return area;
+}
+
+test('photoPack distingue uniquement les deux photos et normalize conserve exactement ses sept clés', () => {
+  const crt = loadCrtPacks();
+  assert.equal(typeof crt.photoPack, 'function');
+  assert.equal(typeof crt.photoRect, 'function');
+  for (const pack of [...ORIGINAL_CRT_PACKS, 'unknown', '', null, undefined])
+    assert.equal(crt.photoPack(pack), false, String(pack) + ' n’est pas un pack photo');
+  for (const pack of PHOTO_PACKS) {
+    assert.equal(crt.photoPack(pack), true, pack);
+    const expected = { pack, mode: 'classic', intensity: 25, pitch: 2, mask: 'aperture', input: 'SDI 1', tone: true };
+    assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize({ pack, mode: 'classic', photo: true,
+      src: 'external.png', studio: { phase: 10 }, phase: 10, chroma: 150, bright: 120 }))), expected);
+    const custom = { pack, mode: 'wide', intensity: 7, pitch: 3, mask: 'off', input: 'RGB', tone: false };
+    assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize(custom))), custom, pack + ' respecte les réglages explicites');
+  }
+});
+
+test('photoRect conserve l’intégralité du PNG 16:9 en contain centré, y compris portrait et 8K', () => {
+  const crt = loadCrtPacks();
+  for (const pack of PHOTO_PACKS) for (const [width, height] of PHOTO_VIEWPORTS) {
+    const raw = crt.photoRect(pack, width, height), r = rectEdges(raw);
+    assert.deepEqual(Object.keys(raw).sort(), ['height', 'left', 'top', 'width'], pack + ' rectangle photo à quatre clés');
+    const scale = Math.min(width / 1920, height / 1080), imageWidth = 1920 * scale, imageHeight = 1080 * scale;
+    const expected = { left: (width - imageWidth) / 2, top: (height - imageHeight) / 2, width: imageWidth, height: imageHeight };
+    for (const key of Object.keys(expected)) assert.ok(Math.abs(r[key] - expected[key]) < .00001, pack + '/' + width + '×' + height + '/' + key);
+    assert.ok(Math.abs(r.width / r.height - 16 / 9) < .00001, 'la photo n’est jamais étirée en 4:3');
+    assert.ok(r.left >= -.00001 && r.top >= -.00001 && r.left + r.width <= width + .00001 && r.top + r.height <= height + .00001);
+    assert.ok(Math.abs(r.width - width) < .00001 || Math.abs(r.height - height) < .00001, 'contain maximal, sans crop');
+  }
+});
+
+test('les fenêtres vidéo photo restent dans la photo et le viewport aux ratios 4:3 et 16:9', () => {
+  const crt = loadCrtPacks();
+  for (const pack of PHOTO_PACKS) for (const [width, height] of PHOTO_VIEWPORTS) {
+    const photo = rectEdges(crt.photoRect(pack, width, height));
+    const [x, y, apertureWidth, apertureHeight] = pack === 'bvm1310' ? [261, 65, 1402, 942] : [261, 26, 1402, 1019];
+    const scale = photo.width / 1920;
+    const aperture = { left: photo.left + x * scale, top: photo.top + y * scale,
+      width: apertureWidth * scale, height: apertureHeight * scale };
+    for (const [mode, ratio] of [['classic', 4 / 3], ['wide', 16 / 9]]) {
+      const r = rectEdges(crt.frameRect(pack, mode, width, height)), message = pack + '/' + mode + '/' + width + '×' + height;
+      assert.ok(r.width > 0 && r.height > 0, message + ' image non vide');
+      assert.ok(Math.abs(r.width / r.height - ratio) < .00001, message + ' ratio sans distorsion');
+      assert.ok(r.left >= -.00001 && r.top >= -.00001 && r.left + r.width <= width + .00001 && r.top + r.height <= height + .00001, message + ' bornes viewport');
+      assert.ok(r.left >= photo.left - .00001 && r.top >= photo.top - .00001
+        && r.left + r.width <= photo.left + photo.width + .00001 && r.top + r.height <= photo.top + photo.height + .00001, message + ' fenêtre à l’intérieur du PNG');
+      assert.ok(r.width < photo.width && r.height < photo.height, message + ' le châssis photo reste autour de l’image');
+      assert.ok(r.left >= aperture.left - .00001 && r.top >= aperture.top - .00001
+        && r.left + r.width <= aperture.left + aperture.width + .00001
+        && r.top + r.height <= aperture.top + aperture.height + .00001, message + ' bornes ouverture transparente');
+      assert.ok(Math.abs(r.width - aperture.width) < .00001 || Math.abs(r.height - aperture.height) < .00001, message + ' contain maximal dans l’ouverture');
+      assert.ok(Math.abs(r.left + r.width / 2 - aperture.left - aperture.width / 2) < .00001
+        && Math.abs(r.top + r.height / 2 - aperture.top - aperture.height / 2) < .00001, message + ' centrage dans l’ouverture, non dans le viewport');
+    }
+  }
+});
+
+test('les dix packs historiques conservent strictement leur géométrie complète à tous les viewports', () => {
+  const crt = loadCrtPacks();
+  for (const pack of ORIGINAL_CRT_PACKS) for (const [width, height] of PHOTO_VIEWPORTS) for (const mode of ['wide', 'classic'])
+    assert.deepEqual(JSON.parse(JSON.stringify(crt.frameRect(pack, mode, width, height))),
+      originalFrameRect(pack, mode, width, height), pack + '/' + mode + '/' + width + '×' + height);
+});
+
+test('les deux PNG et le preset slangp sont copiés octet pour octet depuis les fichiers utilisateur', () => {
+  // Empreintes des fichiers fournis, indépendantes de la disponibilité de /home/ubuntu/upload.
+  const assets = path.join(root, 'assets', 'crt-overlays', 'sony-bvm1310');
+  const pngs = [
+    ['Sony-BVM-1310_Overlay_Standard.png', 'f05c0d7b57fc50d10495b8ce928d7c2acf97da3d2e5fae67bf893e2ff0dc86d3'],
+    ['Sony-BVM-1310_Overlay_Slimframe.png', 'd45f2d5cd09d0b99edec6c726aa0994d5a4e3ea22729170f839d27755aa27aea']
+  ];
+  for (const [name, hash] of pngs) {
+    const bytes = fs.readFileSync(path.join(assets, name));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', name + ' vrai PNG');
+    assert.equal(bytes.subarray(12, 16).toString('ascii'), 'IHDR', name + ' en-tête PNG');
+    assert.equal(bytes.readUInt32BE(16), 1920, name + ' largeur originale');
+    assert.equal(bytes.readUInt32BE(20), 1080, name + ' hauteur originale');
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), hash, name + ' octets originaux non réencodés');
+  }
+  const preset = fs.readFileSync(path.join(assets, 'crt-guest-advanced-trinitron.PVM-BVM.slangp'));
+  assert.equal(crypto.createHash('sha256').update(preset).digest('hex'),
+    'f67f70d0f5c30082f95cfbb66b1d782f50eb237de2e99472fca1295a98b374a6', 'preset utilisateur inchangé');
 });

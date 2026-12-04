@@ -3309,9 +3309,9 @@ function studioOutput(f, key) {
   return f.crtStudioValues.find(el => el.getAttribute('data-crt-studio-value') === key);
 }
 
-test('CRT Studio : HTML expose dix choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
+test('CRT Studio : HTML expose douze choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 10); assert.equal(new Set(choices).size, 10);
+  assert.equal(choices.length, 12); assert.equal(new Set(choices).size, 12);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3524,4 +3524,124 @@ test('CRT Studio : drag du knob PVM persiste sans reconnecter et cesse sur mouse
   f.emit('mousedown', knob, { clientY: 100, preventDefault() { assert.fail('drag interdit sous le dialogue'); } });
   f.emit('window:mousemove', knob, { clientY: 0 }); assert.equal(f.app.CRT.studioState().phase, value);
   f.app.CRT.close(); assertSamePlayback(f, before);
+});
+
+// Photos BVM-1310 : aucune extension du DOM simulé, sélection par la vraie API CRT.
+const CRT_PHOTO_PACKS = ['bvm1310', 'bvm1310slim'];
+function assertPhotoVideoRect(f, pack, mode, message) {
+  const expected = f.context.CrtPacks.frameRect(pack, mode, f.context.innerWidth, f.context.innerHeight);
+  const r = f.video.getBoundingClientRect();
+  assert.deepEqual({ left: r.left, top: r.top, width: r.width, height: r.height },
+    { left: expected.left, top: expected.top, width: expected.width, height: expected.height }, message);
+  assert.ok(r.left >= -.00001 && r.top >= -.00001
+    && r.right <= f.context.innerWidth + .00001 && r.bottom <= f.context.innerHeight + .00001, message + ' bornes');
+  assert.ok(Math.abs(r.width / r.height - (mode === 'classic' ? 4 / 3 : 16 / 9)) < .00001, message + ' ratio');
+  assert.equal(f.nodes.crteffects.style.left, r.left + 'px');
+  assert.equal(f.nodes.crteffects.style.top, r.top + 'px');
+  assert.equal(f.nodes.crteffects.style.width, r.width + 'px');
+  assert.equal(f.nodes.crteffects.style.height, r.height + 'px');
+  return r;
+}
+
+test('CRT Photo : deux sélections à 25 %/2 px/4:3, réglages habituels et persistance à sept clés sans toucher BVM', () => {
+  for (const pack of CRT_PHOTO_PACKS) {
+    const f = crtFixture({ bvm: false }); Object.assign(f.video.style, CRT_NATIVE);
+    const savedBvm = f.storage.get('mkt.bvm'); f.app.play('b', true); const before = playbackSnapshot(f);
+    f.app.CRT.set('pack', 'off');
+    for (const [key, value] of Object.entries({ mode: 'wide', intensity: 9, pitch: 3, mask: 'off' })) f.app.CRT.set(key, value);
+    f.app.CRT.set('pack', pack);
+    const defaults = { pack, mode: 'classic', intensity: 25, pitch: 2, mask: 'aperture', input: 'SDI 1', tone: true };
+    assert.deepEqual(plain(f.app.CRT.state()), defaults, pack + ' défauts de sélection');
+    assert.deepEqual(JSON.parse(f.storage.get('mkt.crtPacks')), defaults);
+    assert.equal(f.nodes.crtintensity.textContent, '25 %'); assert.equal(f.nodes.crtmodelabel.textContent, '4:3');
+    assert.equal(f.nodes.crteffects.style['--crt-pitch'], '2px'); assert.equal(f.nodes.crteffects.style['--crt-opacity'], '0.25');
+    assert.equal(f.video.style.filter, CRT_NATIVE.filter, pack + ' aucun profil couleur inventé');
+    f.crtOpeners[1].focus(); f.click(f.crtOpeners[1]); assert.equal(f.app.CRT.isOpen(), true);
+    for (const action of ['less', 'more', 'pitch2', 'pitch3', 'mask', 'tone']) assert.equal(crtButton(f, 'action', action).disabled, false, action);
+    f.click(crtButton(f, 'action', 'more')); assert.equal(f.app.CRT.state().intensity, 26);
+    f.click(crtButton(f, 'action', 'less')); assert.equal(f.app.CRT.state().intensity, 25);
+    f.click(crtButton(f, 'action', 'pitch3')); assert.equal(f.app.CRT.state().pitch, 3);
+    f.click(crtButton(f, 'mode', 'wide')); assert.equal(f.app.CRT.state().mode, 'wide');
+    f.click(crtButton(f, 'action', 'mask')); assert.equal(f.app.CRT.state().mask, 'shadow');
+    f.click(crtButton(f, 'action', 'tone')); assert.equal(f.app.CRT.state().tone, false);
+    f.app.CRT.set('input', 'RGB');
+    const custom = { pack, mode: 'wide', intensity: 25, pitch: 3, mask: 'shadow', input: 'RGB', tone: false };
+    assert.deepEqual(plain(f.app.CRT.state()), custom); assert.deepEqual(JSON.parse(f.storage.get('mkt.crtPacks')), custom);
+    const saved = f.storage.get('mkt.crtPacks'), copy = f.app.CRT.state(); copy.pack = 'off'; copy.intensity = 0;
+    assert.deepEqual(plain(f.app.CRT.state()), custom);
+    for (const key of ['photo', 'src', 'phase', 'unknown']) f.app.CRT.set(key, 'invalid');
+    f.app.CRT.set('pack', 'not-a-pack'); assert.equal(f.storage.get('mkt.crtPacks'), saved);
+    for (let repeat = 0; repeat < 3; repeat++) { f.app.applyBvm(); f.resize(); assert.equal(f.video.style.filter, CRT_NATIVE.filter); }
+    f.key('Green'); assert.equal(f.app.CRT.isOpen(), false); assert.equal(f.doc.activeElement, f.crtOpeners[1]);
+    assert.equal(f.storage.get('mkt.bvm'), savedBvm); assertSamePlayback(f, before, pack);
+    const fresh = crtFixture({ bvm: false, stored: { 'mkt.crtPacks': saved, 'mkt.bvm': savedBvm } });
+    assert.deepEqual(plain(fresh.app.CRT.state()), custom); assert.equal(fresh.storage.get('mkt.bvm'), savedBvm);
+    Object.assign(fresh.video.style, CRT_NATIVE); fresh.app.play('b', true); assertPhotoVideoRect(fresh, pack, 'wide', pack + ' rechargé');
+    fresh.app.CRT.set('pack', 'off'); assertNativeCrt(fresh);
+  }
+});
+
+test('CRT Photo : une seule vidéo MP4/HLS/DASH, viewports portrait/8K et aperçu guide borné aux deux ratios', () => {
+  for (const suffix of ['mp4', 'm3u8', 'mpd']) {
+    const f = crtFixture({ bvm: false, urls: ['a.' + suffix, 'b.' + suffix, 'c.' + suffix] });
+    if (suffix === 'mpd') f.installDash();
+    Object.assign(f.video.style, CRT_NATIVE); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true);
+    const before = playbackSnapshot(f), video = f.video, queue = f.app.S.zapQueue, savedBvm = f.storage.get('mkt.bvm');
+    for (const [width, height] of [[1280, 720], [1920, 1080], [390, 844], [844, 390], [7680, 4320]]) {
+      f.context.innerWidth = width; f.context.innerHeight = height;
+      f.nodes.pl.rect = { left: 0, top: 0, right: width, bottom: height, width, height };
+      for (const pack of CRT_PHOTO_PACKS) for (const mode of ['classic', 'wide']) {
+        f.app.CRT.set('pack', pack); f.app.CRT.set('mode', mode); f.resize();
+        assertPhotoVideoRect(f, pack, mode, suffix + '/' + pack + '/' + mode + '/' + width + '×' + height);
+        assert.equal(f.nodes.bvmframe.hidden, true); assert.equal(f.nodes.bvmfx.hidden, true);
+        assert.equal(f.video.style.objectFit, 'contain'); assert.equal(f.video.style.transform, CRT_NATIVE.transform);
+        assert.equal(f.video, video); assert.equal(f.nodes.vid, video); assert.equal(f.app.S.zapQueue, queue);
+        assertSamePlayback(f, before);
+      }
+    }
+    f.app.openPlayerGuide(); const list = f.nodes.pglist, markup = f.nodes.plguidebody.innerHTML;
+    list.scrollLeft = 213; list.scrollTop = 117; f.crtOpeners[2].focus(); f.click(f.crtOpeners[2]);
+    for (const pack of CRT_PHOTO_PACKS) for (const [mode, ratio] of [['classic', 4 / 3], ['wide', 16 / 9]]) {
+      f.app.CRT.set('pack', pack); f.click(crtButton(f, 'mode', mode)); f.resize();
+      const r = f.video.getBoundingClientRect(), air = f.nodes.pgair.getBoundingClientRect();
+      assert.ok(r.left >= air.left - .00001 && r.top >= air.top - .00001
+        && r.right <= air.right + .00001 && r.bottom <= air.bottom + .00001, pack + '/' + mode + ' aperçu guide borné');
+      assert.ok(Math.abs(r.width / r.height - ratio) < .00001, pack + '/' + mode + ' aperçu guide sans distorsion');
+      assert.equal(f.nodes.crtframe.hidden, true); assert.equal(f.nodes.bvmframe.hidden, true);
+      assert.equal(f.app.S.guideOpen, true); assert.equal(f.nodes.pglist, list); assert.equal(f.nodes.plguidebody.innerHTML, markup);
+      assert.equal(list.scrollLeft, 213); assert.equal(list.scrollTop, 117); assertSamePlayback(f, before);
+    }
+    f.key('Green'); assert.equal(f.app.CRT.isOpen(), false); assert.equal(f.app.S.guideOpen, true);
+    assert.equal(f.doc.activeElement, f.crtOpeners[2]); f.app.closePlayerGuide();
+    assertPhotoVideoRect(f, 'bvm1310slim', 'wide', suffix + ' sortie guide');
+    assert.equal(f.storage.get('mkt.bvm'), savedBvm); assertSamePlayback(f, before);
+    f.app.CRT.set('pack', 'off'); assertNativeCrt(f); assertSamePlayback(f, before);
+  }
+});
+
+test('CRT Photo : OFF/legacy/guide/fermeture restaurent exactement la vidéo et les préférences BVM historiques', () => {
+  const saved = { ...BVM_DEFAULTS, scan: 'on', format: '4:3', underscan: true, phase: 17, chroma: 145,
+    bright: 115, contrast: 135, blue: true, mono: true, hv: true, opacity: .54, pitch: 6 };
+  const serializedBvm = JSON.stringify(saved);
+  for (const pack of CRT_PHOTO_PACKS) {
+    const native = { ...CRT_NATIVE, borderRadius: '11px 17px / 7px 9px' };
+    const f = crtFixture({ stored: { 'mkt.bvm': serializedBvm } }); Object.assign(f.video.style, native); f.app.play('b', true);
+    const legacyStyles = videoStyles(f), before = playbackSnapshot(f);
+    function assertBvmUntouched() { assert.deepEqual(plain(f.app.S.bvm), saved); assert.equal(f.storage.get('mkt.bvm'), serializedBvm); }
+    f.app.CRT.set('pack', pack); f.app.CRT.set('mode', 'wide');
+    assertPhotoVideoRect(f, pack, 'wide', pack); assert.equal(f.video.style.filter, native.filter);
+    f.app.openPlayerGuide(); assert.equal(f.nodes.crtframe.hidden, true); f.app.closePlayerGuide();
+    assertPhotoVideoRect(f, pack, 'wide', pack + ' retour guide'); assertBvmUntouched(); assertSamePlayback(f, before);
+    f.app.CRT.set('pack', 'legacy'); assert.deepEqual(videoStyles(f), legacyStyles, pack + ' retour BVM exact');
+    assert.equal(f.nodes.bvmframe.hidden, false); assert.equal(f.nodes.bvmfx.hidden, false); assertBvmUntouched(); assertSamePlayback(f, before);
+    for (const target of ['off', 'legacy']) {
+      f.app.CRT.set('pack', pack); f.app.openPlayerGuide(); f.app.CRT.set('pack', target); f.app.closePlayerGuide();
+      if (target === 'off') assertNativeCrt(f, native, pack + ' guide → OFF');
+      else { assert.deepEqual(videoStyles(f), legacyStyles, pack + ' guide → BVM exact'); assert.equal(f.nodes.bvmframe.hidden, false); }
+      assertBvmUntouched(); assertSamePlayback(f, before);
+    }
+    f.app.CRT.set('pack', pack); f.app.CRT.set('pack', 'off'); assertNativeCrt(f, native); assertBvmUntouched(); assertSamePlayback(f, before);
+    f.app.CRT.set('pack', pack); f.app.CRT.open(); f.app.closePlayer();
+    assert.equal(f.app.CRT.isOpen(), false); assertNativeCrt(f, native, pack + ' fermeture'); assertBvmUntouched();
+  }
 });

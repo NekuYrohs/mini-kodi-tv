@@ -38,3 +38,7 @@ Les deux fils OrionsAngel [arcade](https://forums.libretro.com/t/orionsangels-re
 La distinction matérielle est documentée par [CRT Database — contrôleurs BKM](https://crtdatabase.com/crts/sony/sony-bkm-controllers) et [immerhax — BKM-15R](https://immerhax.com/?p=797) : le BKM-10R est un contrôleur séparé de largeur rack ; le BKM-15R étudié possède un pavé numérique et quatre réglages rotatifs, contrairement aux six potentiomètres des PNG PVM20.
 
 Le bandeau intégré au BVM-20 du portail est donc un **dessin CSS/SVG original et stylisé**, avec deux variantes indiquées « inspiration ». Il propose les commandes pertinentes pour ce lecteur, pas la totalité des boutons d’une façade exacte : la molette ouvre le menu, les entrées sont simulées et les trois voyants TV/radio/attente suivent les états logiciels. Il ne reproduit ni pixels, ni tracé d’illustration Duimon.
+
+## BVM-1310 fourni ensuite par l’utilisateur
+
+Les deux PNG Standard/Slimframe de Loony555, 1920×1080, sont intégrés réellement et sans retouche dans les deux packs BVM-1310. Le preset `.slangp`, les deux `.cfg` et le ZIP original sont conservés intacts. La [notice du dossier](sony-bvm1310/README.md) fournit les empreintes, l’origine et les limites : commandes photographiées décoratives, effets CSS indépendants, shader RetroArch non exécuté dans VIDAA. Aucun fichier de licence explicite n’est présent dans l’archive ; aucun droit commercial ou licence libre n’est inventé.

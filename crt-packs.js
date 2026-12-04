@@ -11,10 +11,14 @@
     {id:'clean',name:'Clean Scanlines 55″ Pro · sans cadre',label:'CLEAN SCANLINES 55″ PRO',mask:'aperture',filter:''},
     {id:'bvm20',name:'Sony BVM-20F1E · Broadcast Master',label:'SONY BVM-20F1E / HR TRINITRON',mask:'aperture',filter:'contrast(1.04) saturate(1.02)',intensity:25,pitch:2},
     {id:'pvm20',name:'Sony PVM-20L5 · Studio RGB',label:'SONY PVM-20L5 / STUDIO RGB',mask:'aperture',filter:'contrast(1.02)',intensity:30,pitch:3},
-    {id:'kv29',name:'Sony Trinitron KV-29 · Salon 90s',label:'SONY TRINITRON / KV-29 · 90s',mask:'aperture',filter:'contrast(1.03) saturate(1.03)',intensity:25,pitch:3}
+    {id:'kv29',name:'Sony Trinitron KV-29 · Salon 90s',label:'SONY TRINITRON / KV-29 · 90s',mask:'aperture',filter:'contrast(1.03) saturate(1.03)',intensity:25,pitch:3},
+    {id:'bvm1310',name:'Sony BVM-1310 · PNG Standard fourni',label:'SONY BVM-1310 / LOONY555 · STANDARD',mask:'aperture',filter:'',intensity:25,pitch:2},
+    {id:'bvm1310slim',name:'Sony BVM-1310 · PNG Slimframe fourni',label:'SONY BVM-1310 / LOONY555 · SLIMFRAME',mask:'aperture',filter:'',intensity:25,pitch:2}
   ];
   function preset(id){for(var i=0;i<catalog.length;i++)if(catalog[i].id===id)return catalog[i];return catalog[0]}
   function classicPack(id){return id==='bvm20'||id==='pvm20'||id==='kv29'}
+  function photoPack(id){return id==='bvm1310'||id==='bvm1310slim'}
+  function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),scale=Math.min(w/1920,h/1080);return {left:(w-1920*scale)/2,top:(h-1080*scale)/2,width:1920*scale,height:1080*scale}}
   function clamp(value,min,max,fallback){var n=Number(value);return value!==null&&value!==undefined&&value!==''&&isFinite(n)?Math.max(min,Math.min(max,n)):fallback}
   function normalize(value){
     var x=value&&typeof value==='object'?value:{},pack=preset(x.pack).id,p=preset(pack);
@@ -27,6 +31,11 @@
   function frameRect(pack,mode,width,height){
     var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720);
     if(pack==='off'||pack==='legacy'||pack==='clean'&&mode!=='classic')return {left:0,top:0,width:w,height:h,border:0};
+    if(photoPack(pack)){
+      var pr=photoRect(pack,w,h),scale=pr.width/1920,opening=pack==='bvm1310'?[261,65,1402,942]:[261,26,1402,1019],ratio=mode==='classic'?4/3:16/9;
+      var aw=opening[2]*scale,ah=opening[3]*scale,pw=aw,ph=ah;if(pw/ph>ratio)pw=ph*ratio;else ph=pw/ratio;
+      return {left:pr.left+opening[0]*scale+(aw-pw)/2,top:pr.top+opening[1]*scale+(ah-ph)/2,width:pw,height:ph,border:0};
+    }
     var border=pack==='clean'?0:Math.min(40,Math.max(25,Math.round(w/64)));
     border=Math.min(border,Math.round(Math.min(w,h)*.035));
     var area={left:border,top:border,width:Math.max(1,w-2*border),height:Math.max(1,h-2*border),border:border};
@@ -83,6 +92,8 @@
       var player=host.getPlayer();if(player){if(active)player.setAttribute('data-crt-view',cfg.pack);else player.removeAttribute('data-crt-view')}
       var panel=node('crtstudiopanel');if(panel)panel.hidden=!active||cfg.pack!=='pvm20'||host.guideOpen();
       var bkmVisible=syncBkm();if(frame)frame.setAttribute("data-bkm-active",String(bkmVisible));
+      var photo=node('crtphotohardware'),photoVisible=active&&photoPack(cfg.pack)&&!host.guideOpen();
+      if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoSrc='assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_'+(cfg.pack==='bvm1310'?'Standard':'Slimframe')+'.png';if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
       if(fx)fx.hidden=!active;if(frame){frame.hidden=!active||cfg.pack==='clean'||host.guideOpen();frame.setAttribute('aria-hidden',active&&(cfg.pack==='pvm20'||bkmVisible)&&!host.guideOpen()?'false':'true')}
       if(!active||!v)return;
       var rect=v.getBoundingClientRect(),pl=host.getPlayer().getBoundingClientRect();
@@ -111,7 +122,8 @@
       all('[data-crt-mode]').forEach(function(el){var on=el.getAttribute('data-crt-mode')===cfg.mode;el.setAttribute('aria-pressed',String(on));el.classList.toggle('on',on);el.disabled=legacy()||cfg.pack==='off'});
       var intensity=node('crtintensity');if(intensity)intensity.textContent=cfg.intensity+' %';
       var current=node('crtcurrent');if(current)current.textContent=preset(cfg.pack).name;
-      var status=node('crtstatus');if(status)status.textContent=legacy()?'Premier cadre conservé : ses réglages Image restent indépendants.':cfg.pack==='off'?'Affichage natif : cadre et filtres désactivés.':'Scanlines '+cfg.pitch+' px · '+cfg.intensity+' % · '+(cfg.mode==='wide'?'16:9 plein écran':'4:3 centré')+(classicPack(cfg.pack)?' · esprit du cadre original':'')+' · simulation CSS';
+      var status=node('crtstatus');if(status)status.textContent=legacy()?'Premier cadre conservé : ses réglages Image restent indépendants.':cfg.pack==='off'?'Affichage natif : cadre et filtres désactivés.':'Scanlines '+cfg.pitch+' px · '+cfg.intensity+' % · '+(cfg.mode==='wide'?'16:9 plein écran':'4:3 centré')+(classicPack(cfg.pack)?' · esprit du cadre original':'')+(photoPack(cfg.pack)?' · PNG fourni intact, Loony555 · boutons du PNG décoratifs':'')+' · simulation CSS';
+      all('[data-crt-photo-group]').forEach(function(el){el.hidden=!photoPack(cfg.pack)});
       all('[data-crt-bkm-group]').forEach(function(el){el.hidden=cfg.pack!=='bvm20'});
       all('[data-crt-bkm-model]').forEach(function(el){var on=el.getAttribute('data-crt-bkm-model')===bkm.model;el.setAttribute('aria-pressed',String(on));el.classList.toggle('on',on)});
       all('[data-crt-action]').forEach(function(el){var a=el.getAttribute('data-crt-action'),on=a==='pitch2'?cfg.pitch===2:a==='pitch3'?cfg.pitch===3:a==='tone'?cfg.tone:a.indexOf('input-')===0?cfg.input===({'input-sdi1':'SDI 1','input-sdi2':'SDI 2','input-hdmi':'HDMI','input-rgb':'RGB'}[a]):false;
@@ -140,7 +152,7 @@
       if(!Object.prototype.hasOwnProperty.call(cfg,key))return;
       if(key==='pack'&&preset(value).id!==value)return;
       var out=state();out[key]=value;
-      if(key==='pack'&&value!==cfg.pack){restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode='classic'}}
+      if(key==='pack'&&value!==cfg.pack){restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)||photoPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode='classic'}}
       cfg=normalize(out);host.save('mkt.crtPacks',state());host.cancelNumber();host.refresh();updateUI();
     }
     function setStudio(key,value){if(!Object.prototype.hasOwnProperty.call(studio,key))return;var out=studioState();out[key]=value;studio=normalizeStudio(out);host.save('mkt.crtStudio',studioState());host.cancelNumber();host.refresh();updateUI()}
@@ -194,5 +206,5 @@
     updateUI();
     return {legacy:legacy,state:state,studioState:studioState,setStudio:setStudio,bkmState:function(){return copy(bkm)},setBkm:setBkm,set:set,layout:layout,fit:fit,apply:apply,restoreGeometry:restoreGeometry,restoreImage:restoreImage,open:open,close:close,handleKey:handleKey,click:click,isOpen:function(){return menuOpen},sync:sync};
   }
-  root.CrtPacks={create:create,normalize:normalize,normalizeStudio:normalizeStudio,normalizeBkm:normalizeBkm,signalState:signalState,catalog:catalog,presets:catalog,frameRect:frameRect};
+  root.CrtPacks={create:create,normalize:normalize,normalizeStudio:normalizeStudio,normalizeBkm:normalizeBkm,signalState:signalState,catalog:catalog,presets:catalog,frameRect:frameRect,photoPack:photoPack,photoRect:photoRect};
 })(window);

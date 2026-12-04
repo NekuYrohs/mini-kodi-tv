@@ -13,9 +13,18 @@
 - [x] Menu à P/flèches/OK/Vert/Retour, focus visible, Tab confiné ; curseurs PVM natifs, zapping couleur/CH± conservé. Calques décoratifs traversables au pointeur.
 - [x] Sept boutons temporaires conservés : visibles au curseur/flèches/Tab, masqués après 4,5 secondes, focus protégé. Guide, numéros, favoris, rappel et plein écran restent indépendants.
 - [x] Guide : même vidéo dans l’aperçu, effets adaptés, châssis et panneaux masqués ; textes et horloge non filtrés. Changements d’apparence sans reconnexion ni cumul de filtres ; OFF et retour original restaurent les styles.
-- [x] **248 tests automatisés réussis**, dont les 169 historiques, avec contrats anciens et nouveaux.
+- [x] **256 tests automatisés réussis**, dont les 169 historiques, avec contrats anciens et nouveaux.
 - [x] Contrôles Chromium avec signal synthétique : trois modèles/deux formats, PVM clavier/glisser, BKM et ses voyants, dispositions 4K/HD/compactes, contrôles contenus et **zéro réinitialisation média** lors des changements d’apparence.
 
 La publication sur `main` se fait sans force. Vérifier avant l’annonce les empreintes HTML/CSS/JS/quatre PNG sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
 
 L’application contient quatre playlists intégrées et un seul élément vidéo, sans build ni migration. `sony-bvm-overlay.html` conserve l’aperçu autonome initial de l’utilisateur. Les tests Chromium ne garantissent ni la disponibilité des flux tiers ni le comportement d’une télécommande VIDAA physique. Les TVL ne sont pas mesurées, le KV-29 n’applique pas de déformation géométrique et 60 FPS reste un objectif non garanti.
+
+## BVM-1310 fourni par l’utilisateur
+
+- [x] Deux choix supplémentaires Standard/Slimframe utilisent les PNG originaux 1920×1080, identiques octet pour octet ; douze choix au total sans retirer les précédents.
+- [x] Toile du cadre conservée en 16:9 ; vidéo proportionnée dans l’ouverture transparente, 4:3 initial ou 16:9, sans rognage forcé. Chargement du PNG à la demande, calque décoratif traversable.
+- [x] Preset `.slangp`, `.cfg` et archive ZIP originale complets conservés avec crédit Loony555 et notice ; shader RetroArch non exécuté sur VIDAA, pas de fausse conversion CP/shadowMask.
+- [x] Les boutons/molettes/voyants intégrés à la photographie sont clairement décoratifs. Les commandes réelles de cadrage et filtres restent accessibles dans Packs écran.
+
+Les contrôles de publication doivent également comparer les nouveaux PNG et fichiers fournis, pas uniquement le HTML, les modules et les quatre textures originales.
