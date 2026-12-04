@@ -1,11 +1,9 @@
-# Ajout des packs Broadcast & Régie 55 pouces
+# Cadres classiques Sony et modules BKM
 
-Le premier cadre BVM reste disponible, avec tous ses boutons et réglages ; il demeure le choix initial lorsque l’utilisateur n’a pas choisi de pack. Ajouter cinq nouvelles variantes et OFF (Natif), sans empiler deux filtres ni retirer l’ancienne implémentation.
+Conserver le premier BVM et les cinq packs fins, puis ajouter BVM-20F1E, PVM-20L5 et Trinitron KV-29 dans l’esprit du cadre original : relief, poignées, ventilation, enceintes et panneau inférieur selon le modèle. Les nouveaux choix s’ouvrent en 4:3 ; le 16:9 reste disponible sans étirer ni rogner la vidéo.
 
-Les nouvelles variantes partagent un contrôleur ES5 dans `crt-packs.js`, des styles isolés dans `crt-packs.css` et quatre petites textures PNG originales dans `assets/crt-overlays/`. L’inspiration Duimon/Cosmo0 porte sur la présentation des bezels, pas sur la reprise de leurs illustrations ou de shaders. Pas de WebGL.
+BVM : lignes à 25 % et 2 px, vignettage léger. PVM : 30 % et 3 px, grille Trinitron et halo discret ; Phase, Chroma et Brightness indépendants dans `mkt.crtStudio`. KV-29 : silhouette de verre convexe, reflets et coins arrondis, sans shader de déformation.
 
-Deux géométries : 16:9 avec côtés fins de 25 à 40 pixels CSS maximum (adaptés aux petits écrans), et 4:3 centré avec châssis dans les marges. Le pack Clean ne possède aucun cadre. Les effets sont des simulations CSS/SVG, sans prétendre reproduire une calibration matérielle ni garantir 60 FPS sur VIDAA.
+Rechercher les sources graphiques demandées (Duimon Retroarch-Overlays, Duimon-Mega-Bezel et OrionsAngel), vérifier la présence réelle des panneaux BKM-10R/BKM-15R et conserver provenance/licences. Ne pas prétendre trouver un module absent. Privilégier les fichiers réutilisables intacts ; si un recadrage n’est pas autorisé, présenter la référence et construire un panneau original CSS/SVG, avec voyants pilotés par les états TV, radio identifiée et attente.
 
-Le sélecteur doit être accessible depuis Réglages, le lecteur et le guide. Navigation complète aux flèches et OK dans un dialogue dédié, boutons pour l’intensité, le pas, la grille et le cadrage ; persistance locale du choix. Les touches numériques/couleur n’agissent pas derrière ce dialogue. Le même élément vidéo et les files de zapping sont conservés.
-
-Valider les tests historiques et les nouveaux cas, contrôler les rectangles 1080p/4K et les profils compacts dans Chromium, puis publier en avance rapide. Vérifier par empreintes le HTML, les deux modules et les assets servis sur GitHub Pages. L’application complète devient un petit dossier statique ; livrer un ZIP avec les fichiers liés, plutôt qu’un HTML isolé incomplet.
+Le châssis et les effets restent non bloquants ; seules les commandes sont interactives. Réserver une marge au panneau sans couvrir le flux. Préserver les sept boutons temporaires, le guide, le numérique, les couleurs et le plein écran. Tester la restauration native, les préférences et la vidéo unique, puis publier en avance rapide avec vérification des fichiers servis et ZIP complet.

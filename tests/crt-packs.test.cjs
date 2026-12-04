@@ -28,7 +28,7 @@ function rectEdges(rect) {
   return { left, top, width, height };
 }
 
-test('le module expose sept packs distincts et conserve legacy comme préférence initiale', () => {
+test('le module expose dix packs distincts et conserve legacy comme préférence initiale', () => {
   const crt = loadCrtPacks();
   assert.equal(typeof crt.create, 'function');
   assert.equal(typeof crt.normalize, 'function');
@@ -108,4 +108,52 @@ test('le catalogue de styles CRT ne dépend pas de WebGL et évite les filtres e
   assert.ok(fs.existsSync(sourcePath));
   const source = fs.readFileSync(sourcePath, 'utf8');
   assert.doesNotMatch(source, /filter\s*\+=|filter\s*\+\=/i, 'les mises à jour ne concatènent pas les filtres');
+});
+
+// Nouveaux moniteurs 4:3 : les contrats historiques ci-dessus restent inchangés.
+test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamais normalize', () => {
+  const crt = loadCrtPacks();
+  const ids = crt.catalog.map(item => typeof item === 'string' ? item : item.id);
+  assert.equal(ids.length, 10);
+  for (const pack of ['bvm20', 'pvm20', 'kv29']) {
+    assert.ok(ids.includes(pack), pack);
+    for (const mode of ['wide', 'classic']) {
+      const cfg = { pack, mode, intensity: 25, pitch: 2, mask: 'off', input: 'RGB', tone: false };
+      assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize({ ...cfg, phase: 30, chroma: 175, bright: 120 }))), cfg);
+    }
+  }
+  const old = { pack: 'bvm24', mode: 'wide', intensity: 11, pitch: 3, mask: 'shadow', input: 'HDMI', tone: false };
+  assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize({ ...old, studio: { phase: 15 } }))), old);
+});
+
+test('les trois nouveaux châssis réservent un panneau bas et une grande image ajustée en 16:9 ou 4:3', () => {
+  const crt = loadCrtPacks();
+  const width = 1920, height = 1080;
+  const previous = rectEdges(crt.frameRect('bvm32', 'wide', width, height));
+  for (const pack of ['bvm20', 'pvm20', 'kv29']) for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
+    const r = rectEdges(crt.frameRect(pack, mode, width, height));
+    assert.ok(r.left >= 0 && r.top >= 0 && r.left + r.width <= width && r.top + r.height <= height, pack + '/' + mode);
+    assert.ok(Math.abs(r.width / r.height - ratio) < .00001, pack + '/' + mode + ' ratio');
+    assert.ok(Math.abs(r.left + r.width / 2 - width / 2) < .01, 'image centrée horizontalement');
+    assert.ok(height - r.top - r.height > r.top, 'panneau inférieur plus haut que le bord supérieur');
+    assert.ok(r.height > height * .65, 'image utilisable, sans vignette minuscule');
+    if (mode === 'wide') assert.ok(r.left > previous.left, 'nouveau châssis plus large que le pack HD historique');
+  }
+});
+
+test('les cinq anciens packs pro conservent exactement leurs rectangles wide et classic', () => {
+  const crt = loadCrtPacks();
+  const width = 1280, height = 720, border = 25;
+  for (const pack of ['bvm32', 'bvm24', 'regie', 'megaview', 'clean']) {
+    const clean = pack === 'clean';
+    const wide = clean ? { left: 0, top: 0, width, height, border: 0 } :
+      { left: border, top: border, width: width - 2 * border, height: height - 2 * border, border };
+    assert.deepEqual(JSON.parse(JSON.stringify(crt.frameRect(pack, 'wide', width, height))), wide, pack + '/wide');
+    const classicHeight = clean ? height : height - 2 * border;
+    const classicWidth = classicHeight * 4 / 3;
+    const r = crt.frameRect(pack, 'classic', width, height);
+    assert.ok(Math.abs(r.left - (width - classicWidth) / 2) < .00001, pack + '/classic left');
+    assert.equal(r.top, clean ? 0 : border);
+    assert.equal(r.width, classicWidth); assert.equal(r.height, classicHeight); assert.equal(r.border, clean ? 0 : border);
+  }
 });

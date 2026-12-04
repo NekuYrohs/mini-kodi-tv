@@ -190,7 +190,10 @@ function fixture(options = {}) {
   for (const id of ['crtlabel', 'crtmodelabel', 'crtinputname', 'crttally']) nodes.crtframe.appendChild(nodes[id]);
   const crtEdges = ['left', 'right', 'top', 'bottom'].map(edge => element('crt-edge-' + edge, 'DIV', { class: 'crt-edge', 'data-crt-edge': edge }));
   for (const edge of crtEdges) nodes.crtframe.appendChild(edge);
-  const crtPacks = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean'].map((pack, i) => {
+  // Option explicite : les anciens tests gardent leurs sept choix et comptes de contrôles.
+  const crtPackIds = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean'];
+  if (options.crtStudioControls) crtPackIds.push('bvm20', 'pvm20', 'kv29');
+  const crtPacks = crtPackIds.map((pack, i) => {
     const button = element('crt-pack-' + pack, 'BUTTON', { 'data-f': '', 'data-crt-pack': pack, class: 'crt-choice' });
     const left = 100 + i % 3 * 260, top = 180 + Math.floor(i / 3) * 80;
     button.rect = { left, top, right: left + 240, bottom: top + 60, width: 240, height: 60 };
@@ -221,6 +224,27 @@ function fixture(options = {}) {
   for (const id of ['bvmnumber', 'bvmchannel', 'bvmquality', 'bvmscanstate']) nodes.bvmosd.appendChild(nodes[id]);
   nodes.pl.rect = { left: 0, top: 0, right: width, bottom: 800, width, height: 800 };
   nodes.bvmbezel.rect = { left: 50, top: 40, right: width - 250, bottom: 720, width: width - 300, height: 680 };
+  const crtStudioRanges = [], crtStudioValues = [], crtStudioKnobs = [];
+  let crtStudioReset = null;
+  if (options.crtStudioControls) {
+    const panel = nodes.crtstudiopanel = element('crtstudiopanel', 'DIV', { class: 'crt-studio-panel' });
+    panel.hidden = true; nodes.crtframe.appendChild(panel);
+    for (const [i, [key, min, max, initial]] of [
+      ['phase', -45, 45, 0], ['chroma', 0, 200, 100], ['bright', 40, 160, 100]
+    ].entries()) {
+      const control = element('crt-studio-control-' + key, 'DIV'); panel.appendChild(control);
+      const knob = element('crt-studio-knob-' + key, 'SPAN', { 'data-crt-knob': key, 'aria-hidden': 'true' });
+      const range = element('crt-studio-range-' + key, 'INPUT', { 'data-f': '', 'data-crt-studio': key,
+        type: 'range', min: String(min), max: String(max), step: '1' }, 750 + i * 50);
+      range.type = 'range'; range.tabIndex = 0; range.value = String(initial);
+      const output = element('crt-studio-value-' + key, 'OUTPUT', { 'data-crt-studio-value': key });
+      output.textContent = String(initial);
+      for (const child of [knob, range, output]) control.appendChild(child);
+      crtStudioKnobs.push(knob); crtStudioRanges.push(range); crtStudioValues.push(output);
+    }
+    crtStudioReset = element('crt-studio-reset', 'BUTTON', { 'data-f': '', 'data-crt-studio-reset': '' }, 950);
+    panel.appendChild(crtStudioReset);
+  }
   const bvmControls = ['format', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-live', 'source-smpte', 'source-info', 'reset', 'enabled']
     .map((action, i) => element('bvm-' + action, 'BUTTON', { 'data-f': '', 'data-bvm': action }, 100 + i * 50));
   for (const control of bvmControls) nodes.bvmpanel.appendChild(control);
@@ -458,6 +482,7 @@ function fixture(options = {}) {
     guideButton, syncGuideDOM, change, input, emit, resize, blur, visibility, topScreenControls, guideScreenControls,
     bvmControls, bvmRanges, playerActions, playerToolbarButtons, guideBvmControls, qualityBadges,
     crtPacks, crtModes, crtActions, crtOpeners, crtEdges,
+    crtStudioRanges, crtStudioValues, crtStudioKnobs, crtStudioReset,
     scrolls: () => scrolls, exits: () => exits, queue: () => Array.from(app.S.zapQueue) };
 }
 
@@ -3271,4 +3296,232 @@ test('Actions : couleurs et anciens raccourcis 0/1/2 restent inchangés après e
   event = f.key('ColorF0Red'); assert.ok(event.prevented && event.stopped); assert.equal(f.app.S.pendingHide.id, 'c'); assert.equal(f.app.S.hidden.length, 0);
   event = f.key('ColorF1Green'); assert.ok(event.prevented && event.stopped); assert.equal(f.nodes.pl.hidden, true); assertPlayerActions(f, false); assertNoActionsTimer(f);
   assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+});
+
+// Extension volontairement opt-in : les 226 scénarios antérieurs gardent leurs fixtures.
+const CRT_STUDIO_DEFAULTS = { phase: 0, chroma: 100, bright: 100 };
+function studioFixture(options = {}) { return crtFixture({ ...options, crtStudioControls: true }); }
+function studioRange(f, key) {
+  const range = f.crtStudioRanges.find(el => el.getAttribute('data-crt-studio') === key);
+  assert.ok(range, 'range Studio ' + key); return range;
+}
+function studioOutput(f, key) {
+  return f.crtStudioValues.find(el => el.getAttribute('data-crt-studio-value') === key);
+}
+
+test('CRT Studio : HTML expose dix choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
+  const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
+  assert.equal(choices.length, 10); assert.equal(new Set(choices).size, 10);
+  for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
+    assert.ok(choices.includes(pack), pack);
+  assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
+  for (const key of ['phase', 'chroma', 'bright']) {
+    const input = html.match(new RegExp('<input\\b([^>]*data-crt-studio="' + key + '"[^>]*)>'));
+    assert.ok(input, 'input HTML ' + key); assert.equal(markupAttributes(input[1]).type, 'range');
+    assert.match(html, new RegExp('<output\\b[^>]*data-crt-studio-value="' + key + '"'));
+    assert.match(html, new RegExp('<[^>]+data-crt-knob="' + key + '"'));
+  }
+  assert.match(html, /<button\b[^>]*data-crt-studio-reset/);
+  const old = fixture(); assert.equal(old.crtPacks.length, 7); assert.equal(old.crtStudioRanges.length, 0);
+  assert.equal(old.nodes.crtstudiopanel, undefined);
+  const f = studioFixture(); assert.equal(f.crtPacks.length, 10); assert.equal(f.crtStudioRanges.length, 3);
+  assert.equal(f.nodes.crtstudiopanel.closest('#crtframe'), f.nodes.crtframe);
+  assert.equal(f.nodes.crtstudiopanel.hasAttribute('data-player-menu'), false);
+});
+
+test('CRT Studio : sélectionner les nouveaux modèles charge les défauts 4:3 sans changer les anciens comportements set', () => {
+  const f = studioFixture({ bvm: false }); f.app.play('b', true); f.app.CRT.open();
+  const before = playbackSnapshot(f);
+  for (const [pack, intensity, pitch] of [['bvm20', 25, 2], ['pvm20', 30, 3], ['kv29', 25, 3]]) {
+    f.app.CRT.set('pack', 'off');
+    for (const [key, value] of Object.entries({ mode: 'wide', intensity: 9, pitch: 2, mask: 'off' })) f.app.CRT.set(key, value);
+    chooseCrt(f, pack);
+    assert.deepEqual(plain(f.app.CRT.state()), { pack, mode: 'classic', intensity, pitch, mask: 'aperture', input: 'SDI 1', tone: true });
+    assert.equal(f.nodes.crtmodelabel.textContent, '4:3'); assert.match(f.nodes.crtstatus.textContent, /4:3/);
+    assert.match(f.nodes.crtstatus.textContent, /authenti|origine|original/i);
+    assert.equal(crtButton(f, 'mode', 'wide').disabled, false); assert.equal(crtButton(f, 'mode', 'classic').disabled, false);
+    assertSamePlayback(f, before, pack);
+  }
+  for (const [key, value] of Object.entries({ mode: 'wide', intensity: 13, pitch: 2, mask: 'off' })) f.app.CRT.set(key, value);
+  chooseCrt(f, 'regie');
+  assert.deepEqual(plain(f.app.CRT.state()), { pack: 'regie', mode: 'wide', intensity: 13, pitch: 2, mask: 'shadow', input: 'SDI 1', tone: true });
+  chooseCrt(f, 'bvm32'); assert.equal(f.app.CRT.state().mode, 'wide'); assert.equal(f.app.CRT.state().intensity, 13);
+  assert.equal(f.app.CRT.state().pitch, 2); assert.equal(f.app.CRT.state().mask, 'aperture'); assertSamePlayback(f, before);
+});
+
+test('CRT Studio : les trois packs ajustent la même vidéo aux deux ratios, leurs FX et le tally instantané', () => {
+  const f = studioFixture({ bvm: false }); Object.assign(f.video.style, CRT_NATIVE);
+  f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true);
+  for (const pack of ['bvm20', 'pvm20', 'kv29']) {
+    f.app.CRT.set('pack', pack);
+    assert.ok(f.nodes.crteffects.classList.contains('crt-effect-' + pack), pack + ' FX');
+    assert.ok(f.nodes.crtframe.classList.contains('crt-pack-' + pack), pack + ' châssis');
+    assert.equal(f.nodes.crttally.className, 'crt-tally is-standby');
+    const before = playbackSnapshot(f);
+    for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
+      f.app.CRT.set('mode', mode); f.resize(); const r = f.video.getBoundingClientRect();
+      assert.ok(Math.abs(r.width / r.height - ratio) < .00001, pack + '/' + mode);
+      assert.ok(r.left >= 0 && r.top >= 0 && r.right <= f.context.innerWidth && r.bottom <= f.context.innerHeight);
+      assert.equal(f.nodes.crteffects.style.width, r.width + 'px'); assert.equal(f.nodes.crteffects.style.height, r.height + 'px');
+      assertSamePlayback(f, before, pack + '/' + mode);
+    }
+    f.video.onplaying(); assert.equal(f.nodes.crttally.className, 'crt-tally is-live');
+    f.video.onwaiting(); assert.equal(f.nodes.crttally.className, 'crt-tally is-standby');
+  }
+  assert.equal(f.nodes.vid, f.video); assert.equal(f.doc.fullscreenElement, f.doc.documentElement);
+});
+
+test('CRT Studio : KV simule une fenêtre arrondie sans warp et restaure exactement borderRadius via OFF/legacy/guide/fermeture', () => {
+  const f = studioFixture({ bvm: false }), native = { ...CRT_NATIVE, borderRadius: '11px 17px / 7px 9px' };
+  Object.assign(f.video.style, native); f.app.play('b', true); const before = playbackSnapshot(f);
+  f.app.CRT.set('pack', 'kv29'); const curvedRadius = f.video.style.borderRadius;
+  assert.notEqual(curvedRadius, native.borderRadius); assert.notEqual(curvedRadius, '3px');
+  assert.equal(f.video.style.transform, native.transform); assert.equal(f.video.style.objectFit, 'contain');
+  for (const target of ['off', 'legacy']) {
+    f.app.CRT.set('pack', target); assertNativeCrt(f, native, target);
+    f.app.CRT.set('pack', 'kv29'); f.app.openPlayerGuide();
+    f.app.CRT.set('pack', target); f.app.closePlayerGuide(); assertNativeCrt(f, native, 'guide → ' + target);
+    f.app.CRT.set('pack', 'kv29');
+  }
+  f.app.openPlayerGuide(); f.app.closePlayerGuide();
+  assert.equal(f.video.style.borderRadius, curvedRadius); assert.equal(f.video.style.transform, native.transform);
+  assertSamePlayback(f, before); f.app.closePlayer(); assertNativeCrt(f, native);
+});
+
+test('CRT Studio : API indépendante, copie isolée, clamps et persistance distincte sans élargir state', () => {
+  const f = studioFixture(), bvm = f.storage.get('mkt.bvm');
+  assert.equal(typeof f.app.CRT.studioState, 'function'); assert.equal(typeof f.app.CRT.setStudio, 'function');
+  assert.deepEqual(plain(f.app.CRT.studioState()), CRT_STUDIO_DEFAULTS);
+  assert.deepEqual(plain(f.app.CRT.state()), CRT_DEFAULTS);
+  const copy = f.app.CRT.studioState(); copy.phase = 45; copy.chroma = 0; copy.bright = 40;
+  assert.deepEqual(plain(f.app.CRT.studioState()), CRT_STUDIO_DEFAULTS);
+  for (const [key, low, high] of [['phase', -45, 45], ['chroma', 0, 200], ['bright', 40, 160]]) {
+    f.app.CRT.setStudio(key, -999); assert.equal(f.app.CRT.studioState()[key], low);
+    f.app.CRT.setStudio(key, '999'); assert.equal(f.app.CRT.studioState()[key], high);
+  }
+  const expected = { phase: 45, chroma: 200, bright: 160 }, saved = f.storage.get('mkt.crtStudio');
+  assert.deepEqual(JSON.parse(saved), expected);
+  for (const key of ['contrast', 'pack', 'url', '__proto__']) f.app.CRT.setStudio(key, 1);
+  assert.equal(f.storage.get('mkt.crtStudio'), saved); assert.equal(f.storage.get('mkt.bvm'), bvm);
+  assert.deepEqual(plain(f.app.CRT.state()), CRT_DEFAULTS);
+});
+
+test('CRT Studio : recharge séparément ses trois valeurs et reprend les défauts après stockage corrompu', () => {
+  const savedBvm = JSON.stringify({ ...BVM_DEFAULTS, phase: -17, chroma: 125, bright: 115 });
+  const f = studioFixture({ stored: { 'mkt.bvm': savedBvm, 'mkt.crtStudio': '{"phase":21,"chroma":145,"bright":85}' } });
+  assert.deepEqual(plain(f.app.CRT.studioState()), { phase: 21, chroma: 145, bright: 85 });
+  assert.deepEqual(plain(f.app.CRT.state()), CRT_DEFAULTS); assert.equal(f.storage.get('mkt.bvm'), savedBvm);
+  f.app.CRT.setStudio('phase', -12); const saved = f.storage.get('mkt.crtStudio');
+  const fresh = studioFixture({ stored: { 'mkt.bvm': savedBvm, 'mkt.crtStudio': saved } });
+  assert.deepEqual(plain(fresh.app.CRT.studioState()), { phase: -12, chroma: 145, bright: 85 });
+  for (const corrupt of ['{broken', 'null', '"not-a-config"']) {
+    const bad = studioFixture({ stored: { 'mkt.bvm': savedBvm, 'mkt.crtStudio': corrupt } });
+    assert.deepEqual(plain(bad.app.CRT.studioState()), CRT_STUDIO_DEFAULTS); assert.equal(bad.storage.get('mkt.bvm'), savedBvm);
+  }
+});
+
+test('CRT Studio : phase/chroma/bright ne filtrent que PVM, sans cumul ni reconnexion HLS', () => {
+  const f = studioFixture({ bvm: false, urls: ['a.m3u8', 'b.m3u8', 'c.m3u8'] });
+  Object.assign(f.video.style, CRT_NATIVE); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true);
+  f.app.CRT.set('pack', 'pvm20'); const base = f.video.style.filter, before = playbackSnapshot(f), media = f.media[0];
+  for (const [key, value] of Object.entries({ phase: 24, chroma: 150, bright: 120 })) f.app.CRT.setStudio(key, value);
+  const tuned = f.video.style.filter; assert.notEqual(tuned, base); assert.match(tuned, /hue-rotate\(24deg\)/);
+  assert.match(tuned, /saturate\(1\.5\)/); assert.match(tuned, /brightness\(1\.2\)/);
+  for (let i = 0; i < 5; i++) { f.app.applyBvm(); f.resize(); assert.equal(f.video.style.filter, tuned); }
+  assert.equal((tuned.match(/sepia\(/g) || []).length, 1); assert.equal((tuned.match(/hue-rotate\(/g) || []).length, 1);
+  f.app.CRT.set('pack', 'bvm20'); const outside = f.video.style.filter;
+  f.app.CRT.setStudio('phase', -15); assert.equal(f.video.style.filter, outside);
+  assert.equal(f.nodes.plinfo.style.filter || '', ''); assert.equal(f.nodes.crtstudiopanel.style.filter || '', '');
+  f.app.CRT.set('pack', 'pvm20'); assert.match(f.video.style.filter, /hue-rotate\(-15deg\)/);
+  f.app.CRT.set('pack', 'off'); assertNativeCrt(f);
+  assertSamePlayback(f, before); assert.equal(f.media[0], media); assert.equal(media.destroyed, false);
+});
+
+test('CRT Studio : handlers input/change actualisent ranges et outputs PVM sans modifier le BVM historique', () => {
+  const f = studioFixture({ bvm: true }); f.app.play('b', true); f.app.CRT.set('pack', 'pvm20');
+  const before = playbackSnapshot(f), bvm = plain(f.app.S.bvm), savedBvm = f.storage.get('mkt.bvm');
+  assert.equal(f.nodes.crtstudiopanel.hidden, false);
+  f.input(studioRange(f, 'phase'), '18'); f.change(studioRange(f, 'chroma'), '135'); f.input(studioRange(f, 'bright'), '110');
+  assert.deepEqual(plain(f.app.CRT.studioState()), { phase: 18, chroma: 135, bright: 110 });
+  for (const [key, value] of Object.entries({ phase: 18, chroma: 135, bright: 110 })) {
+    assert.equal(String(studioRange(f, key).value), String(value));
+    assert.match(String(studioOutput(f, key).textContent), new RegExp('(?:^|\\D)' + value + '(?:\\D|$)'));
+  }
+  assert.deepEqual(plain(f.app.S.bvm), bvm); assert.equal(f.storage.get('mkt.bvm'), savedBvm); assertSamePlayback(f, before);
+});
+
+test('CRT Studio : les handlers et reset sont inertes hors PVM, hors lecture, dans le guide et le dialogue', () => {
+  const f = studioFixture({ bvm: false }); f.app.CRT.setStudio('phase', 17);
+  const attempts = () => {
+    const before = plain(f.app.CRT.studioState()), saved = f.storage.get('mkt.crtStudio');
+    f.input(studioRange(f, 'phase'), '40'); f.change(studioRange(f, 'chroma'), '190'); f.click(f.crtStudioReset);
+    assert.deepEqual(plain(f.app.CRT.studioState()), before); assert.equal(f.storage.get('mkt.crtStudio'), saved);
+  };
+  attempts(); f.app.play('b', true); f.app.CRT.set('pack', 'bvm20'); attempts();
+  assert.equal(f.nodes.crtstudiopanel.hidden, true);
+  f.app.CRT.set('pack', 'pvm20'); f.app.openPlayerGuide(); attempts();
+  assert.equal(f.nodes.crtstudiopanel.hidden, true); f.app.closePlayerGuide();
+  f.app.CRT.open(); const before = playbackSnapshot(f); attempts(); assertSamePlayback(f, before);
+  f.app.CRT.close(); f.app.closePlayer(); attempts();
+});
+
+test('CRT Studio : reset délégué via un enfant fonctionne uniquement en lecture PVM et l’ouvreur CRT reste actif', () => {
+  const f = studioFixture({ bvm: false }); f.app.play('b', true); f.app.CRT.set('pack', 'pvm20');
+  const before = playbackSnapshot(f), savedBvm = f.storage.get('mkt.bvm');
+  for (const [key, value] of Object.entries({ phase: -20, chroma: 160, bright: 75 })) f.app.CRT.setStudio(key, value);
+  const child = f.element('studio-reset-label', 'SPAN'); f.crtStudioReset.appendChild(child); f.click(child);
+  assert.deepEqual(plain(f.app.CRT.studioState()), CRT_STUDIO_DEFAULTS);
+  assert.deepEqual(JSON.parse(f.storage.get('mkt.crtStudio')), CRT_STUDIO_DEFAULTS);
+  for (const key of ['phase', 'chroma', 'bright']) assert.equal(Number(studioRange(f, key).value), CRT_STUDIO_DEFAULTS[key]);
+  assert.equal(f.storage.get('mkt.bvm'), savedBvm); assertSamePlayback(f, before);
+  f.crtOpeners[1].focus(); f.click(f.crtOpeners[1]); assert.equal(f.app.CRT.isOpen(), true);
+  assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'pvm20')); f.key('Green'); assert.equal(f.app.CRT.isOpen(), false);
+});
+
+test('CRT Studio : les flèches range restent natives, Tab rejoint le panel, Jaune/Bleu et CH± zappent comme BVM', () => {
+  const f = studioFixture({ bvm: false }); f.app.play('b', true); f.app.CRT.set('pack', 'pvm20');
+  const range = studioRange(f, 'phase'); range.focus(); const before = playbackSnapshot(f);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+    const event = f.key(key); assert.equal(event.prevented, false, key); assert.equal(f.doc.activeElement, range); assertSamePlayback(f, before);
+  }
+  f.app.CRT.setStudio('phase', 17); f.crtStudioReset.focus();
+  const ok = f.key('Enter'); assert.ok(ok.prevented && ok.stopped);
+  assert.deepEqual(plain(f.app.CRT.studioState()), CRT_STUDIO_DEFAULTS); assertSamePlayback(f, before);
+  f.crtStudioReset.focus(); const local = f.key('ArrowUp');
+  assert.ok(local.prevented && local.stopped); assert.notEqual(f.doc.activeElement, f.crtStudioReset);
+  assertSamePlayback(f, before, 'navigation locale du bouton Studio, sans zap');
+  range.focus();
+  f.key('Tab'); assert.ok(f.nodes.pl.contains(f.doc.activeElement));
+  f.nodes.pl.focus(); let visited = false;
+  for (let i = 0; i < 30; i++) { f.key('Tab'); if (f.nodes.crtstudiopanel.contains(f.doc.activeElement)) visited = true; }
+  assert.equal(visited, true, 'le sélecteur des commandes lecteur inclut le panel Studio');
+  for (const [key, code, expected] of [['Yellow', 0, 'c'], ['Blue', 0, 'a'], ['ChannelUp', 427, 'a'], ['ChannelDown', 428, 'c']]) {
+    const zap = studioFixture({ bvm: false }); zap.app.play('b', true); zap.app.CRT.set('pack', 'pvm20');
+    zap.doc.fullscreenElement = zap.doc.documentElement; studioRange(zap, 'phase').focus(); const queue = zap.queue();
+    const event = zap.key(key, code); assert.ok(event.prevented && event.stopped, key);
+    assert.equal(zap.app.S.cur.id, expected); assert.deepEqual(zap.queue(), queue);
+    assert.equal(zap.doc.fullscreenElement, zap.doc.documentElement); assert.equal(zap.exits(), 0);
+  }
+});
+
+test('CRT Studio : drag du knob PVM persiste sans reconnecter et cesse sur mouseup ou changement de pack', () => {
+  const f = studioFixture({ bvm: false }); f.app.play('b', true); f.app.CRT.set('pack', 'pvm20');
+  const knob = f.crtStudioKnobs.find(el => el.getAttribute('data-crt-knob') === 'phase');
+  const before = playbackSnapshot(f); let prevented = false;
+  f.emit('mousedown', knob, { clientY: 100, preventDefault() { prevented = true; } });
+  f.emit('window:mousemove', knob, { clientY: 80 });
+  assert.equal(prevented, true); assert.notEqual(f.app.CRT.studioState().phase, 0);
+  const value = f.app.CRT.studioState().phase;
+  assert.equal(JSON.parse(f.storage.get('mkt.crtStudio')).phase, value);
+  f.emit('window:mouseup', knob); f.emit('window:mousemove', knob, { clientY: 0 });
+  assert.equal(f.app.CRT.studioState().phase, value); assertSamePlayback(f, before);
+  f.emit('mousedown', knob, { clientY: 100, preventDefault() {} }); f.app.CRT.set('pack', 'bvm20');
+  f.emit('window:mousemove', knob, { clientY: 0 }); assert.equal(f.app.CRT.studioState().phase, value);
+  f.app.CRT.set('pack', 'pvm20'); f.app.openPlayerGuide();
+  f.emit('mousedown', knob, { clientY: 100, preventDefault() { assert.fail('drag interdit dans le guide'); } });
+  f.emit('window:mousemove', knob, { clientY: 0 }); assert.equal(f.app.CRT.studioState().phase, value);
+  f.app.closePlayerGuide(); f.app.CRT.open();
+  f.emit('mousedown', knob, { clientY: 100, preventDefault() { assert.fail('drag interdit sous le dialogue'); } });
+  f.emit('window:mousemove', knob, { clientY: 0 }); assert.equal(f.app.CRT.studioState().phase, value);
+  f.app.CRT.close(); assertSamePlayback(f, before);
 });

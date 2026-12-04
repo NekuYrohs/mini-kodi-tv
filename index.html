@@ -5,7 +5,7 @@
 <title>Mini Kodi TV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="crt-packs.css?v=20261204-1">
+<link rel="stylesheet" href="crt-packs.css?v=20261204-4">
 <style>
 /* Concept : une télécommande, une grille. Tuiles teintées par chaîne, le focus soulève la tuile (échelle + halo).
    Palette : encre bleutée, panneaux ardoise, un seul accent ciel ; rouge réservé au direct.
@@ -299,7 +299,155 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
 
 <div class="pl" id="pl" tabindex="-1" aria-label="Lecteur TV" hidden>
   <video id="vid" playsinline></video>
-  <div class="crt-frame" id="crtframe" aria-hidden="true" hidden><div class="crt-edge" data-crt-edge="left"></div><div class="crt-edge" data-crt-edge="right"></div><div class="crt-edge" data-crt-edge="top"></div><div class="crt-edge" data-crt-edge="bottom"></div><div class="crt-strip"><span class="crt-label" id="crtlabel"></span><div class="crt-strip-meta"><span id="crtinputname"></span><span id="crtmodelabel">16:9</span><i class="crt-tally" id="crttally"></i></div></div><div class="crt-inputs-strip"><span>MONITOR / STUDIO PROFILE</span><span><i></i>SDI 1 <i></i>SDI 2 <i></i>HDMI <i></i>RGB</span></div></div>
+  <div class="crt-frame" id="crtframe" aria-hidden="true" hidden><div class="crt-edge" data-crt-edge="left"></div><div class="crt-edge" data-crt-edge="right"></div><div class="crt-edge" data-crt-edge="top"></div><div class="crt-edge" data-crt-edge="bottom"></div><div class="crt-strip"><span class="crt-label" id="crtlabel"></span><div class="crt-strip-meta"><span id="crtinputname"></span><span id="crtmodelabel">16:9</span><i class="crt-tally" id="crttally"></i></div></div><div class="crt-inputs-strip"><span>MONITOR / STUDIO PROFILE</span><span><i></i>SDI 1 <i></i>SDI 2 <i></i>HDMI <i></i>RGB</span></div>
+<!-- À insérer UNE FOIS dans #crtframe, après .crt-strip et .crt-inputs-strip.
+     Aucun #crtframe / #crteffects / #crttally dupliqué ; aucun script embarqué.
+     #crtframe ne doit pas avoir aria-hidden="true" lorsque le PVM est actif.
+     Les inscriptions sont du texte, les poignées sont des tracés SVG originaux. -->
+<div id="crtglass" aria-hidden="true"></div>
+
+<div class="crt-classic-hardware" aria-hidden="true">
+  <div class="crt-classic-badge">
+    <span class="crt-classic-brand">SONY</span>
+    <span class="crt-classic-model" data-crt-classic-model="bvm20"><strong>BVM-20F1E</strong><span>Broadcast Master</span></span>
+    <span class="crt-classic-model" data-crt-classic-model="pvm20"><strong>PVM-20L5</strong><span>Studio RGB</span></span>
+    <span class="crt-classic-model" data-crt-classic-model="kv29"><strong>Trinitron KV-29</strong><span>Salon 90s</span></span>
+  </div>
+
+  <div class="crt-classic-vents"><i></i><i></i><i></i></div>
+  <div class="crt-classic-fasteners"><i class="crt-screw-tl"></i><i class="crt-screw-tr"></i><i class="crt-screw-bl"></i><i class="crt-screw-br"></i></div>
+
+  <svg class="crt-rack-handle crt-rack-handle-left" viewBox="0 0 48 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="crt-rack-metal-left" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#101216"/><stop offset=".28" stop-color="#5c636c"/><stop offset=".48" stop-color="#8c9298"/><stop offset=".66" stop-color="#373c43"/><stop offset="1" stop-color="#171b20"/>
+      </linearGradient>
+    </defs>
+    <path d="M31 9h13v28H31zM31 143h13v28H31z" fill="#171a1f" stroke="#666c73" stroke-width="1.2"/>
+    <path d="M37 22H24C13 22 9 28 9 39v102c0 11 4 17 15 17h13" fill="none" stroke="#080a0d" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M37 22H24C13 22 9 28 9 39v102c0 11 4 17 15 17h13" fill="none" stroke="url(#crt-rack-metal-left)" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M32 18h-8c-12 0-19 7-19 20v104" fill="none" stroke="#9ca1a8" stroke-opacity=".45" stroke-width="1.2"/>
+    <path d="M9 56v68" stroke="#20252b" stroke-width="8"/>
+    <path d="M7 58v64" stroke="#747b83" stroke-opacity=".3" stroke-width="1"/>
+    <g fill="#899097" stroke="#080a0c" stroke-width="1.2"><circle cx="37" cy="16" r="3.1"/><circle cx="37" cy="30" r="3.1"/><circle cx="37" cy="150" r="3.1"/><circle cx="37" cy="164" r="3.1"/></g>
+    <path d="M35 16h4M35 30h4M35 150h4M35 164h4" stroke="#20252c" stroke-width="1.3"/>
+  </svg>
+  <svg class="crt-rack-handle crt-rack-handle-right" viewBox="0 0 48 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="crt-rack-metal-right" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#101216"/><stop offset=".28" stop-color="#5c636c"/><stop offset=".48" stop-color="#8c9298"/><stop offset=".66" stop-color="#373c43"/><stop offset="1" stop-color="#171b20"/>
+      </linearGradient>
+    </defs>
+    <path d="M31 9h13v28H31zM31 143h13v28H31z" fill="#171a1f" stroke="#666c73" stroke-width="1.2"/>
+    <path d="M37 22H24C13 22 9 28 9 39v102c0 11 4 17 15 17h13" fill="none" stroke="#080a0d" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M37 22H24C13 22 9 28 9 39v102c0 11 4 17 15 17h13" fill="none" stroke="url(#crt-rack-metal-right)" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M32 18h-8c-12 0-19 7-19 20v104" fill="none" stroke="#9ca1a8" stroke-opacity=".45" stroke-width="1.2"/>
+    <path d="M9 56v68" stroke="#20252b" stroke-width="8"/>
+    <path d="M7 58v64" stroke="#747b83" stroke-opacity=".3" stroke-width="1"/>
+    <g fill="#899097" stroke="#080a0c" stroke-width="1.2"><circle cx="37" cy="16" r="3.1"/><circle cx="37" cy="30" r="3.1"/><circle cx="37" cy="150" r="3.1"/><circle cx="37" cy="164" r="3.1"/></g>
+    <path d="M35 16h4M35 30h4M35 150h4M35 164h4" stroke="#20252c" stroke-width="1.3"/>
+  </svg>
+
+  <div class="crt-speaker crt-speaker-left"></div>
+  <div class="crt-speaker crt-speaker-right"></div>
+  <div class="crt-classic-wordmark">TRINITRON</div>
+  <div class="crt-classic-chin">
+    <span class="crt-classic-bvmplate"><strong>20 INCH · BROADCAST MASTER</strong><small>PRECISION MONITOR · RGB / COMPONENT</small></span>
+    <span class="crt-classic-chin-brand">SONY</span>
+    <span class="crt-classic-chin-led"></span>
+    <span class="crt-classic-chin-keys"><i></i><i></i><i></i></span>
+  </div>
+</div>
+
+<div id="crtstudiopanel" hidden role="group" aria-label="Réglages du Sony PVM-20L5 Studio RGB">
+  <div class="crt-studio-keys">
+    <span class="crt-studio-key crt-studio-input" aria-label="Entrée RGB, indication uniquement"><span>INPUT</span><strong>RGB</strong></span>
+    <button type="button" class="crt-studio-key" data-f data-crt-studio-reset aria-label="Réinitialiser Phase, Chroma et Brightness" title="Réinitialiser les trois réglages">RESET</button>
+    <button type="button" class="crt-studio-key crt-studio-settings" data-f data-crt-open aria-controls="crtmenu" aria-expanded="false">Réglages</button>
+  </div>
+  <label class="crt-studio-unit" for="crt-studio-phase">
+    <span class="crt-studio-knob" data-crt-knob="phase" aria-hidden="true" title="Glisser verticalement pour ajuster la phase"></span>
+    <span class="crt-studio-name">Phase</span>
+    <output for="crt-studio-phase" data-crt-studio-value="phase">0°</output>
+    <input id="crt-studio-phase" class="crt-studio-range" type="range" data-f data-crt-studio="phase" min="-45" max="45" step="1" value="0" aria-label="Phase, en degrés">
+  </label>
+  <label class="crt-studio-unit" for="crt-studio-chroma">
+    <span class="crt-studio-knob" data-crt-knob="chroma" aria-hidden="true" title="Glisser verticalement pour ajuster la chrominance"></span>
+    <span class="crt-studio-name">Chroma</span>
+    <output for="crt-studio-chroma" data-crt-studio-value="chroma">100%</output>
+    <input id="crt-studio-chroma" class="crt-studio-range" type="range" data-f data-crt-studio="chroma" min="0" max="200" step="1" value="100" aria-label="Chroma, en pourcentage">
+  </label>
+  <label class="crt-studio-unit" for="crt-studio-bright">
+    <span class="crt-studio-knob" data-crt-knob="bright" aria-hidden="true" title="Glisser verticalement pour ajuster la luminosité"></span>
+    <span class="crt-studio-name">Brightness</span>
+    <output for="crt-studio-bright" data-crt-studio-value="bright">100%</output>
+    <input id="crt-studio-bright" class="crt-studio-range" type="range" data-f data-crt-studio="bright" min="40" max="160" step="1" value="100" aria-label="Brightness, luminosité en pourcentage">
+  </label>
+</div>
+<!-- Fragment à insérer dans #crtframe. Aucun script ni ressource externe.
+     Choix de variante : data-bkm-model="bkm10" ou "bkm15".
+     Les entrées sont une sélection visuelle, pas un routage vidéo réel. -->
+<div id="crtbkmpanel" role="group" aria-label="Contrôleur inspiré Sony BKM" data-bkm-model="bkm10" hidden>
+  <span class="bkm-screw bkm-screw-left" aria-hidden="true"></span>
+  <span class="bkm-screw bkm-screw-right" aria-hidden="true"></span>
+  <div class="bkm-head">
+    <div class="bkm-model">
+      <span class="bkm-model-10">BKM-10R • inspiration</span>
+      <span class="bkm-model-15">BKM-15R • inspiration</span>
+    </div>
+    <div class="bkm-readout">
+      <output id="bkm-signal-label" aria-live="polite">Aucun signal</output>
+      <span class="bkm-readout-divider" aria-hidden="true">/</span>
+      <output id="bkm-input-label" aria-live="polite">SDI 1</output>
+    </div>
+    <div class="bkm-led-bank" aria-label="Voyants d’état">
+      <span class="bkm-led-unit"><i id="bkm-tv-led" class="bkm-led" aria-hidden="true"></i><span>TV</span></span>
+      <span class="bkm-led-unit"><i id="bkm-radio-led" class="bkm-led" aria-hidden="true"></i><span>RADIO</span></span>
+      <span class="bkm-led-unit"><i id="bkm-standby-led" class="bkm-led" aria-hidden="true"></i><span>ATTENTE</span></span>
+    </div>
+  </div>
+  <div class="bkm-controls">
+    <div class="bkm-control-group bkm-scan-group" role="group" aria-label="Scanlines et effets">
+      <span class="bkm-legend">SCANLINES</span>
+      <div class="bkm-key-row">
+        <button class="bkm-key bkm-step" type="button" data-f data-crt-bkm-action="less" aria-label="Diminuer les scanlines" title="Diminuer les scanlines">−</button>
+        <button class="bkm-key bkm-scan-key" type="button" data-f data-crt-bkm-action="scan" aria-label="Activer ou désactiver les effets CRT" aria-pressed="false" title="Basculer les effets CRT">SCAN</button>
+        <button class="bkm-key bkm-step" type="button" data-f data-crt-bkm-action="more" aria-label="Augmenter les scanlines" title="Augmenter les scanlines">+</button>
+      </div>
+    </div>
+    <div class="bkm-control-group bkm-format-group" role="group" aria-label="Format d’image">
+      <span class="bkm-legend">FORMAT</span>
+      <div class="bkm-key-row">
+        <button class="bkm-key" type="button" data-f data-crt-bkm-action="classic" aria-label="Format quatre tiers" aria-pressed="true">4:3</button>
+        <button class="bkm-key" type="button" data-f data-crt-bkm-action="wide" aria-label="Format seize neuvièmes" aria-pressed="false">16:9</button>
+      </div>
+    </div>
+    <div class="bkm-control-group bkm-input-group" role="group" aria-label="Entrée affichée, sélection visuelle uniquement">
+      <span class="bkm-legend">ENTRÉE</span>
+      <div class="bkm-key-row">
+        <button class="bkm-key" type="button" data-f data-crt-bkm-action="input-sdi1" aria-label="Afficher l’entrée SDI 1, sélection visuelle uniquement" aria-pressed="true">SDI1</button>
+        <button class="bkm-key" type="button" data-f data-crt-bkm-action="input-sdi2" aria-label="Afficher l’entrée SDI 2, sélection visuelle uniquement" aria-pressed="false">SDI2</button>
+        <button class="bkm-key" type="button" data-f data-crt-bkm-action="input-rgb" aria-label="Afficher l’entrée RGB, sélection visuelle uniquement" aria-pressed="false">RGB</button>
+      </div>
+    </div>
+    <div class="bkm-jog-unit">
+      <button class="bkm-jog" type="button" data-f data-crt-open aria-label="Réglages CRT" title="Réglages CRT" aria-controls="crtmenu" aria-expanded="false">
+        <svg class="bkm-jog-drawing" viewBox="0 0 64 64" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#15191d" stroke="#747b80" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="25" fill="#40474d" stroke="#a5acb0" stroke-width="1"/>
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#20272c" stroke-width="4" stroke-dasharray="2 3"/>
+          <circle cx="32" cy="32" r="17" fill="#777f85" stroke="#bec4c7" stroke-width="1"/>
+          <path d="M20 29a13 13 0 0 1 21-7" fill="none" stroke="#cdd2d4" stroke-width="1.5" opacity=".65"/>
+          <path d="M24 44a14 14 0 0 0 19-13" fill="none" stroke="#30363b" stroke-width="2"/>
+          <circle cx="39" cy="26" r="4" fill="#252c31" stroke="#919a9f" stroke-width="1"/>
+          <path d="M32 4v5" stroke="#e5e9eb" stroke-width="2"/>
+        </svg>
+      </button>
+      <span class="bkm-jog-caption" aria-hidden="true">JOG / MENU</span>
+    </div>
+  </div>
+</div>
+</div>
   <div class="crt-effects" id="crteffects" aria-hidden="true" hidden><div class="crt-scan" id="crtscan"></div><div class="crt-mask" id="crtmask"></div><div class="crt-glare" id="crtglare"></div></div>
 
   <svg class="bvm-svg" aria-hidden="true" focusable="false"><defs><filter id="bvm-blue" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></defs></svg>
@@ -361,9 +509,15 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
    <button class="crt-choice" data-f data-crt-pack="regie" aria-pressed="false">Trimaster / JVC DT-V24G1<small>Régie 16:9 · entrées simulées · Shadow Mask</small></button>
    <button class="crt-choice" data-f data-crt-pack="megaview" aria-pressed="false">Mitsubishi Megaview AM-4201R<small>42″ Présentation / Régie · Diamondtron</small></button>
    <button class="crt-choice" data-f data-crt-pack="clean" aria-pressed="false">Clean Scanlines 55″ Pro<small>Sans cadre · 100 % dalle en mode 16:9</small></button>
+   <button class="crt-choice" data-f data-crt-pack="bvm20" aria-pressed="false">Sony BVM-20F1E<small>Broadcast Master · châssis rack · 25 % / 2 px</small></button>
+   <button class="crt-choice" data-f data-crt-pack="pvm20" aria-pressed="false">Sony PVM-20L5<small>Studio RGB · panneau et potentiomètres · 30 %</small></button>
+   <button class="crt-choice" data-f data-crt-pack="kv29" aria-pressed="false">Sony Trinitron KV-29<small>Salon 90s · enceintes · verre convexe simulé</small></button>
   </div>
   <div class="crt-menu-group"><span class="crt-menu-label">Cadrage</span><button class="crt-control" data-f data-crt-mode="wide" aria-pressed="true">16:9 Plein Écran</button><button class="crt-control" data-f data-crt-mode="classic" aria-pressed="false">4:3 Centré · Bezel complet</button></div>
+  <div class="crt-menu-group" data-crt-bkm-group hidden><span class="crt-menu-label">Bandeau BVM-20</span><button class="crt-control" data-f data-crt-bkm-model="bkm10">Inspiration BKM-10R</button><button class="crt-control" data-f data-crt-bkm-model="bkm15">Inspiration BKM-15R</button><button class="crt-control" data-f data-crt-bkm-model="off">Sans panneau</button><p class="crt-note">Dessin original CSS/SVG. Voyants TV / radio identifiée / attente. Entrées simulées, sans changer le flux.</p></div>
   <div class="crt-menu-group"><span class="crt-menu-label">Intensité</span><button class="crt-control" data-f data-crt-action="less" aria-label="Réduire l’opacité des scanlines">− 1 %</button><output class="crt-intensity" id="crtintensity" aria-live="polite">22 %</output><button class="crt-control" data-f data-crt-action="more" aria-label="Augmenter l’opacité des scanlines">+ 1 %</button><button class="crt-control" data-f data-crt-action="pitch2" aria-pressed="false">Pas 2 px</button><button class="crt-control" data-f data-crt-action="pitch3" aria-pressed="true">Pas 3 px</button><button class="crt-control" data-f data-crt-action="mask">Grille : Trinitron</button><button class="crt-control" data-f data-crt-action="tone" aria-pressed="true">Profil couleur : ON</button></div>
+  <div class="crt-menu-group" data-crt-studio-group hidden><span class="crt-menu-label">PVM Phase</span><button class="crt-control" data-f data-crt-studio-step="phase:-5" aria-label="Réduire Phase de 5 degrés">− 5°</button><output class="crt-intensity" data-crt-studio-value="phase">0°</output><button class="crt-control" data-f data-crt-studio-step="phase:5" aria-label="Augmenter Phase de 5 degrés">+ 5°</button><span class="crt-menu-label">Chroma</span><button class="crt-control" data-f data-crt-studio-step="chroma:-5" aria-label="Réduire Chroma de 5 pour cent">− 5 %</button><output class="crt-intensity" data-crt-studio-value="chroma">100 %</output><button class="crt-control" data-f data-crt-studio-step="chroma:5" aria-label="Augmenter Chroma de 5 pour cent">+ 5 %</button></div>
+  <div class="crt-menu-group" data-crt-studio-group hidden><span class="crt-menu-label">Brightness</span><button class="crt-control" data-f data-crt-studio-step="bright:-5" aria-label="Réduire Brightness de 5 pour cent">− 5 %</button><output class="crt-intensity" data-crt-studio-value="bright">100 %</output><button class="crt-control" data-f data-crt-studio-step="bright:5" aria-label="Augmenter Brightness de 5 pour cent">+ 5 %</button><button class="crt-control" data-f data-crt-studio-reset>RESET PVM</button><p class="crt-note">Potentiomètres PVM indépendants du BVM original. Profil couleur OFF suspend ces réglages.</p></div>
   <div class="crt-menu-group"><span class="crt-menu-label">Entrée Régie</span><button class="crt-control" data-f data-crt-action="input-sdi1" aria-pressed="true">SDI 1</button><button class="crt-control" data-f data-crt-action="input-sdi2" aria-pressed="false">SDI 2</button><button class="crt-control" data-f data-crt-action="input-hdmi" aria-pressed="false">HDMI</button><button class="crt-control" data-f data-crt-action="input-rgb" aria-pressed="false">RGB</button><p class="crt-note">Sélection visuelle simulée, sans changer l’URL du flux.</p></div>
   <p id="crtstatus" role="status" aria-live="polite"></p><p class="crt-note">Flèches : parcourir · OK : choisir · Vert / Retour : fermer · Réglages sauvegardés. Les effets s’appliquent au lecteur et à l’aperçu du guide, jamais aux textes. Recommandation 55″ : 18–25 %, pas 2–3 px. Simulation visuelle, pas une calibration matérielle.</p>
  </div>
@@ -2483,7 +2637,7 @@ https://live.streamtvt.pl/LiveAppStreamTVT/streams/853271271313930867905724.m3u8
 https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/trwamtv-live-ch1.mpd
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
-<script src="crt-packs.js?v=20261204-1"></script>
+<script src="crt-packs.js?v=20261204-4"></script>
 <script>
 (function(){
 'use strict';
@@ -2578,6 +2732,9 @@ function parseM3u(txt){
         out.push({id:'c'+n,num:/^\d+$/.test(meta['tvg-chno']||'')?parseInt(meta['tvg-chno'],10):n,name:meta['tvg-name']||meta.name||('Chaîne '+n),group:g,
           hue:hueOf(g),logo:meta['tvg-logo']||'',url:l,tvg:meta['tvg-id']||('c'+n),orderIdentity:meta['tvg-id']||meta['tvg-name']||meta.name||l,
           resolution:meta['tvg-resolution']||meta.resolution||'',quality:meta['tvg-quality']||meta.quality||'',isSd:/^(true|1|yes)$/i.test(meta.isSd||meta['is-sd']||meta['tvg-sd']||'')});
+        var radioTag=meta['is-radio']||meta['tvg-radio']||meta.isRadio,mediaType=String(meta['media-type']||meta['tvg-type']||meta.type||'').toLowerCase();
+        if(radioTag!==undefined)out[out.length-1].isRadio=/^(true|1|yes)$/i.test(radioTag);
+        if(mediaType==='radio')out[out.length-1].mediaType='radio';
       }
       meta=null;
     }
@@ -2954,6 +3111,7 @@ function channelQuality(c){
   q=tag(c.quality||resolution);return q!=='?'?q:tag(c.name);
 }
 function qualityBadge(c){var q=channelQuality(c);return '<span class="quality-badge" data-quality="'+esc(c.id)+'" title="'+(q==='?'?'Qualité inconnue':'Qualité '+q)+'">'+q+'</span>'}
+function channelMediaKind(c){if(!c)return 'tv';var type=String(c.mediaType||c.type||'').toLowerCase(),group=String(c.group||'');return c.isRadio===true||type==='radio'||/^\s*radios?(?:\s|$|[\/|:>])/i.test(group)?'radio':'tv'}
 function updateQualityBadges(){
   $$('[data-quality]').forEach(function(el){var c=byId(el.getAttribute('data-quality')),q=channelQuality(c);el.textContent=q;el.setAttribute('title',q==='?'?'Qualité inconnue':'Qualité '+q)});
 }
@@ -3380,7 +3538,7 @@ function consumeKey(e){e.preventDefault();e.stopPropagation()}
 document.addEventListener('keydown',function(e){
   if(CRT&&CRT.handleKey(e))return;
   var k=e.keyCode,key=keyName(e),ae=document.activeElement,inField=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
-  var digit=digitKey(e),control=ae&&ae.closest&&ae.closest('#bvmpanel,#plactions');
+  var digit=digitKey(e),control=ae&&ae.closest&&ae.closest('#bvmpanel,#plactions,#crtstudiopanel,#crtbkmpanel');
   var menu=playerOpen()?playerMenu():null;
   if(playerOpen()&&!menu&&(key==='Tab'||/^Arrow(Left|Right|Up|Down)$/.test(key)))showPlayerActions();
   var digitAllowed=!inField&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey;
@@ -3399,7 +3557,7 @@ document.addEventListener('keydown',function(e){
     if(key==='Tab'){cancelNumber();var liveButtons=$$('[data-f]',$('#pl')).filter(function(b){return vis(b)&&!b.disabled&&b.tabIndex!==-1}),liveAt=liveButtons.indexOf(ae);consumeKey(e);if(liveButtons.length)liveButtons[(liveAt+(e.shiftKey?-1:1)+liveButtons.length)%liveButtons.length].focus({preventScroll:true});return}
     if(control&&isBack(e)){consumeKey(e);if(!e.repeat){cancelNumber();$('#pl').focus({preventScroll:true})}return}
     if(isBack(e)){consumeKey(e);if(!e.repeat)closePlayer();return}
-    if(inField&&ae.hasAttribute&&ae.hasAttribute('data-bvm-range')){
+    if(inField&&ae.hasAttribute&&(ae.hasAttribute('data-bvm-range')||ae.hasAttribute('data-crt-studio'))){
       if(isYellow(e)||isBlue(e)||k===427||key==='ChannelUp'||k===428||key==='ChannelDown'){consumeKey(e);zap(isYellow(e)||k===428||key==='ChannelDown'?-1:1);return}
     }
     if(inField)return;
@@ -3471,12 +3629,14 @@ document.addEventListener('click',function(e){
   }else if(a==='fs'){toggleFs()}else if(a==='fsauto'){S.fsAuto=!S.fsAuto;save('mkt.fs',S.fsAuto);t.textContent="Plein écran au lancement : "+(S.fsAuto?"oui":"non");if(S.fsAuto)armFs()}else if(a==='unhide'){S.hidden=[];save('mkt.hidden',S.hidden);toast("Chaînes restaurées");if(S.demo){buildDemo();go('home')}else{loadPlaylist().then(function(){go('home')})}}else if(a==='demo'){S.cfg={m3u:'',xml:'',proxy:''};save('mkt.cfg',S.cfg);buildDemo();setStatus('Chaînes de démonstration rétablies.');go('home')}
 });
 document.addEventListener('change',function(e){
+  if(CRT&&e.target.hasAttribute&&e.target.hasAttribute('data-crt-studio')){if(playerOpen()&&!playerMenu()&&CRT.state().pack==='pvm20')CRT.setStudio(e.target.getAttribute('data-crt-studio'),e.target.value);return}
   if(e.target.hasAttribute&&e.target.hasAttribute('data-bvm-range')){setBvmOption(e.target.getAttribute('data-bvm-range'),e.target.value);return}
   if(S.guideOpen&&e.target.id==='pgcategory'){
     S.guideGroup=e.target.value;S.guideFilter=S.guideGroup?'group':'all';renderPlayerGuide();
   }
 });
 document.addEventListener('input',function(e){
+  if(CRT&&e.target.hasAttribute&&e.target.hasAttribute('data-crt-studio')){if(playerOpen()&&!playerMenu()&&CRT.state().pack==='pvm20')CRT.setStudio(e.target.getAttribute('data-crt-studio'),e.target.value);return}
   if(e.target.hasAttribute&&e.target.hasAttribute('data-bvm-range')){setBvmOption(e.target.getAttribute('data-bvm-range'),e.target.value);return}
   if(S.guideOpen&&e.target.id==='pgsearch'){S.guideSearch=e.target.value;renderPlayerGuide()}
 });
@@ -3507,7 +3667,7 @@ window.addEventListener('mousemove',function(e){showPlayerActions();if(bvmDrag&&
 window.addEventListener('pointermove',showPlayerActions);
 window.addEventListener('mouseup',function(){bvmDrag=null});
 
-if(window.CrtPacks){CRT=window.CrtPacks.create({doc:document,load:load,save:save,playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},getPlayback:function(){return S.playbackState},refresh:applyBvm,cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,move:move,isBack:isBack,isGreen:isGreen})}
+if(window.CrtPacks){CRT=window.CrtPacks.create({doc:document,load:load,save:save,playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},refresh:applyBvm,cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,move:move,isBack:isBack,isGreen:isGreen})}
 
 /* ---------- démarrage ---------- */
 applyScreenMode();

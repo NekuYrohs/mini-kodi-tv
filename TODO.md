@@ -1,25 +1,21 @@
-# Packs Broadcast & Régie et commandes temporaires
+# Packs Broadcast, Sony classiques et contrôles temporaires
 
-- [x] Premier cadre BVM, panneau, potentiomètres, mires et réglages `mkt.bvm` conservés ; choix BVM original par défaut, sans remplacement.
-- [x] Cinq packs ajoutés : BVM-D32E1WE, BVM-D24E1WE, Régie Trimaster/JVC, Megaview et Clean ; OFF (Natif) retire les deux systèmes.
-- [x] Modules ES5 `crt-packs.js`, styles isolés `crt-packs.css` et quatre PNG originaux 64×64, soit 6 333 octets, dans `assets/crt-overlays/`.
-- [x] Modes 16:9 à bordures fines et 4:3 centré avec châssis dans les marges ; vidéo non déformée ; Clean sans cadre.
-- [x] Scanlines fines 2 ou 3 px, intensité initiale 22 %, grille Trinitron/Shadow Mask/OFF et profil couleur optionnel ; aucune boucle de rendu, aucun WebGL.
-- [x] Menu Packs écran accessible depuis Accueil, Réglages, lecteur et guide : P, flèches, OK, Vert/Retour, focus visible, navigation au curseur et Tab confiné.
-- [x] Persistance `mkt.crtPacks` ; réglages des nouveaux packs indépendants de l’Auto SD original ; entrées Régie explicitement visuelles.
-- [x] Même vidéo, mêmes quatre playlists, pas de reconnexion lors des changements ; guide et horloge non filtrés ; restauration de la géométrie et des filtres sans cumul.
-- [x] 226 tests automatisés réussis, dont les 169 historiques inchangés, et tests d’intégration des deux systèmes ; contrôle Chromium avec signal synthétique et résolutions TV/compactes.
+- [x] Premier BVM, panneau, quatre potentiomètres, mires et réglages `mkt.bvm` conservés ; BVM original reste le choix initial.
+- [x] Cinq packs fins conservés : BVM-D32E1WE, BVM-D24E1WE, Régie, Megaview et Clean ; leurs rectangles 16:9/4:3 restent identiques.
+- [x] Trois Sony détaillés ajoutés : BVM-20F1E, PVM-20L5 et KV-29, avec poignées/ventilation, commandes studio ou enceintes selon le modèle ; dix choix avec original et OFF.
+- [x] Nouveaux Sony en 4:3 initial, 16:9 disponible ; marges réservées au châssis/panneau, vidéo proportionnée et non rognée.
+- [x] BVM-20 : 25 % / 2 px ; PVM : 30 % / 3 px et grille Trinitron ; KV-29 : 25 % / 3 px, courbure visuelle sans warp vidéo.
+- [x] Phase, Chroma et Brightness PVM réglables au glisser, curseur ou pas de 5 ; RESET et stockage `mkt.crtStudio` indépendants du premier BVM. Profil couleur OFF suspend les valeurs sans les effacer.
+- [x] Bandeau BKM original CSS/SVG sous le BVM-20, variantes d’inspiration 10R/15R et OFF, molette-menu, boutons CRT et entrée explicitement simulée ; stockage `mkt.bkmPanel`.
+- [x] Voyants TV/radio/attente reliés à lecture, métadonnées radio explicites et états chargement/buffering/erreur ; aucune chaîne musicale classée radio par défaut. Attributs radio M3U reconnus sans changer les objets de chaînes normales.
+- [x] Trois PNG PVM20 4K Duimon récupérés intacts hors dépôt, licences/provenance conservées ; aucun BKM identifié ni recadrage redistribuable trouvé dans les sources ciblées. Aucun PNG recadré ou shader tiers intégré au portail.
+- [x] CSS isolé, JavaScript ES5 et quatre textures originales 64×64 totalisant 6 333 octets. Aucun WebGL, canvas animé ou boucle de rendu.
+- [x] Menu à P/flèches/OK/Vert/Retour, focus visible, Tab confiné ; curseurs PVM natifs, zapping couleur/CH± conservé. Calques décoratifs traversables au pointeur.
+- [x] Sept boutons temporaires conservés : visibles au curseur/flèches/Tab, masqués après 4,5 secondes, focus protégé. Guide, numéros, favoris, rappel et plein écran restent indépendants.
+- [x] Guide : même vidéo dans l’aperçu, effets adaptés, châssis et panneaux masqués ; textes et horloge non filtrés. Changements d’apparence sans reconnexion ni cumul de filtres ; OFF et retour original restaurent les styles.
+- [x] **248 tests automatisés réussis**, dont les 169 historiques, avec contrats anciens et nouveaux.
+- [x] Contrôles Chromium avec signal synthétique : trois modèles/deux formats, PVM clavier/glisser, BKM et ses voyants, dispositions 4K/HD/compactes, contrôles contenus et **zéro réinitialisation média** lors des changements d’apparence.
 
-La livraison doit comprendre un ZIP complet avec les modules, les textures et un guide. La publication sur `main` se fait sans force ; avant de l’annoncer, vérifier les empreintes HTML, CSS, JS et quatre PNG sur GitHub Pages, aux adresses normale et versionnée.
+La publication sur `main` se fait sans force. Vérifier avant l’annonce les empreintes HTML/CSS/JS/quatre PNG sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
 
-La barre des sept commandes se révèle aux flèches, à Tab et au mouvement du curseur, puis se masque après 4,5 secondes sans activité. Le focus d’un bouton est protégé ; les menus et la lecture restent indépendants.
-
-## Historique conservé
-
-Les 169 tests de la version BVM précédente ont été validés lors de sa publication `fdebbdd`. Le lecteur conserve les quatre playlists intégrées et un seul élément vidéo, sans outil de compilation ni migration. L’application complète n’est désormais plus limitée au HTML seul : les nouveaux packs nécessitent les deux modules et leurs assets.
-
-Le premier BVM conserve format, scanlines Auto SD/ON/OFF, underscan, H/V Delay simulé, Blue Only, Mono, Power, Phase, Chroma, Brightness et Contrast. Les effets portent sur la vraie vidéo sans filtrer le guide ; les mires locales et Power restaurent le son sans reconnecter le flux. La qualité SD/HD/FHD/UHD/? utilise les dimensions actives puis les métadonnées explicites.
-
-La composition numérique 0–9 sur 750 ms, les numéros source et les callbacks invalidés restent en place. Guide/Favori/Rappel/BVM/Image/Retour, G/R/B, le mode historique 0/1/2 optionnel, Jaune/Bleu/Vert et CH± sont préservés. Le guide chronologique, son classement, ses badges et ses profils d’écran restent disponibles.
-
-L’aperçu autonome fourni est conservé séparément dans `sony-bvm-overlay.html`. Les tests Chromium emploient un signal synthétique : ils ne prouvent pas la disponibilité de tous les flux tiers. Une TV VIDAA physique n’a pas été testée ; 60 FPS reste un objectif, pas une mesure garantie.
+L’application contient quatre playlists intégrées et un seul élément vidéo, sans build ni migration. `sony-bvm-overlay.html` conserve l’aperçu autonome initial de l’utilisateur. Les tests Chromium ne garantissent ni la disponibilité des flux tiers ni le comportement d’une télécommande VIDAA physique. Les TVL ne sont pas mesurées, le KV-29 n’applique pas de déformation géométrique et 60 FPS reste un objectif non garanti.
