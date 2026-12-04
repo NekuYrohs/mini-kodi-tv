@@ -9,6 +9,6 @@
 - [x] Boutons permanents Guide/Favori/Rappel/BVM/Image/Retour ; G/R/B au clavier ; mode historique 0/1/2 optionnel et non imposé. Jaune/Bleu/Vert et CH± préservés, y compris couleurs/CH depuis un potentiomètre.
 - [x] Guide : aperçu avec effets, BVM/scanlines rapides, numéros télécommande et badges hors du texte tronqué ; aucun redémarrage de flux lors d’un réglage ou d’un changement de profil.
 - [x] Tests automatisés historiques et nouveaux cas BVM/numérique/qualité, revue ciblée en lecture seule, contrôle Chromium des grands écrans et replis compacts. Le rendu VIDAA physique et les flux tiers restent à vérifier sur la TV.
-- [ ] Publier en avance rapide, confirmer le HTML servi par SHA256 et actualiser les fichiers de livraison.
+- [x] Publication en avance rapide et HTML servi confirmé par SHA256, adresses normale et versionnée concordantes ; fichiers de livraison actualisés. Les 169 tests passent.
 
 L’aperçu autonome d’origine est conservé séparément dans `sony-bvm-overlay.html`. Les améliorations du guide chronologique, du classement et des quatre profils d’écran restent en place.
