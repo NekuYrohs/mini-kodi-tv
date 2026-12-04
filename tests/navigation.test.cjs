@@ -10,13 +10,14 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const crtScript = fs.readFileSync(path.join(root, 'crt-packs.js'), 'utf8');
 const scriptStart = html.lastIndexOf('<script>') + '<script>'.length;
 const script = html.slice(scriptStart, html.indexOf('</script>', scriptStart));
 const bootMarker = '/* ---------- démarrage ---------- */';
 assert.ok(script.includes(bootMarker));
 const instrumented = script.slice(0, script.indexOf(bootMarker)) + '\n' +
   (script.match(/window\.addEventListener\('resize',[^\n]+/) || [''])[0] + '\n' +
-  'globalThis.__test={S:S,play:play,zap:zap,closePlayer:closePlayer,attach:attach,' +
+  'globalThis.__test={S:S,CRT:CRT,play:play,zap:zap,closePlayer:closePlayer,attach:attach,' +
   'hideChannel:hideChannel,captureZapQueue:captureZapQueue,withDash:withDash,' +
   'toggleFav:toggleFav,renderHome:renderHome,loadPlaylist:loadPlaylist,parseM3u:parseM3u,' +
   'openPlayerGuide:openPlayerGuide,closePlayerGuide:closePlayerGuide,renderPlayerGuide:renderPlayerGuide,' +
@@ -158,6 +159,33 @@ function fixture(options = {}) {
     'bvmframe', 'bvmbezel', 'bvmpanel', 'bvmfx', 'bvmscan', 'bvmgrille', 'bvmdemo', 'bvmblack', 'bvmosd', 'bvmnumber', 'bvmchannel', 'bvmquality', 'bvmscanstate', 'plactions']) {
     nodes[id] = element(id);
   }
+  for (const id of ['crtframe', 'crteffects', 'crtscan', 'crtmask', 'crtglare', 'crttally', 'crtlabel',
+    'crtmodelabel', 'crtinputname', 'crtmenu', 'crtchoices', 'crtintensity', 'crtcurrent', 'crtstatus', 'clock', 'screens']) nodes[id] = element(id);
+  nodes.crtframe.className = 'crt-frame'; nodes.crteffects.className = 'crt-effects';
+  nodes.crtmenu.className = 'crt-menu'; nodes.crtchoices.className = 'crt-choices';
+  nodes.crtframe.hidden = nodes.crteffects.hidden = nodes.crtmenu.hidden = true;
+  for (const [key, value] of Object.entries({ role: 'dialog', 'data-player-menu': '', 'aria-modal': 'true', 'aria-hidden': 'true', tabindex: '-1' })) nodes.crtmenu.setAttribute(key, value);
+  // Comme dans le HTML : le dialogue est au premier niveau, jamais enfant du lecteur.
+  doc.menus.push(nodes.crtmenu);
+  for (const id of ['crtframe', 'crteffects', 'plinfo']) nodes.pl.appendChild(nodes[id]);
+  for (const id of ['crtscan', 'crtmask', 'crtglare']) nodes.crteffects.appendChild(nodes[id]);
+  for (const id of ['crtlabel', 'crtmodelabel', 'crtinputname', 'crttally']) nodes.crtframe.appendChild(nodes[id]);
+  const crtEdges = ['left', 'right', 'top', 'bottom'].map(edge => element('crt-edge-' + edge, 'DIV', { class: 'crt-edge', 'data-crt-edge': edge }));
+  for (const edge of crtEdges) nodes.crtframe.appendChild(edge);
+  const crtPacks = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean'].map((pack, i) => {
+    const button = element('crt-pack-' + pack, 'BUTTON', { 'data-f': '', 'data-crt-pack': pack, class: 'crt-choice' });
+    const left = 100 + i % 3 * 260, top = 180 + Math.floor(i / 3) * 80;
+    button.rect = { left, top, right: left + 240, bottom: top + 60, width: 240, height: 60 };
+    nodes.crtchoices.appendChild(button); return button;
+  });
+  const crtModes = ['wide', 'classic'].map((mode, i) => element('crt-mode-' + mode, 'BUTTON', { 'data-f': '', 'data-crt-mode': mode, class: 'crt-control' }, 460 + i * 50));
+  const crtActions = ['close', 'less', 'more', 'pitch2', 'pitch3', 'mask', 'tone', 'input-sdi1', 'input-sdi2', 'input-hdmi', 'input-rgb']
+    .map((action, i) => element('crt-action-' + action, 'BUTTON', { 'data-f': '', 'data-crt-action': action, class: 'crt-control' }, action === 'close' ? 100 : 560 + i * 50));
+  nodes.crtmenu.appendChild(crtActions[0]); nodes.crtmenu.appendChild(nodes.crtcurrent); nodes.crtmenu.appendChild(nodes.crtchoices);
+  for (const control of [...crtModes, ...crtActions.slice(1), nodes.crtintensity, nodes.crtstatus]) nodes.crtmenu.appendChild(control);
+  const crtOpeners = ['top', 'player', 'guide', 'settings'].map(where => element('crt-open-' + where, 'BUTTON', { 'data-f': '', 'data-crt-open': '', class: 'crt-open' }));
+  nodes.shell.appendChild(nodes.clock); nodes.shell.appendChild(nodes.screens); nodes.shell.appendChild(crtOpeners[0]);
+  nodes.plactions.appendChild(crtOpeners[1]); nodes.plguide.appendChild(crtOpeners[2]); nodes.app.appendChild(crtOpeners[3]);
   nodes.pl.hidden = true;
   nodes.plerr.hidden = true;
   nodes.plloading.hidden = true;
@@ -296,19 +324,20 @@ function fixture(options = {}) {
     const scoped = /^(#[\w-]+)\s+(.+)$/.exec(s);
     if (scoped && nodes[scoped[1].slice(1)]) return nodes[scoped[1].slice(1)].querySelector(scoped[2]);
     if (s.includes('data-pg')) return doc.guideControls.find(el => matches(el, s)) || null;
-    if (/data-bvm|data-player-action|data-quality/.test(s)) return doc.querySelectorAll(s)[0] || null;
+    if (/data-bvm|data-player-action|data-quality|data-crt|crt-/.test(s)) return doc.querySelectorAll(s)[0] || null;
     return null;
   };
   doc.querySelectorAll = s => {
     if (s === '#app [data-play]') return doc.rendered;
     if (s === '#shell [data-f]') return doc.nav;
-    if (s === '[data-player-menu],[role="dialog"],[role="menu"]') return [...doc.menus, nodes.plguide];
+    if (s === '[data-player-menu],[role="dialog"],[role="menu"]') return [...new Set([...doc.menus, nodes.crtmenu, nodes.plguide])];
     const scoped = /^(#[\w-]+)\s+(.+)$/.exec(s);
     if (scoped && nodes[scoped[1].slice(1)]) return nodes[scoped[1].slice(1)].querySelectorAll(scoped[2]);
     if (s.includes('data-pg')) return doc.guideControls.filter(el => matches(el, s));
     if (s.includes('data-screen') || s.includes('screen-choice')) return [doc.documentElement, ...topScreenControls, ...guideScreenControls].filter(el => matches(el, s));
-    if (/data-bvm|data-player-action|data-quality/.test(s)) return [...descendants(nodes.pl), ...descendants(nodes.app)].filter(el => matches(el, s));
-    return [];
+    // Recherche générale pour les sélecteurs CRT, y compris les boutons du dialogue hors #pl.
+    const roots = [doc.documentElement, nodes.shell, nodes.app, nodes.pl, nodes.crtmenu, ...doc.menus];
+    return [...new Set(roots.flatMap(el => [el, ...descendants(el)]))].filter(el => matches(el, s));
   };
   doc.getElementById = id => nodes[id] || null;
   const video = nodes.vid;
@@ -346,6 +375,7 @@ function fixture(options = {}) {
   context.addEventListener = (kind, fn) => { (listeners['window:' + kind] ||= []).push({ fn }); };
   context.requestAnimationFrame = fn => { fn(); return ++serial; };
   context.window = context;
+  if (options.crtModule !== false) vm.runInNewContext(crtScript, context, { filename: 'crt-packs.js' });
   vm.runInNewContext(instrumented, context, { filename: 'mini-kodi-tv-script.js' });
   app = context.__test;
   app.S.channels = urls.map((url, i) => ({ id: String.fromCharCode(97 + i), num: i + 101, name: 'Chaîne ' + String.fromCharCode(65 + i), group: 'TV', tvg: 'test' + i, url }));
@@ -391,6 +421,7 @@ function fixture(options = {}) {
   return { app, context, doc, nodes, video, media, scripts, timers, storage, key, click, advance, element, installDash,
     guideButton, syncGuideDOM, change, input, emit, resize, blur, visibility, topScreenControls, guideScreenControls,
     bvmControls, bvmRanges, playerActions, guideBvmControls, qualityBadges,
+    crtPacks, crtModes, crtActions, crtOpeners, crtEdges,
     scrolls: () => scrolls, exits: () => exits, queue: () => Array.from(app.S.zapQueue) };
 }
 
@@ -2513,4 +2544,380 @@ test('Jaune/Bleu et CH± restent disponibles sur les potentiomètres sans détou
   f.doc.activeElement = f.element('ordinary-input', 'INPUT');
   for (const key of ['Yellow', 'Blue', 'ChannelUp', 'ChannelDown']) f.key(key);
   assert.equal(f.app.S.cur.id, 'b');
+});
+
+// Packs CRT : vraie factory externe et vraie intégration, sans remplacer ses callbacks d’hôte.
+const CRT_DEFAULTS = { pack: 'legacy', mode: 'wide', intensity: 22, pitch: 3, mask: 'aperture', input: 'SDI 1', tone: true };
+const CRT_NATIVE = { position: 'relative', left: '2px', top: '3px', width: '96%', height: '95%', borderRadius: '4px',
+  filter: 'sepia(.2)', transform: 'scale(.97)', visibility: 'visible', objectFit: 'cover' };
+function crtFixture(options = {}) {
+  const f = fixture({ numeric: true, bvm: true, ...options });
+  // Les nouveaux tests mesurent le rectangle CSS de la vidéo, et non le rectangle
+  // arbitraire 100×40 utilisé par les anciens doubles. Une rect explicite prime.
+  f.video.getBoundingClientRect = function () {
+    if (this.rect) return this.rect;
+    const keys = ['left', 'top', 'width', 'height'];
+    if (this.style.position === 'absolute' && keys.every(key => /^-?[\d.]+px$/.test(this.style[key] || ''))) {
+      const [left, top, width, height] = keys.map(key => parseFloat(this.style[key]));
+      return { left, top, width, height, right: left + width, bottom: top + height };
+    }
+    return { left: 0, top: 0, width: f.context.innerWidth, height: f.context.innerHeight,
+      right: f.context.innerWidth, bottom: f.context.innerHeight };
+  };
+  return f;
+}
+function crtButton(f, attr, value) {
+  const button = f.nodes.crtmenu.querySelector('button[data-crt-' + attr + '="' + value + '"]');
+  assert.ok(button, 'contrôle CRT ' + attr + '=' + value); return button;
+}
+function videoStyles(f, keys = Object.keys(CRT_NATIVE)) {
+  return Object.fromEntries(keys.map(key => [key, f.video.style[key] || '']));
+}
+function assertNativeCrt(f, expected = CRT_NATIVE, message = '') {
+  assert.deepEqual(videoStyles(f, Object.keys(expected)), expected, message);
+  assert.equal(f.nodes.crtframe.hidden, true, message + ' cadre CRT');
+  assert.equal(f.nodes.crteffects.hidden, true, message + ' effets CRT');
+  assert.equal(f.nodes.bvmframe.hidden, true, message + ' cadre historique');
+  assert.equal(f.nodes.bvmfx.hidden, true, message + ' effets historiques');
+}
+function chooseCrt(f, pack) { f.click(crtButton(f, 'pack', pack)); assert.equal(f.app.CRT.state().pack, pack); }
+
+test('CRT : le vrai module externe précède l’application et le dialogue statique est unique, hors lecteur', () => {
+  assert.ok(html.indexOf('<script src="crt-packs.js') < html.lastIndexOf('<script>'));
+  assert.match(html, /<link\b[^>]*href="crt-packs\.css[^"\s]*"/);
+  for (const id of ['crtframe', 'crteffects', 'crtscan', 'crtmask', 'crtglare', 'crttally', 'crtlabel',
+    'crtmodelabel', 'crtinputname', 'crtmenu', 'crtchoices', 'crtintensity', 'crtcurrent', 'crtstatus'])
+    assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
+  assert.match(html, /<\/div>\s*<div class="toast"[^>]*>[\s\S]*?<section class="crt-menu"[^>]*id="crtmenu"[^>]*role="dialog"[^>]*data-player-menu[^>]*hidden>/);
+  const f = fixture(); assert.equal(typeof f.context.CrtPacks.create, 'function');
+  for (const action of ['state', 'set', 'open', 'close', 'handleKey']) assert.equal(typeof f.app.CRT[action], 'function', action);
+  assert.equal(f.nodes.pl.contains(f.nodes.crtmenu), false); assert.equal(f.nodes.crtmenu.parentNode, null);
+  assert.equal(f.nodes.crtmenu.getAttribute('role'), 'dialog'); assert.ok(f.nodes.crtmenu.hasAttribute('data-player-menu'));
+  assert.ok(f.doc.querySelectorAll('[data-player-menu],[role="dialog"],[role="menu"]').includes(f.nodes.crtmenu));
+  assert.equal(f.doc.querySelectorAll('[data-crt-pack]').length, 7); assert.equal(f.doc.querySelectorAll('[data-crt-mode]').length, 2);
+  assert.equal(f.doc.querySelectorAll('[data-crt-action]').length, 11); assert.equal(f.doc.querySelectorAll('[data-crt-open]').length, 4);
+  for (const button of [...f.crtPacks, ...f.crtModes, ...f.crtActions]) {
+    assert.ok(f.nodes.crtmenu.contains(button)); assert.equal(button.closest('#crtmenu'), f.nodes.crtmenu);
+    const name = ['pack', 'mode', 'action'].find(name => button.hasAttribute('data-crt-' + name));
+    assert.match(html, new RegExp('<button\\b[^>]*data-crt-' + name + '="' + button.getAttribute('data-crt-' + name) + '"'));
+  }
+});
+
+test('CRT : legacy est le vrai défaut et le dialogue initialement masqué ne bloque pas le zap', () => {
+  const f = fixture({ numeric: undefined, bvm: undefined });
+  assert.deepEqual(plain(f.app.CRT.state()), CRT_DEFAULTS); assert.deepEqual(plain(f.app.S.bvm), BVM_DEFAULTS);
+  assert.equal(f.storage.has('mkt.crtPacks'), false); assert.equal(f.app.CRT.isOpen(), false);
+  assert.equal(f.nodes.crtmenu.hidden, true); assert.equal(f.nodes.crtmenu.getAttribute('aria-hidden'), 'true');
+  assert.equal(f.nodes.crtmenu.offsetWidth, 0); assert.equal(f.crtPacks[0].offsetHeight, 0);
+  f.app.play('b', true); f.key('ArrowDown'); assert.equal(f.app.S.cur.id, 'a');
+  assert.equal(f.nodes.bvmframe.hidden, false); assert.equal(f.nodes.crtframe.hidden, true);
+  f.key('Green'); assert.equal(f.nodes.pl.hidden, true);
+});
+
+test('CRT : passer en pro puis revenir en legacy restitue les préférences, le filtre et la géométrie BVM', () => {
+  const saved = { ...BVM_DEFAULTS, scan: 'on', format: '4:3', underscan: true, phase: 17, chroma: 145,
+    bright: 115, contrast: 135, blue: true, mono: true, hv: true, opacity: .54, pitch: 6 };
+  const f = crtFixture({ stored: { 'mkt.bvm': JSON.stringify(saved) } });
+  Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true);
+  const legacy = videoStyles(f), storedBvm = f.storage.get('mkt.bvm'), before = playbackSnapshot(f);
+  f.app.CRT.open(); chooseCrt(f, 'bvm32');
+  assert.equal(f.nodes.bvmframe.hidden, true); assert.equal(f.nodes.bvmfx.hidden, true);
+  assert.equal(f.nodes.crtframe.hidden, false); assert.equal(f.nodes.crteffects.hidden, false);
+  assert.doesNotMatch(f.video.style.filter, /hue-rotate|grayscale|bvm-blue/);
+  f.click(crtButton(f, 'mode', 'classic')); f.click(crtButton(f, 'action', 'more'));
+  chooseCrt(f, 'legacy'); assert.deepEqual(plain(f.app.S.bvm), saved);
+  assert.equal(f.storage.get('mkt.bvm'), storedBvm); assert.deepEqual(videoStyles(f), legacy);
+  assert.equal(f.nodes.bvmframe.hidden, false); assert.equal(f.nodes.bvmfx.hidden, false);
+  assert.equal(f.nodes.crtframe.hidden, true); assert.equal(f.nodes.crteffects.hidden, true);
+  assertSamePlayback(f, before); f.app.CRT.close();
+  f.app.closePlayer(); assertNativeCrt(f);
+});
+
+test('CRT : OFF restaure exactement les dix styles natifs même lorsque BVM reste activé en préférence', () => {
+  const f = crtFixture(); Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true);
+  const before = playbackSnapshot(f); f.app.CRT.open();
+  for (const pack of ['bvm32', 'bvm24', 'regie', 'megaview', 'clean']) {
+    chooseCrt(f, pack); f.click(crtButton(f, 'mode', 'classic')); chooseCrt(f, 'off');
+    assertNativeCrt(f, CRT_NATIVE, pack); assert.equal(f.app.S.bvm.enabled, true); assertSamePlayback(f, before, pack);
+  }
+  assert.equal(f.app.scanActive(), false); f.app.CRT.close(); assertNativeCrt(f);
+});
+
+test('CRT : wide/classic/clean utilisent la même vidéo, sans dépassement et avec une bordure métallique ≤ 40 px', () => {
+  const f = crtFixture({ bvm: false }); Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true);
+  const before = playbackSnapshot(f); f.app.CRT.open();
+  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]]) {
+    f.context.innerWidth = width; f.context.innerHeight = height;
+    f.nodes.pl.rect = { left: 0, top: 0, right: width, bottom: height, width, height };
+    for (const pack of ['bvm32', 'bvm24', 'regie', 'megaview', 'clean']) for (const mode of ['wide', 'classic']) {
+      chooseCrt(f, pack); f.click(crtButton(f, 'mode', mode)); f.resize();
+      const r = f.video.getBoundingClientRect(), expected = f.context.CrtPacks.frameRect(pack, mode, width, height);
+      assert.deepEqual({ left: r.left, top: r.top, width: r.width, height: r.height },
+        { left: expected.left, top: expected.top, width: expected.width, height: expected.height }, pack + '/' + mode);
+      assert.ok(r.left >= 0 && r.top >= 0 && r.right <= width + .01 && r.bottom <= height + .01);
+      assert.ok(expected.border >= 0 && expected.border <= 40, pack + '/' + mode + ' bordure');
+      if (mode === 'classic') assert.ok(Math.abs(r.width / r.height - 4 / 3) < .00001);
+      if (pack === 'clean' && mode === 'wide') assert.deepEqual(r, { left: 0, top: 0, width, height, right: width, bottom: height });
+      if (pack !== 'clean' && mode === 'wide') assert.ok(r.left <= 40 && r.top <= 40 && width - r.right <= 40 && height - r.bottom <= 40);
+      assert.equal(f.nodes.crtframe.hidden, pack === 'clean'); assert.equal(f.nodes.crteffects.hidden, false);
+      assert.equal(f.nodes.crteffects.style.left, r.left + 'px'); assert.equal(f.nodes.crteffects.style.width, r.width + 'px');
+      const edges = {
+        left: { left: 0, top: 0, width: r.left, height },
+        right: { left: r.right, top: 0, width: width - r.right, height },
+        top: { left: r.left, top: 0, width: r.width, height: r.top },
+        bottom: { left: r.left, top: r.bottom, width: r.width, height: height - r.bottom }
+      };
+      for (const edge of f.crtEdges) for (const [key, expectedValue] of Object.entries(edges[edge.getAttribute('data-crt-edge')])) {
+        assert.match(edge.style[key], /^-?[\d.]+px$/, pack + '/' + mode + ' ' + edge.id + '.' + key + ' défini');
+        assert.ok(Number.isFinite(parseFloat(edge.style[key])), edge.id + '.' + key + ' fini');
+        assert.ok(Math.abs(parseFloat(edge.style[key]) - expectedValue) < .00001, edge.id + '.' + key + ' rectangle exact');
+        if (key === 'width' || key === 'height') assert.ok(parseFloat(edge.style[key]) >= 0, edge.id + '.' + key + ' positif');
+      }
+      assertSamePlayback(f, before, pack + '/' + mode);
+    }
+  }
+  chooseCrt(f, 'off'); assertNativeCrt(f);
+});
+
+test('CRT : les réapplications et changements de pack ne cumulent ni filtre pro ni ancien filtre BVM', () => {
+  const f = crtFixture(); Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true); f.app.CRT.open();
+  const before = playbackSnapshot(f);
+  for (let turn = 0; turn < 4; turn++) for (const pack of ['bvm32', 'regie', 'bvm24', 'megaview', 'clean']) {
+    chooseCrt(f, pack); const preset = f.context.CrtPacks.catalog.find(item => item.id === pack);
+    const expected = CRT_NATIVE.filter + (preset.filter ? ' ' + preset.filter : '');
+    for (let apply = 0; apply < 5; apply++) { f.app.applyBvm(); assert.equal(f.video.style.filter, expected, pack + '/' + apply); }
+    assert.doesNotMatch(f.video.style.filter, /hue-rotate|grayscale|bvm-blue/); assertSamePlayback(f, before);
+  }
+  chooseCrt(f, 'off'); assertNativeCrt(f);
+});
+
+test('CRT : les contrôles intensité/pas/grille/tone et les entrées Régie passent par les clics délégués', () => {
+  const f = crtFixture({ bvm: false }); Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true); f.app.CRT.open();
+  chooseCrt(f, 'regie'); const before = playbackSnapshot(f);
+  f.app.CRT.set('intensity', 35); f.click(crtButton(f, 'action', 'more')); assert.equal(f.app.CRT.state().intensity, 35);
+  f.app.CRT.set('intensity', 0); f.click(crtButton(f, 'action', 'less')); assert.equal(f.app.CRT.state().intensity, 0);
+  assert.equal(f.app.scanActive(), false); assert.equal(f.nodes.crteffects.style['--crt-opacity'], '0');
+  f.app.CRT.set('intensity', 22); f.click(crtButton(f, 'action', 'more')); assert.equal(f.nodes.crtintensity.textContent, '23 %');
+  assert.equal(f.nodes.crteffects.style['--crt-opacity'], '0.23');
+  for (const pitch of [2, 3]) { f.click(crtButton(f, 'action', 'pitch' + pitch)); assert.equal(f.app.CRT.state().pitch, pitch); assert.equal(f.nodes.crteffects.style['--crt-pitch'], pitch + 'px'); }
+  for (const mask of ['off', 'aperture', 'shadow']) { f.click(crtButton(f, 'action', 'mask')); assert.equal(f.app.CRT.state().mask, mask); assert.ok(f.nodes.crteffects.classList.contains('crt-mask-' + mask)); }
+  const toned = f.video.style.filter; assert.notEqual(toned, CRT_NATIVE.filter);
+  f.click(crtButton(f, 'action', 'tone')); assert.equal(f.app.CRT.state().tone, false); assert.equal(f.video.style.filter, CRT_NATIVE.filter);
+  f.app.applyBvm(); assert.equal(f.video.style.filter, CRT_NATIVE.filter);
+  f.click(crtButton(f, 'action', 'tone')); assert.equal(f.video.style.filter, toned);
+  for (const [action, input] of [['input-sdi1', 'SDI 1'], ['input-sdi2', 'SDI 2'], ['input-hdmi', 'HDMI'], ['input-rgb', 'RGB']]) {
+    const button = crtButton(f, 'action', action), child = f.element('crt-input-label', 'SPAN'); button.appendChild(child); f.click(child);
+    assert.equal(f.app.CRT.state().input, input); assert.equal(f.nodes.crtinputname.textContent, input); assert.equal(button.getAttribute('aria-pressed'), 'true');
+  }
+  assertSamePlayback(f, before);
+});
+
+for (const sequence of [
+  ['bvm32', 'legacy', 'off'], ['legacy', 'bvm32', 'off'],
+  ['off', 'bvm32', 'legacy', 'off'], ['bvm32', 'off', 'legacy', 'off']
+]) test('CRT : guide, transitions ' + sequence.join(' → ') + ', fermeture et restauration native exacte', () => {
+  const f = crtFixture(); Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true);
+  f.app.CRT.set('pack', sequence[0]); const before = playbackSnapshot(f); f.app.openPlayerGuide();
+  const list = f.nodes.pglist, markup = f.nodes.plguidebody.innerHTML; list.scrollLeft = 213; list.scrollTop = 117;
+  f.crtOpeners[2].focus(); f.click(f.crtOpeners[2]);
+  for (const pack of sequence) {
+    chooseCrt(f, pack); if (!['legacy', 'off'].includes(pack)) f.click(crtButton(f, 'mode', 'classic'));
+    assert.equal(f.app.S.guideOpen, true); assert.equal(f.nodes.crtframe.hidden, true); assert.equal(f.nodes.bvmframe.hidden, true);
+    assert.equal(f.nodes.crteffects.hidden, ['legacy', 'off'].includes(pack)); assert.equal(f.nodes.bvmfx.hidden, pack !== 'legacy');
+    const r = f.video.getBoundingClientRect(), air = f.nodes.pgair.getBoundingClientRect();
+    assert.ok(r.left >= air.left && r.top >= air.top && r.right <= air.right + .01 && r.bottom <= air.bottom + .01, pack + ' aperçu borné');
+    if (pack === 'off') assert.equal(r.width, air.width); else if (pack !== 'legacy') assert.ok(Math.abs(r.width / r.height - 4 / 3) < .00001);
+    assert.equal(f.nodes.pglist, list); assert.equal(f.nodes.plguidebody.innerHTML, markup); assert.equal(list.scrollLeft, 213); assert.equal(list.scrollTop, 117);
+    assertSamePlayback(f, before, pack);
+  }
+  f.key('Green'); assert.equal(f.app.CRT.isOpen(), false); assert.equal(f.app.S.guideOpen, true); assert.equal(f.doc.activeElement, f.crtOpeners[2]);
+  f.app.closePlayerGuide(); assert.equal(f.app.S.guideOpen, false); assertNativeCrt(f); assertSamePlayback(f, before);
+  f.app.closePlayer(); assertNativeCrt(f);
+});
+
+test('CRT : pack/mode/intensité/entrée ne modifient ni URL, callbacks, file, lecteurs ni plein écran (MP4/HLS/DASH)', () => {
+  for (const suffix of ['mp4', 'm3u8', 'mpd']) {
+    const f = crtFixture({ urls: ['a.' + suffix, 'b.' + suffix, 'c.' + suffix] });
+    if (suffix === 'mpd') f.installDash(); f.doc.fullscreenElement = f.doc.documentElement;
+    f.app.play('b', true); const before = playbackSnapshot(f), queue = f.app.S.zapQueue;
+    f.app.CRT.open();
+    for (const pack of ['bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'off', 'legacy']) {
+      chooseCrt(f, pack);
+      for (const mode of ['wide', 'classic']) f.click(crtButton(f, 'mode', mode));
+      for (const action of ['less', 'more', 'pitch2', 'pitch3', 'mask', 'tone', 'input-sdi2', 'input-hdmi', 'input-rgb']) f.click(crtButton(f, 'action', action));
+      assertSamePlayback(f, before, suffix + '/' + pack); assert.equal(f.app.S.zapQueue, queue);
+    }
+    f.click(crtButton(f, 'action', 'close')); assertSamePlayback(f, before, suffix + ' fermeture');
+  }
+});
+
+test('CRT : les couches restent frères de la vidéo, OSD/infos/horloge et textes du guide ne sont jamais filtrés', () => {
+  const f = crtFixture(); f.app.play('b', true); f.app.CRT.set('pack', 'megaview'); f.app.openPlayerGuide();
+  assert.equal(f.nodes.crteffects.parentNode, f.nodes.pl); assert.equal(f.video.parentNode, f.nodes.pl);
+  for (const el of [f.nodes.plinfo, f.nodes.bvmosd, f.nodes.clock, f.nodes.pgdetailnow, f.nodes.pgdetailchannel]) {
+    assert.equal(f.nodes.crteffects.contains(el), false); assert.equal(f.video.contains(el), false);
+    for (let ancestor = el; ancestor; ancestor = ancestor.parentNode) assert.ok(!ancestor.style.filter || ancestor.style.filter === 'none', ancestor.id + ' non filtré');
+  }
+  assert.match(f.video.style.filter, /brightness\(1\.04\)/);
+  const css = fs.readFileSync(path.join(root, 'crt-packs.css'), 'utf8');
+  for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/(?:^|;)\s*filter\s*:/.test(block[2]))
+    assert.doesNotMatch(block[1], /#pl(?:\b|\s)|\.pl(?:\b|\s)|clock|pl-info|pl-guide|pg-detail/);
+  assert.match(css, /\.crt-effects\s*\{[^}]*pointer-events\s*:\s*none/);
+  assert.match(css, /\.crt-scan,\.crt-mask,\.crt-glare\s*\{[^}]*pointer-events\s*:\s*none/);
+});
+
+test('CRT : persistance réelle, copie isolée de state et rejet des clés/packs inconnus sans toucher BVM', () => {
+  const f = crtFixture(), bvm = f.storage.get('mkt.bvm'); f.app.CRT.open(); chooseCrt(f, 'regie');
+  for (const [key, value] of Object.entries({ mode: 'classic', intensity: 25, pitch: 2, mask: 'off', input: 'HDMI', tone: false })) f.app.CRT.set(key, value);
+  const expected = { pack: 'regie', mode: 'classic', intensity: 25, pitch: 2, mask: 'off', input: 'HDMI', tone: false };
+  assert.deepEqual(plain(f.app.CRT.state()), expected); assert.deepEqual(JSON.parse(f.storage.get('mkt.crtPacks')), expected);
+  const copy = f.app.CRT.state(); copy.pack = 'off'; copy.intensity = 1; assert.deepEqual(plain(f.app.CRT.state()), expected);
+  const stored = f.storage.get('mkt.crtPacks'); f.app.CRT.set('unknown', 9); f.app.CRT.set('pack', 'missing');
+  assert.equal(f.storage.get('mkt.crtPacks'), stored); assert.equal(f.storage.get('mkt.bvm'), bvm);
+  const fresh = crtFixture({ stored: { 'mkt.crtPacks': stored, 'mkt.bvm': bvm } });
+  assert.deepEqual(plain(fresh.app.CRT.state()), expected); assert.equal(fresh.app.CRT.isOpen(), false);
+  assert.equal(crtButton(fresh, 'pack', 'regie').getAttribute('aria-pressed'), 'true');
+});
+
+test('CRT : un stockage corrompu reprend legacy et les défauts sans erreur ni perte des préférences BVM', () => {
+  const savedBvm = JSON.stringify({ ...BVM_DEFAULTS, scan: 'off', phase: -19, bright: 123 });
+  for (const stored of ['{invalide', 'null', '42', '[]', '"incorrect"', '{"pack":"unknown","mode":"cinema","intensity":null,"pitch":"bad","mask":"bad","input":"SCART"}']) {
+    const f = crtFixture({ stored: { 'mkt.crtPacks': stored, 'mkt.bvm': savedBvm } });
+    assert.deepEqual(plain(f.app.CRT.state()), CRT_DEFAULTS, stored); assert.equal(f.storage.get('mkt.bvm'), savedBvm);
+    assert.doesNotThrow(() => { f.app.play('b', true); f.app.CRT.open(); f.app.CRT.close(); f.app.closePlayer(); });
+  }
+});
+
+test('CRT : clavier numérique, couleurs/CH et raccourcis arrière-plan sont consommés par le dialogue modal', () => {
+  for (const numeric of [true, false]) {
+    const f = crtFixture({ numeric }); f.app.S.fav = []; f.app.play('b', true); f.app.CRT.open();
+    const before = playbackSnapshot(f), state = plain(f.app.CRT.state()), focus = f.doc.activeElement;
+    const keys = [...'0123456789'].flatMap(digit => [[digit, 0, {}], ['Unidentified', 48 + Number(digit), {}], ['Unidentified', 96 + Number(digit), {}], ['Unidentified', 0, { code: 'Numpad' + digit }]]);
+    keys.push(['Yellow', 0, {}], ['ColorF2Yellow', 0, {}], ['', 405, {}], ['Blue', 0, {}], ['ColorF3Blue', 0, {}], ['', 406, {}],
+      ['ColorF0Red', 0, {}], ['', 403, {}], ['ChannelUp', 0, {}], ['', 427, {}], ['ChannelDown', 0, {}], ['', 428, {}],
+      ['PageUp', 0, {}], ['PageDown', 0, {}], ['Delete', 0, {}], ['G', 0, {}], ['Guide', 458, {}], ['R', 0, {}], ['B', 0, {}], ['F', 0, {}]);
+    for (const [key, code, options] of keys) {
+      const event = f.key(key, code, options); assert.ok(event.prevented && event.stopped, key + '/' + code);
+      assertNoNumber(f); assertSamePlayback(f, before); assert.equal(f.doc.activeElement, focus); assert.equal(f.app.S.guideOpen, false);
+      assert.deepEqual(plain(f.app.CRT.state()), state); assert.deepEqual(f.app.S.fav, []); assert.equal(f.app.S.pendingHide, null);
+    }
+    f.advance(750); assertSamePlayback(f, before);
+  }
+});
+
+test('CRT : ouvrir puis fermer annule le numéro en attente, sans validation tardive', () => {
+  const f = crtFixture(); f.app.play('b', true); enterNumber(f, 103); const before = playbackSnapshot(f);
+  f.key('P'); assertNoNumber(f); f.key('Green'); assertNoNumber(f); f.advance(750); assertSamePlayback(f, before);
+  enterNumber(f, 101); f.app.CRT.set('pack', 'regie'); assertNoNumber(f); f.advance(750); assertSamePlayback(f, before);
+});
+
+test('CRT : Vert/Retour ferme d’abord le dialogue, jamais simultanément le guide ou le lecteur', () => {
+  for (const guide of [false, true]) for (const [key, code] of [['Green', 0], ['ColorF1Green', 0], ['', 404], ['Escape', 0], ['GoBack', 0], ['', 10009]]) {
+    const f = crtFixture(); f.doc.fullscreenElement = f.doc.documentElement; f.app.play('b', true);
+    if (guide) f.app.openPlayerGuide(); const opener = f.crtOpeners[guide ? 2 : 1]; opener.focus(); f.click(opener);
+    const before = playbackSnapshot(f); const repeated = f.key(key, code, { repeat: true });
+    assert.ok(repeated.prevented && repeated.stopped); assert.equal(f.app.CRT.isOpen(), true);
+    const event = f.key(key, code); assert.ok(event.prevented && event.stopped); assert.equal(f.app.CRT.isOpen(), false);
+    assert.equal(f.nodes.crtmenu.hidden, true); assert.equal(f.nodes.crtmenu.getAttribute('aria-hidden'), 'true');
+    assert.equal(f.app.S.guideOpen, guide); assert.equal(f.doc.activeElement, opener); assertSamePlayback(f, before);
+    f.key('Green'); assert.equal(f.app.S.guideOpen, false); assert.equal(f.nodes.pl.hidden, !guide);
+    assert.equal(f.doc.fullscreenElement, f.doc.documentElement); assert.equal(f.exits(), 0);
+  }
+});
+
+test('CRT : flèches/alias TV naviguent dans le modal sans choisir, OK active une seule fois et ignore repeat', () => {
+  const f = crtFixture(); f.app.play('b', true); const before = playbackSnapshot(f); const event = f.key('P');
+  assert.ok(event.prevented && event.stopped); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'legacy'));
+  f.key('Right'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'off')); assert.equal(f.app.CRT.state().pack, 'legacy');
+  f.key('Unidentified', 40); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'regie')); assert.equal(f.app.CRT.state().pack, 'legacy');
+  let saves = 0; const save = f.context.localStorage.setItem;
+  f.context.localStorage.setItem = (key, value) => { if (key === 'mkt.crtPacks') saves++; save(key, value); };
+  const ok = f.key('OK'); assert.ok(ok.prevented && ok.stopped); assert.equal(saves, 1); assert.equal(f.app.CRT.state().pack, 'regie');
+  f.key('Enter', 0, { repeat: true }); f.key('Unidentified', 13, { repeat: true }); assert.equal(saves, 1);
+  assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'regie')); assertSamePlayback(f, before);
+  f.key('ArrowLeft'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'bvm24'));
+  f.key('ArrowUp'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'legacy'));
+});
+
+test('CRT : Tab/Shift-Tab restent piégés dans le modal et sautent les contrôles désactivés', () => {
+  const f = crtFixture(); f.app.play('b', true); f.app.CRT.open();
+  for (const pack of ['legacy', 'off', 'regie']) {
+    chooseCrt(f, pack);
+    const buttons = f.nodes.crtmenu.querySelectorAll('button').filter(button => !button.disabled && button.offsetWidth > 0 && button.offsetHeight > 0);
+    buttons.at(-1).focus(); f.key('Tab'); assert.equal(f.doc.activeElement, buttons[0]);
+    f.key('Tab', 0, { shiftKey: true }); assert.equal(f.doc.activeElement, buttons.at(-1));
+    for (let i = 0; i < buttons.length; i++) {
+      const event = f.key('Tab'); assert.ok(event.prevented && event.stopped); assert.ok(buttons.includes(f.doc.activeElement));
+      assert.ok(f.nodes.crtmenu.contains(f.doc.activeElement)); assert.equal(f.doc.activeElement.disabled, false);
+    }
+  }
+});
+
+test('CRT : boutons depuis guide/Réglages, raccourci P et appel direct open/close restaurent le focus', () => {
+  const settings = crtFixture(); settings.click(settings.element('settings-tab', 'BUTTON', { 'data-go': 'settings' }));
+  assert.equal(settings.app.S.view, 'settings'); assert.match(settings.nodes.app.innerHTML, /data-crt-open/);
+  settings.crtOpeners[3].focus(); settings.click(settings.crtOpeners[3]); assert.equal(settings.app.CRT.isOpen(), true);
+  chooseCrt(settings, 'bvm24'); assert.equal(settings.nodes.pl.hidden, true); assert.equal(settings.video.playCount, 0);
+  settings.click(crtButton(settings, 'action', 'close')); assert.equal(settings.doc.activeElement, settings.crtOpeners[3]);
+  assert.equal(settings.app.S.view, 'settings'); assert.equal(settings.nodes.crtmenu.hidden, true);
+  const f = crtFixture(); f.app.play('b', true); f.app.openPlayerGuide(); f.crtOpeners[2].focus();
+  f.key('p'); assert.equal(f.app.CRT.isOpen(), true); f.app.CRT.close(); assert.equal(f.doc.activeElement, f.crtOpeners[2]);
+  f.app.CRT.open(); assert.equal(f.app.CRT.isOpen(), true); f.app.CRT.close(); assert.equal(f.app.S.guideOpen, true);
+  assert.equal(f.crtOpeners[2].getAttribute('aria-expanded'), 'false'); assert.equal(f.crtOpeners[2].getAttribute('aria-controls'), 'crtmenu');
+});
+
+test('CRT : P ne détourne ni les champs éditables, ni les combinaisons modifiées, ni un appui répété', () => {
+  for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) {
+    const f = crtFixture(); const field = f.element('crt-key-field', tag); field.focus();
+    const event = f.key('P'); assert.equal(event.prevented, false); assert.equal(f.app.CRT.isOpen(), false);
+  }
+  for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+    const f = crtFixture(); const event = f.key('P', 0, { [mod]: true }); assert.equal(event.prevented, false); assert.equal(f.app.CRT.isOpen(), false);
+  }
+  const editable = crtFixture(), field = editable.element('crt-editable', 'DIV'); field.isContentEditable = true; field.focus();
+  assert.equal(editable.key('P').prevented, false); assert.equal(editable.app.CRT.isOpen(), false);
+  const f = crtFixture(); assert.equal(f.key('P', 0, { repeat: true }).prevented, true); assert.equal(f.app.CRT.isOpen(), false);
+});
+
+test('CRT : les clics hors dialogue et les réglages désactivés ne percent pas la modalité', () => {
+  const f = crtFixture(); f.app.S.fav = []; f.app.play('b', true); f.app.CRT.open(); const before = playbackSnapshot(f);
+  const state = plain(f.app.CRT.state()), stored = f.storage.get('mkt.crtPacks');
+  f.click(f.doc.rendered[2]); f.click(playerButton(f, 'fav')); f.click(playerButton(f, 'guide')); f.click(bvmButton(f, 'enabled'));
+  for (const button of [...f.crtModes, ...f.crtActions.filter(button => button.disabled)]) f.click(button);
+  assert.deepEqual(plain(f.app.CRT.state()), state); assert.equal(f.storage.get('mkt.crtPacks'), stored);
+  assert.equal(f.app.S.guideOpen, false); assert.deepEqual(f.app.S.fav, []); assertSamePlayback(f, before);
+  chooseCrt(f, 'bvm32'); const input = crtButton(f, 'action', 'input-hdmi'); assert.equal(input.disabled, true);
+  f.click(input); assert.equal(f.app.CRT.state().input, 'SDI 1');
+});
+
+test('CRT : fermer le lecteur avec le modal ouvert ferme aussi le dialogue et restitue le natif', () => {
+  const f = crtFixture(); Object.assign(f.video.style, CRT_NATIVE); const focus = f.doc.activeElement; f.app.play('b', true);
+  f.app.CRT.open(); chooseCrt(f, 'megaview'); f.app.closePlayer();
+  assert.equal(f.app.CRT.isOpen(), false); assert.equal(f.nodes.crtmenu.hidden, true); assertNativeCrt(f);
+  assert.equal(f.nodes.pl.hidden, true); assert.equal(f.doc.activeElement, focus); assert.deepEqual(f.queue(), []);
+});
+
+test('CRT : le module absent est une option explicite de fixture, le BVM et les raccourcis originaux restent fonctionnels', () => {
+  const f = fixture({ crtModule: false, bvm: true }); assert.equal(f.app.CRT, null); assert.equal(f.context.CrtPacks, undefined);
+  Object.assign(f.video.style, CRT_NATIVE); f.app.play('b', true); assert.equal(f.nodes.bvmframe.hidden, false);
+  const before = playbackSnapshot(f); f.click(bvmButton(f, 'mono')); assert.equal(f.app.S.bvm.mono, true); assertSamePlayback(f, before);
+  assert.match(f.video.style.filter, /grayscale\(1\)/); assert.equal(f.key('P').prevented, false); assert.equal(f.nodes.crtmenu.hidden, true);
+  f.key('ArrowDown'); assert.equal(f.app.S.cur.id, 'a'); f.key('1'); assert.equal(f.app.S.guideOpen, true);
+  f.key('Green'); assert.equal(f.app.S.guideOpen, false); f.key('Green'); assert.equal(f.nodes.pl.hidden, true); assertNativeCrt(f);
+});
+
+test('CRT : tally is-live/is-standby et data-crt-view restent isolés des classes globales et disparaissent en natif', () => {
+  const f = crtFixture(); f.app.play('b', true); f.app.CRT.set('pack', 'regie');
+  assert.equal(f.nodes.pl.getAttribute('data-crt-view'), 'regie');
+  assert.equal(f.nodes.crttally.className, 'crt-tally is-standby'); assert.match(f.nodes.crttally.getAttribute('aria-label'), /rouge/);
+  measured(f, 1920, 1080);
+  f.video.onplaying(); assert.equal(f.nodes.crttally.className, 'crt-tally is-live'); assert.match(f.nodes.crttally.getAttribute('aria-label'), /vert/);
+  assert.equal(f.nodes.crttally.classList.contains('live'), false); assert.equal(f.nodes.crttally.classList.contains('standby'), false);
+  f.video.onwaiting(); assert.equal(f.nodes.crttally.className, 'crt-tally is-standby');
+  f.app.CRT.set('pack', 'off'); assert.equal(f.nodes.pl.hasAttribute('data-crt-view'), false);
+  f.app.CRT.set('pack', 'legacy'); assert.equal(f.nodes.pl.hasAttribute('data-crt-view'), false);
+  f.app.CRT.set('pack', 'clean'); assert.equal(f.nodes.pl.getAttribute('data-crt-view'), 'clean');
+  f.app.closePlayer(); assert.equal(f.nodes.pl.hasAttribute('data-crt-view'), false);
+  const css = fs.readFileSync(path.join(root, 'crt-packs.css'), 'utf8');
+  assert.match(css, /\.pl\[data-crt-view\]\s+\.pl-info\s*\{[^}]*z-index\s*:\s*4/);
 });

@@ -1,0 +1,37 @@
+/* Packs additionnels 55 pouces. Aucun style du premier cadre n'est remplacé. */
+.crt-frame{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2;pointer-events:none;color:#d5d9df;--crt-metal:url('assets/crt-overlays/bvm32-metal.png')}
+.crt-edge{position:absolute;pointer-events:none;background:#292c31;background-image:linear-gradient(115deg,rgba(255,255,255,.07),rgba(0,0,0,.14)),var(--crt-metal);background-repeat:repeat;box-shadow:inset 0 0 0 1px rgba(170,182,193,.22)}
+.crt-pack-bvm24{--crt-metal:url('assets/crt-overlays/bvm24-metal.png');color:#b8cedd}
+.crt-pack-regie{--crt-metal:url('assets/crt-overlays/regie-metal.png');color:#d2dbe2}
+.crt-pack-megaview{--crt-metal:url('assets/crt-overlays/megaview-metal.png');color:#eee0c6}
+.crt-pack-megaview .crt-edge{background-color:#302e2a}
+.crt-strip{position:absolute;left:48px;right:48px;top:4px;height:20px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:600 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;overflow:hidden;white-space:nowrap}
+.crt-label{max-width:70%;overflow:hidden;text-overflow:ellipsis}.crt-label:before{content:"•";margin-right:12px;color:#aab0b9}
+.crt-strip-meta{display:flex;align-items:center}.crt-strip-meta span{margin-left:16px}
+.crt-tally{display:inline-block;width:18px;height:4px;border-radius:1px;margin-left:16px;background:#b94142;box-shadow:none}.crt-tally.is-live{background:#62cb86}.crt-tally.is-standby{background:#cf5c55}
+.crt-inputs-strip{position:absolute;left:48px;right:48px;bottom:4px;height:20px;display:flex;align-items:center;justify-content:space-between;font:9px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;pointer-events:none;color:#acb6c2}
+.crt-inputs-strip i{display:inline-block;width:4px;height:4px;margin:0 6px 1px 10px;border-radius:50%;background:#78a99a}.crt-pack-regie .crt-inputs-strip{color:#dce0e6}
+.crt-mode-classic .crt-edge{background-image:linear-gradient(90deg,rgba(0,0,0,.32),transparent 40%,rgba(255,255,255,.025)),var(--crt-metal)}
+.crt-mode-classic .crt-edge[data-crt-edge="left"]:after,.crt-mode-classic .crt-edge[data-crt-edge="right"]:after{content:"";position:absolute;left:15%;right:15%;bottom:10%;height:26%;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid #14171b;background:repeating-linear-gradient(to bottom,transparent 0,transparent 5px,rgba(0,0,0,.2) 5px,rgba(0,0,0,.2) 7px);opacity:.5}
+.crt-effects{position:absolute;z-index:1;pointer-events:none;overflow:hidden;--crt-opacity:.22;--crt-pitch:3px;--crt-half:1.5px;--crt-grid-opacity:.066}
+.crt-scan,.crt-mask,.crt-glare{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.crt-scan{opacity:var(--crt-opacity);background:repeating-linear-gradient(to bottom,transparent 0,transparent var(--crt-half),#000 var(--crt-half),#000 var(--crt-pitch))}
+.crt-mask{opacity:var(--crt-grid-opacity);background:repeating-linear-gradient(to right,rgba(210,35,35,.45) 0,rgba(50,190,80,.45) 1px,rgba(45,90,210,.45) 2px,transparent 3px)}
+.crt-mask-shadow .crt-mask{background-image:radial-gradient(ellipse at center,rgba(20,20,20,.85) 0,rgba(20,20,20,.85) .6px,transparent 1.1px);background-size:3px 3px}
+.crt-mask-off .crt-mask{display:none}.crt-glare{background:radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.017),transparent 60%);opacity:.5}
+/* Aucun mix-blend-mode sur la vidéo par défaut : éviter une surface GPU supplémentaire. */
+.crt-menu{position:fixed;left:0;right:0;top:0;bottom:0;z-index:75;background:rgba(2,5,10,.88);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;color:#f4f6fa}
+.crt-menu-card{width:100%;max-width:1100px;max-height:94vh;overflow:auto;border:1px solid #475362;border-radius:14px;padding:1.2rem;background:#141a24;box-shadow:0 20px 80px rgba(0,0,0,.5)}
+.crt-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}.crt-menu h2{font:600 1.2rem/1.3 var(--f-display);margin:0}.crt-menu p{font-size:.72rem;color:#b1bdcb;margin:.4rem 0}.crt-menu .crt-current{color:#eef4fb;font-size:.8rem}
+.crt-choices{display:flex;flex-wrap:wrap;margin:0 -.25rem}.crt-choice{flex:1 0 29%;width:30%;min-width:0;margin:.25rem;padding:.75rem .7rem;min-height:3.4rem;border:1px solid #3c4654;border-radius:8px;background:#222b39;color:#d5dfea;font:.75rem/1.25 var(--f-body);text-align:left}
+.crt-choice small{display:block;margin-top:.3rem;font-size:.6rem;color:#aab9ca}.crt-choice.on{background:#d7e8f5;color:#142435;border-color:#e3f3ff}.crt-choice.on small{color:#40566a}
+.crt-menu-group{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #303c4d;margin-top:.65rem;padding-top:.6rem}.crt-menu-label{font-size:.65rem;letter-spacing:.06em;color:#bdcad8;margin:0 .8rem .25rem 0;min-width:6rem}
+.crt-control{font:.7rem/1.25 var(--f-body);min-height:2.3rem;padding:.5rem .75rem;margin:.2rem .4rem .2rem 0;border:1px solid #495a6c;border-radius:6px;background:#263246;color:#dfeaf4}.crt-control.on{background:#d7e8f5;color:#102337}.crt-control:disabled{opacity:.35}
+.crt-choice:focus,.crt-control:focus{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #4a83ad;background:#38516e;color:#fff}.crt-choice:focus small{color:#e7f0fb}
+.crt-intensity{font:600 .85rem ui-monospace,Consolas,monospace;min-width:3.2rem;text-align:center;margin-right:.5rem}.crt-menu .crt-note{font-size:.6rem;max-width:80ch;color:#9aabbe}.crt-open{white-space:nowrap}
+@media(max-width:640px){.crt-menu{padding:2vh 2vw}.crt-menu-card{padding:.6rem}.crt-menu h2{font-size:1rem}.crt-choice{flex-basis:43%;font-size:.6rem;min-height:3rem;padding:.5rem}.crt-control{font-size:.6rem;min-height:2rem;padding:.35rem .5rem}.crt-menu-label{min-width:4rem;font-size:.55rem}.crt-strip,.crt-inputs-strip{left:26px;right:26px;font-size:7px;height:12px;top:2px}.crt-inputs-strip{top:auto;bottom:2px}.crt-strip-meta span{margin-left:5px}.crt-label{max-width:65%}}
+@media(max-height:560px){.crt-menu-card{padding:.5rem}.crt-menu h2{font-size:.85rem}.crt-menu-head{margin-bottom:.3rem}.crt-menu p{font-size:.6rem}.crt-choice{min-height:2.5rem;padding:.4rem .5rem;font-size:.6rem}.crt-choice small{font-size:.5rem;margin-top:.15rem}.crt-control{font-size:.6rem;min-height:1.7rem;padding:.3rem .5rem}.crt-menu-group{margin-top:.3rem;padding-top:.3rem}.crt-menu .crt-note{font-size:.5rem}.crt-menu-label{font-size:.55rem}}
+@media(prefers-reduced-motion:reduce){.crt-menu *{transition:none}}
+
+/* Le châssis ne recouvre ni le bandeau d'information, ni les contrôles. */
+.pl[data-crt-view] .pl-info{z-index:4}

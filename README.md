@@ -1,6 +1,6 @@
 # Mini Kodi TV
 
-Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au curseur, au clavier ou à la télécommande. Le fichier `index.html` contient l’application et ses quatre playlists intégrées. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
+Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au curseur, au clavier ou à la télécommande. Le fichier `index.html` contient l’application et ses quatre playlists intégrées. Les packs additionnels utilisent `crt-packs.css`, `crt-packs.js` et les textures dans `assets/crt-overlays/` : conserver ce dossier et ces deux modules à côté du HTML. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
 
 Le site est publié sur https://nekuyrohs.github.io/mini-kodi-tv/. Pour les fonctions réseau, utiliser de préférence cet hébergement HTTPS ou un serveur HTTP local. Les vidéos, logos, guides et bibliothèques externes nécessitent Internet.
 
@@ -8,7 +8,7 @@ Le site est publié sur https://nekuyrohs.github.io/mini-kodi-tv/. Pour les fonc
 
 **Jaune** passe à la chaîne précédente et **Bleu** à la suivante. **CH+ / CH−** gardent la convention suivante / précédente. Les flèches Haut / Bas fonctionnent aussi si le navigateur les transmet à la page ; sur certaines TV elles commandent plutôt le curseur. Les couleurs restent utilisables lorsqu’un potentiomètre BVM a le focus, tandis que ses flèches gardent leur réglage natif. Aucun zapping ne s’exécute derrière un guide ou un autre menu interactif ouvert.
 
-**Vert** ferme d’abord le guide, sans interrompre la chaîne. Sinon il ferme le lecteur et restaure l’interface précédente, sans demander de sortie du plein écran. Le bouton **Retour · Vert** fait de même pour quitter le lecteur. Retour/Échap depuis les commandes du panneau rend d’abord le focus au lecteur ; Vert reste le retour direct. Le comportement de la sortie native Échap dépend du navigateur.
+**Vert** ferme d’abord le menu Packs écran s’il est ouvert, puis le guide, sans interrompre la chaîne. Sinon il ferme le lecteur et restaure l’interface précédente, sans demander de sortie du plein écran. Le bouton **Retour · Vert** fait de même pour quitter le lecteur. Retour/Échap depuis les commandes du panneau rend d’abord le focus au lecteur ; Vert reste le retour direct. Le comportement de la sortie native Échap dépend du navigateur.
 
 ### Numéros directs : nouveau comportement par défaut
 
@@ -18,7 +18,7 @@ Le petit OSD en haut à gauche indique le numéro composé, la chaîne correspon
 
 La saisie numérique reste inactive hors lecture, dans le guide, un champ de saisie, un élément éditable ou avec Ctrl/Alt/Meta/Maj. Les répétitions automatiques reconnues sont ignorées. Le tampon est annulé lors d’un autre zapping, de l’ouverture/fermeture du guide, de la fermeture du lecteur, d’un changement de playlist, du focus d’un champ ou de la mise en arrière-plan. Si un autre menu apparaît, la validation différée n’y déclenche pas de chaîne.
 
-**0, 1 et 2 ne sont donc plus les raccourcis Favori/Guide/Rappel par défaut.** Les boutons permanents du lecteur donnent accès à **Guide**, **Favori ★**, **Rappel A↔B**, **BVM**, **Image** et **Retour**. Au clavier, **G** ouvre/ferme le guide, **R** rappelle la dernière chaîne et **B** donne le focus aux réglages d’image. La touche Guide/TVGuide est reconnue si le navigateur la transmet. **F** bascule le plein écran.
+**0, 1 et 2 ne sont donc plus les raccourcis Favori/Guide/Rappel par défaut.** Les boutons permanents du lecteur donnent accès à **Guide**, **Favori ★**, **Rappel A↔B**, **BVM**, **Image** et **Retour**. Au clavier, **G** ouvre/ferme le guide, **R** rappelle la dernière chaîne et **B** ouvre les réglages adaptés au cadre sélectionné. La touche Guide/TVGuide est reconnue si le navigateur la transmet. **F** bascule le plein écran. **P** ouvre le menu Packs écran, également accessible par ses boutons dans l’interface, le lecteur, les réglages et le guide.
 
 Dans **Réglages → Touches numériques**, il est possible de revenir aux anciens raccourcis : **0** pour les favoris, **1** pour le guide et **2** pour le rappel. Ce mode désactive alors la composition de numéros. Le choix est enregistré dans `mkt.numeric`.
 
@@ -34,9 +34,9 @@ Le bouton **Favori ★** ajoute ou retire la chaîne. L’étoile du bandeau est
 
 Jaune, Bleu et Vert sont reconnus via les noms de touches couleur usuels et les codes 405, 406 et 404. Les couleurs, CH± et les dix chiffres sont enregistrés si l’API Samsung Tizen est disponible. Cela ne transforme pas le portail en application Tizen ou VIDAA native.
 
-## Moniteur Sony BVM / Trinitron
+## Premier moniteur Sony BVM / Trinitron — conservé
 
-Le cadre et le panneau s’inspirent du fichier fourni par l’utilisateur. Ils sont actifs par défaut pendant la lecture. Le cadre fixe, les effets et l’espace vide du panneau ne captent pas le pointeur : seuls les boutons, curseurs et potentiomètres sont interactifs. La vidéo utilise l’espace central restant. **BVM · OFF** retire le cadre et tous ses effets et rend sa surface initiale à la vidéo ; le bouton permanent permet de le réactiver.
+Le cadre et le panneau s’inspirent du fichier fourni par l’utilisateur. Ils restent actifs par défaut pendant la lecture lorsque le choix **BVM original** est sélectionné, sauf préférence BVM OFF déjà enregistrée. Aucun nouveau pack ne remplace ce premier cadre. Le cadre fixe, les effets et l’espace vide du panneau ne captent pas le pointeur : seuls les boutons, curseurs et potentiomètres sont interactifs. La vidéo utilise l’espace central restant. **BVM · OFF** retire le cadre et tous ses effets et rend sa surface initiale à la vidéo ; le bouton permanent permet de le réactiver.
 
 Les commandes agissent sur le même élément vidéo, sans changer son URL ni le reconnecter :
 
@@ -60,11 +60,35 @@ La qualité est d’abord calculée à partir de `videoWidth` et `videoHeight` d
 https://exemple.invalid/chaine.m3u8
 ```
 
-Les badges indiquent **SD**, **HD**, **FHD**, **UHD**, ou **?** si aucune information défendable n’est disponible. Le mode **Auto SD** active les lignes seulement si la qualité est SD, notamment jusqu’à 576 lignes. Il reste désactivé en HD/FHD/UHD et pour une qualité inconnue. Les badges des autres chaînes reflètent leurs métadonnées ou une mesure déjà obtenue pendant cette session, pas une vérification simultanée de tous leurs flux. Ils ne sont pas sauvegardés comme une résolution garantie.
+Les badges indiquent **SD**, **HD**, **FHD**, **UHD**, ou **?** si aucune information défendable n’est disponible. Le mode **Auto SD** du BVM original active les lignes seulement si la qualité est SD, notamment jusqu’à 576 lignes. Il reste désactivé en HD/FHD/UHD et pour une qualité inconnue. Les badges des autres chaînes reflètent leurs métadonnées ou une mesure déjà obtenue pendant cette session, pas une vérification simultanée de tous leurs flux. Ils ne sont pas sauvegardés comme une résolution garantie.
 
 Les scanlines sont une **simulation CSS inspirée de RetroArch**, pas un shader RetroArch ni une amélioration de définition. Les filtres vidéo, notamment BLUE ONLY, et leur coût de rendu dépendent du navigateur et du décodage matériel de la TV. Si l’image ralentit ou si un effet est mal pris en charge, désactiver l’effet ou BVM. Aucun test sur un écran VIDAA physique de 55 pouces n’est revendiqué.
 
 Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome original fourni : mire, TV Info fictive et contrôles de démonstration. Il ne contient pas le portail ni sa détection de flux ; l’intégration réelle est dans `index.html`.
+
+## Packs additionnels Broadcast & Régie 55 pouces
+
+Le menu **Packs écran** ajoute cinq thèmes au **BVM original** et à **OFF (Natif)**. Le premier BVM et ses potentiomètres sont conservés ; leurs paramètres `mkt.bvm` ne sont pas réécrits en choisissant un pack. Revenir à **BVM original** restitue son cadre et ses réglages. Si le BVM était éteint avant le changement, son état reste éteint. Le bouton **BVM original** du lecteur permet aussi ce retour. **Image · B** ouvre les potentiomètres en mode original et le menu des packs lorsqu’un nouveau thème est sélectionné.
+
+Les cinq variantes sont **Sony BVM-D32E1WE / 32″ Master HD** (anthracite métallisé, HR Trinitron et indication BKM-10R), **Sony BVM-D24E1WE / 24″ Broadcast** (HD/SD-SDI et Aperture Grille), **Sony Trimaster / JVC DT-V24G1 / Régie** (masque Shadow Mask et entrée simulée), **Mitsubishi Megaview AM-4201R / 42″** (tonalités Diamondtron lumineuses) et **Clean Scanlines 55″ Pro** (sans châssis). Les voyants Tally sont verts quand le lecteur joue et rouges en attente. Les différences sont des choix de textures, de grille et de profil couleur, pas une reproduction authentifiée des circuits de ces appareils.
+
+**16:9 Plein Écran** conserve un châssis fin, sans panneau permanent, avec 25 à 40 pixels CSS maximum sur chaque côté aux résolutions TV testées. Les bordures se réduisent sur un petit écran. **4:3 Centré · Bezel complet** utilise une fenêtre 4:3 au centre et le châssis dans les marges 16:9. La vidéo conserve toujours ses proportions : un flux 16:9 dans une fenêtre 4:3 peut avoir des bandes noires, mais il n’est ni étiré ni rogné. **Clean** ne dessine jamais de cadre ; son mode 16:9 couvre toute la dalle et son mode 4:3 laisse seulement des marges noires. **OFF (Natif)** restaure la géométrie et retire les filtres des packs comme ceux du BVM original.
+
+Dans le dialogue, **flèches** parcourt les boutons, **OK** choisit et **Vert / Retour** ferme seulement ce dialogue. Le curseur TV et le clic restent utilisables. **− 1 % / + 1 %** ajuste l’intensité, **Pas 2 px / Pas 3 px** règle les lignes et **Grille** alterne Trinitron, Shadow Mask et OFF. Le réglage initial est **22 % / 3 px**, dans la plage conseillée de 18–25 % pour le grand écran. Les ajustements permettent 0–35 %. **Profil couleur ON/OFF** retire ou rétablit le léger contraste/saturation propre au pack ; Clean ne modifie pas les couleurs. Les nouveaux packs appliquent volontairement leurs lignes fines aussi sur HD, sans dépendre de l’Auto SD du premier cadre. Intensité 0 retire lignes et grille.
+
+Le pack Régie propose **SDI 1**, **SDI 2**, **HDMI** et **RGB**. Cette sélection change l’indication visuelle, pas l’entrée réelle de la TV ni l’URL du flux IPTV. Elle n’est pas une commande HDMI-CEC ou un convertisseur de signal.
+
+Les préférences pack, cadrage, intensité, pas, grille, entrée et profil couleur sont validées puis sauvegardées dans `mkt.crtPacks`. Sans choix précédent, **BVM original** reste sélectionné. Les chiffres, couleurs de zapping et CH± sont bloqués derrière le dialogue ; sa fermeture retrouve le lecteur ou le guide, sans perdre le plein écran ni changer la file. Un changement de pack, mode ou intensité ne reconnecte pas la vidéo. Les deux systèmes ne superposent pas leurs filtres.
+
+Dans le guide, **Packs écran** garde le même aperçu vidéo et sa grille ; le châssis pro est masqué pour laisser la place aux programmes, tandis que les effets suivent l’aperçu. Les textes du portail, les fiches XMLTV et l’horloge ne sont pas filtrés. Les anciens boutons BVM restent disponibles pour revenir au cadre original ; **Réglages CRT** ouvre le nouveau menu quand un pack est actif. L’Accueil reste natif et permet de choisir le pack avant le lancement d’une chaîne. Aucun comportement de radio ou réseau n’est ajouté ou modifié par ce module.
+
+### Performance et fichiers
+
+`crt-packs.css` utilise des dégradés répétitifs et radiaux ; `crt-packs.js` est écrit en JavaScript ES5. Les quatre textures PNG originales 64×64 totalisent **6 333 octets**. Aucun WebGL, canvas animé, shader RetroArch ou animation de scanlines n’est ajouté. Le script ne boucle pas à chaque image et ne requiert pas `mix-blend-mode`. Les règles CSS/SVG existantes sont conservées pour le premier BVM.
+
+L’inspiration vient du principe des bezels [Duimon](https://github.com/Duimon/Retroarch-Overlays) et [Cosmo0](https://github.com/cosmo0/retropie-overlays), sans copie de leurs illustrations, logos ou shaders. Les références et la notice des textures sont dans `assets/crt-overlays/`. Une diagonale de 55 pouces ne permet pas à elle seule une calibration physique : les pas sont en pixels CSS, pas en TVL mesurées. La fluidité **60 FPS n’est pas garantie sur VIDAA** ; elle dépend du matériel, du décodage et du navigateur. En cas de ralentissement, retirer le profil couleur, la grille ou choisir OFF.
+
+Pour utiliser la copie hors GitHub Pages, extraire l’archive complète puis servir son dossier en HTTP/HTTPS, ou ouvrir le HTML en gardant les chemins relatifs. Un HTML téléchargé sans ses deux modules ne contient pas les nouveaux packs ; le premier BVM et le lecteur restent le repli prévu. Les polices et les flux tiers nécessitent toujours Internet.
 
 ## Guide pendant la lecture
 
@@ -88,7 +112,7 @@ Changer de profil ne recharge pas la playlist, ne reconnecte pas la vidéo et ne
 
 ## Vérifications et limites réseau
 
-Exécuter `node --test tests/navigation.test.cjs` avec Node.js récent. Les tests instrumentent le vrai script en mémoire et utilisent un DOM, des lecteurs et des timers simulés, sans dépendance npm ni flux tiers. Ils couvrent les anciennes commandes dans leur mode explicite, les numéros, le BVM, la qualité, les callbacks obsolètes, le guide, le classement, la restauration des styles et le plein écran simulé. Un contrôle Chromium séparé inspecte les dispositions grand écran, compactes et téléphone ; il ne garantit pas le comportement d’une télécommande VIDAA physique.
+Exécuter `node --test tests/*.test.cjs` avec Node.js récent. Les tests instrumentent le vrai script en mémoire et utilisent un DOM, des lecteurs et des timers simulés, sans dépendance npm ni flux tiers. Les **200 tests** couvrent les anciennes commandes dans leur mode explicite, les numéros, le BVM, les cinq packs, les deux cadrages, les transitions dans le guide, la qualité, les callbacks obsolètes, les menus à la télécommande, le classement, la restauration des styles, le Tally et le plein écran simulé. Les 169 tests historiques sont conservés sans modifier leurs assertions. Un contrôle Chromium séparé inspecte les dispositions grand écran, compactes et téléphone ; il ne garantit pas le comportement d’une télécommande VIDAA physique.
 
 Le même élément vidéo et son conteneur sont conservés entre chaînes. Les callbacks HLS/DASH d’une ancienne session sont invalidés au changement ou à l’arrêt. La lecture dépend néanmoins des flux tiers, des codecs du navigateur, des restrictions géographiques, du DRM et des autorisations CORS. GitHub Pages ne fournit pas de proxy réseau. Les polices Google Fonts, bibliothèques HLS/DASH et guides XMLTV nécessitent aussi Internet. La disponibilité de toutes les chaînes n’a pas été vérifiée.
 

@@ -1,14 +1,23 @@
-# Moniteur BVM, qualité et numéros directs
+# Packs Broadcast & Régie — ajout au premier BVM
 
-- [x] Application toujours monofichier, mêmes quatre playlists et un seul élément vidéo ; aucun outil de compilation ni migration.
-- [x] Cadre fixe à centre non bloquant, panneau Sony avec format, scanlines, underscan, H/V Delay simulé, Blue Only, Mono et Power ; quatre potentiomètres au glisser, curseur et clavier.
-- [x] Filtres appliqués à la vraie vidéo, sans filtrer le guide ; Power et mires locales restaurent le son précédent et ne reconnectent pas le flux. Mire SMPTE et TV Info explicitement fictive disponibles.
-- [x] Scanlines et légère grille CRT, mode Auto SD / Toujours ON / Toujours OFF, opacité et pas sauvegardés. Aucun effet automatique en qualité inconnue.
-- [x] Qualité SD/HD/FHD/UHD/? à partir des dimensions actives, puis des métadonnées ou tags explicites ; callbacks invalidés au changement de flux et mesures réinitialisées.
-- [x] Chiffres 0–9, Digit/Numpad et codes clavier, composition 750 ms et validation OK ; numéros source dont 4001, doublons déterministes, inconnu et chaîne courante sans reconnexion. Tampon annulé aux changements de contexte.
-- [x] Boutons permanents Guide/Favori/Rappel/BVM/Image/Retour ; G/R/B au clavier ; mode historique 0/1/2 optionnel et non imposé. Jaune/Bleu/Vert et CH± préservés, y compris couleurs/CH depuis un potentiomètre.
-- [x] Guide : aperçu avec effets, BVM/scanlines rapides, numéros télécommande et badges hors du texte tronqué ; aucun redémarrage de flux lors d’un réglage ou d’un changement de profil.
-- [x] Tests automatisés historiques et nouveaux cas BVM/numérique/qualité, revue ciblée en lecture seule, contrôle Chromium des grands écrans et replis compacts. Le rendu VIDAA physique et les flux tiers restent à vérifier sur la TV.
-- [x] Publication en avance rapide et HTML servi confirmé par SHA256, adresses normale et versionnée concordantes ; fichiers de livraison actualisés. Les 169 tests passent.
+- [x] Premier cadre BVM, panneau, potentiomètres, mires et réglages `mkt.bvm` conservés ; choix BVM original par défaut, sans remplacement.
+- [x] Cinq packs ajoutés : BVM-D32E1WE, BVM-D24E1WE, Régie Trimaster/JVC, Megaview et Clean ; OFF (Natif) retire les deux systèmes.
+- [x] Modules ES5 `crt-packs.js`, styles isolés `crt-packs.css` et quatre PNG originaux 64×64, soit 6 333 octets, dans `assets/crt-overlays/`.
+- [x] Modes 16:9 à bordures fines et 4:3 centré avec châssis dans les marges ; vidéo non déformée ; Clean sans cadre.
+- [x] Scanlines fines 2 ou 3 px, intensité initiale 22 %, grille Trinitron/Shadow Mask/OFF et profil couleur optionnel ; aucune boucle de rendu, aucun WebGL.
+- [x] Menu Packs écran accessible depuis Accueil, Réglages, lecteur et guide : P, flèches, OK, Vert/Retour, focus visible, navigation au curseur et Tab confiné.
+- [x] Persistance `mkt.crtPacks` ; réglages des nouveaux packs indépendants de l’Auto SD original ; entrées Régie explicitement visuelles.
+- [x] Même vidéo, mêmes quatre playlists, pas de reconnexion lors des changements ; guide et horloge non filtrés ; restauration de la géométrie et des filtres sans cumul.
+- [x] 200 tests automatisés réussis, dont les 169 historiques inchangés, et tests d’intégration des deux systèmes ; contrôle Chromium avec signal synthétique et résolutions TV/compactes.
 
-L’aperçu autonome d’origine est conservé séparément dans `sony-bvm-overlay.html`. Les améliorations du guide chronologique, du classement et des quatre profils d’écran restent en place.
+La livraison doit comprendre un ZIP complet avec les modules, les textures et un guide. La publication sur `main` se fait sans force ; avant de l’annoncer, vérifier les empreintes HTML, CSS, JS et quatre PNG sur GitHub Pages, aux adresses normale et versionnée.
+
+## Historique conservé
+
+Les 169 tests de la version BVM précédente ont été validés lors de sa publication `fdebbdd`. Le lecteur conserve les quatre playlists intégrées et un seul élément vidéo, sans outil de compilation ni migration. L’application complète n’est désormais plus limitée au HTML seul : les nouveaux packs nécessitent les deux modules et leurs assets.
+
+Le premier BVM conserve format, scanlines Auto SD/ON/OFF, underscan, H/V Delay simulé, Blue Only, Mono, Power, Phase, Chroma, Brightness et Contrast. Les effets portent sur la vraie vidéo sans filtrer le guide ; les mires locales et Power restaurent le son sans reconnecter le flux. La qualité SD/HD/FHD/UHD/? utilise les dimensions actives puis les métadonnées explicites.
+
+La composition numérique 0–9 sur 750 ms, les numéros source et les callbacks invalidés restent en place. Guide/Favori/Rappel/BVM/Image/Retour, G/R/B, le mode historique 0/1/2 optionnel, Jaune/Bleu/Vert et CH± sont préservés. Le guide chronologique, son classement, ses badges et ses profils d’écran restent disponibles.
+
+L’aperçu autonome fourni est conservé séparément dans `sony-bvm-overlay.html`. Les tests Chromium emploient un signal synthétique : ils ne prouvent pas la disponibilité de tous les flux tiers. Une TV VIDAA physique n’a pas été testée ; 60 FPS reste un objectif, pas une mesure garantie.
