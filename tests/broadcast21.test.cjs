@@ -20,8 +20,8 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 test('Broadcast21 : ajout unique après les 21 choix précédents, sans changement du défaut', () => {
   const c = crt(), ids = Array.from(c.catalog, x => x.id);
-  assert.equal(ids.length, 22);
-  assert.equal(new Set(ids).size, 22);
+  assert.equal(ids.length, 23);
+  assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids[21], 'broadcast21');
   assert.deepEqual(ids.slice(0, 12), ['legacy','off','bvm32','bvm24','regie','megaview','clean','bvm20','pvm20','kv29','bvm1310','bvm1310slim']);
   assert.equal(c.normalize(null).pack, 'legacy');
@@ -106,5 +106,5 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
-  for(const f of ['crt-packs.js','crt-packs.css','crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-pvmwood1'),f);
+  for(const f of ['crt-packs.js','crt-packs.css','crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-rack1'),f);
 });

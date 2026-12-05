@@ -3309,9 +3309,9 @@ function studioOutput(f, key) {
   return f.crtStudioValues.find(el => el.getAttribute('data-crt-studio-value') === key);
 }
 
-test('CRT Studio : HTML expose vingt-deux choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
+test('CRT Studio : HTML expose vingt-trois choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 22); assert.equal(new Set(choices).size, 22);
+  assert.equal(choices.length, 23); assert.equal(new Set(choices).size, 23);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3654,13 +3654,16 @@ function realPhotoChoiceMarkup() {
     ([, attributes, pack, label]) => ({ attributes: markupAttributes(attributes), pack, label }));
 }
 
-test('CRT Catalogue 21 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
+test('CRT Catalogue 23 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
   const buttons = realPhotoChoiceMarkup();
   const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
-    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21'];
-  assert.equal(buttons.length, 22);
-  assert.deepEqual(buttons.map(item => item.pack), expected, '21 anciens choix préservés, ajout Broadcast21 et aucun doublon');
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21', 'sonyrack'];
+  assert.equal(buttons.length, 23);
+  assert.deepEqual(buttons.map(item => item.pack), expected, '22 anciens choix préservés, ajout Sony rack seulement à la fin');
   assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
+  const rack = buttons[buttons.length - 1];
+  assert.equal(rack.attributes.id, 'crt-pack-sonyrack', 'bouton rack identifiable sans modifier les anciens IDs');
+  assert.equal(rack.label.split('<small>')[0].trim(), 'Sony BVM — rack fourni');
   const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(choicesSection, 'conteneur réel du catalogue');
   for (const button of buttons) {

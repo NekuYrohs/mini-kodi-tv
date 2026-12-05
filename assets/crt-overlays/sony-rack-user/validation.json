@@ -1,0 +1,849 @@
+{
+  "status": "pass",
+  "source": "/home/ubuntu/upload/1796444295039.jpg",
+  "originalSHA256": "9f4d6133f83adfdde7c4730e0545b809e50467eeae20a7115111d733ca4828c7",
+  "copiedOriginalSHA256": "9f4d6133f83adfdde7c4730e0545b809e50467eeae20a7115111d733ca4828c7",
+  "derivativeSHA256": "35098e6a371e1d872f97ea159c51ce3c4251c1b053cb69e524813a74fc575298",
+  "rgbPreservedExactly": true,
+  "checks": {
+    "sourceCopyByteExact": true,
+    "dimensionsPreserved": true,
+    "rgbaOutput": true,
+    "rgbPreservedExactly": true,
+    "rgbIdenticalEveryPixel": true,
+    "rgbPreservedExactlyOutsideAlpha": true,
+    "alphaOnlyWithinAllowedRegions": true,
+    "noProtectedLabelsLEDsButtonsOrGrayFramesRemoved": true,
+    "exteriorCheckerFullyTransparent": true,
+    "screenCenterTransparent": true,
+    "allOpeningAlpha0": true,
+    "allConnectedOpeningCheckerAlpha0": true,
+    "maskHolesClean": true,
+    "topGrayVentFramePreserved": true,
+    "bottomGrayVentFramePreserved": true,
+    "all8VentHolesExtracted": true,
+    "screenPathConvex": true,
+    "screenPointCount34to80": true,
+    "screenPathWithinOpening": true,
+    "oneRolePerHotspot": true,
+    "actionsAndKeysExist": true,
+    "hotspotsBounded": true,
+    "hotspotCentersOnOpaquePhoto": true,
+    "hotspotsNeverOverlapScreen": true,
+    "all16ButtonsMapped": true,
+    "all4KnobsDetectedAndMapped": true,
+    "noLargeOverlappingSettingsTarget": true,
+    "noBezelMask": true
+  },
+  "geometry": {
+    "width": 1376,
+    "height": 768,
+    "opening": [
+      297,
+      157,
+      781,
+      422
+    ],
+    "screenPathPointCount": 35,
+    "hotspotCount": 21
+  },
+  "alpha": {
+    "transparentPixels": 493532,
+    "opaquePixels": 563236,
+    "antialiasedPixels": 0,
+    "transparentCenterPixels": 255500,
+    "centerRegionPixels": [
+      320,
+      200,
+      730,
+      350
+    ],
+    "transparentOpeningPixels": 327236,
+    "connectedOpeningCheckerPixels": 326478,
+    "remainingVisibleConnectedOpeningCheckerPixels": 0,
+    "transparentExteriorPixels": 158208,
+    "remainingVisibleExteriorCheckerPixels": 0,
+    "transparentVentPixels": 8088,
+    "remainingVisibleVentCheckerPixels": 0,
+    "protectedOpaquePixels": 85290,
+    "rgbChangedPixelCount": 0
+  },
+  "regions": {
+    "screenROIPixels": [
+      280,
+      140,
+      815,
+      450
+    ],
+    "exteriorROIsPixels": [
+      [
+        0,
+        0,
+        103,
+        768
+      ],
+      [
+        1273,
+        0,
+        103,
+        768
+      ]
+    ],
+    "ventHoles": [
+      {
+        "id": "vent-01",
+        "roiPixels": [
+          328,
+          60,
+          130,
+          6
+        ],
+        "componentBoundingBoxPixels": [
+          333,
+          60,
+          120,
+          6
+        ],
+        "connectedCheckerPixels": 718,
+        "transparentPixels": 718,
+        "outlinePixels": [
+          [
+            451,
+            60
+          ],
+          [
+            452,
+            61
+          ],
+          [
+            452,
+            64
+          ],
+          [
+            451,
+            65
+          ],
+          [
+            333,
+            65
+          ],
+          [
+            333,
+            60
+          ]
+        ]
+      },
+      {
+        "id": "vent-02",
+        "roiPixels": [
+          468,
+          60,
+          204,
+          6
+        ],
+        "componentBoundingBoxPixels": [
+          473,
+          60,
+          195,
+          6
+        ],
+        "connectedCheckerPixels": 1167,
+        "transparentPixels": 1167,
+        "outlinePixels": [
+          [
+            666,
+            60
+          ],
+          [
+            667,
+            61
+          ],
+          [
+            667,
+            65
+          ],
+          [
+            474,
+            65
+          ],
+          [
+            473,
+            64
+          ],
+          [
+            473,
+            61
+          ],
+          [
+            474,
+            60
+          ]
+        ]
+      },
+      {
+        "id": "vent-03",
+        "roiPixels": [
+          704,
+          60,
+          203,
+          6
+        ],
+        "componentBoundingBoxPixels": [
+          707,
+          60,
+          196,
+          6
+        ],
+        "connectedCheckerPixels": 1168,
+        "transparentPixels": 1170,
+        "outlinePixels": [
+          [
+            901,
+            60
+          ],
+          [
+            902,
+            61
+          ],
+          [
+            902,
+            64
+          ],
+          [
+            901,
+            65
+          ],
+          [
+            709,
+            65
+          ],
+          [
+            708,
+            64
+          ],
+          [
+            707,
+            62
+          ],
+          [
+            708,
+            60
+          ]
+        ]
+      },
+      {
+        "id": "vent-04",
+        "roiPixels": [
+          918,
+          60,
+          130,
+          6
+        ],
+        "componentBoundingBoxPixels": [
+          923,
+          60,
+          120,
+          6
+        ],
+        "connectedCheckerPixels": 718,
+        "transparentPixels": 718,
+        "outlinePixels": [
+          [
+            1042,
+            60
+          ],
+          [
+            1042,
+            65
+          ],
+          [
+            924,
+            65
+          ],
+          [
+            923,
+            64
+          ],
+          [
+            923,
+            61
+          ],
+          [
+            924,
+            60
+          ]
+        ]
+      },
+      {
+        "id": "vent-05",
+        "roiPixels": [
+          334,
+          703,
+          125,
+          7
+        ],
+        "componentBoundingBoxPixels": [
+          339,
+          703,
+          115,
+          7
+        ],
+        "connectedCheckerPixels": 768,
+        "transparentPixels": 798,
+        "outlinePixels": [
+          [
+            450,
+            703
+          ],
+          [
+            452,
+            704
+          ],
+          [
+            453,
+            705
+          ],
+          [
+            453,
+            707
+          ],
+          [
+            451,
+            709
+          ],
+          [
+            339,
+            709
+          ],
+          [
+            339,
+            704
+          ],
+          [
+            340,
+            703
+          ]
+        ]
+      },
+      {
+        "id": "vent-06",
+        "roiPixels": [
+          464,
+          703,
+          206,
+          7
+        ],
+        "componentBoundingBoxPixels": [
+          469,
+          703,
+          196,
+          7
+        ],
+        "connectedCheckerPixels": 1319,
+        "transparentPixels": 1357,
+        "outlinePixels": [
+          [
+            661,
+            703
+          ],
+          [
+            663,
+            704
+          ],
+          [
+            664,
+            705
+          ],
+          [
+            664,
+            708
+          ],
+          [
+            663,
+            709
+          ],
+          [
+            471,
+            709
+          ],
+          [
+            469,
+            707
+          ],
+          [
+            469,
+            705
+          ],
+          [
+            470,
+            704
+          ],
+          [
+            480,
+            703
+          ]
+        ]
+      },
+      {
+        "id": "vent-07",
+        "roiPixels": [
+          706,
+          703,
+          205,
+          7
+        ],
+        "componentBoundingBoxPixels": [
+          711,
+          703,
+          196,
+          7
+        ],
+        "connectedCheckerPixels": 1319,
+        "transparentPixels": 1361,
+        "outlinePixels": [
+          [
+            903,
+            703
+          ],
+          [
+            905,
+            704
+          ],
+          [
+            906,
+            706
+          ],
+          [
+            906,
+            707
+          ],
+          [
+            904,
+            709
+          ],
+          [
+            712,
+            709
+          ],
+          [
+            711,
+            708
+          ],
+          [
+            711,
+            705
+          ],
+          [
+            713,
+            703
+          ]
+        ]
+      },
+      {
+        "id": "vent-08",
+        "roiPixels": [
+          917,
+          703,
+          125,
+          7
+        ],
+        "componentBoundingBoxPixels": [
+          922,
+          703,
+          115,
+          7
+        ],
+        "connectedCheckerPixels": 774,
+        "transparentPixels": 799,
+        "outlinePixels": [
+          [
+            1035,
+            703
+          ],
+          [
+            1036,
+            704
+          ],
+          [
+            1036,
+            708
+          ],
+          [
+            1035,
+            709
+          ],
+          [
+            923,
+            709
+          ],
+          [
+            922,
+            707
+          ],
+          [
+            922,
+            705
+          ],
+          [
+            924,
+            703
+          ]
+        ]
+      }
+    ]
+  },
+  "buttonDetection": {
+    "rows": 2,
+    "perRow": [
+      8,
+      8
+    ],
+    "method": "bounded component threshold; upper 2 and 3 use the tiny bright face plus padded click box",
+    "faces": [
+      {
+        "id": "button-upper-01",
+        "roiPixels": [
+          440,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          442,
+          643,
+          10,
+          11
+        ],
+        "connectedFacePixels": 109,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-upper-02",
+        "roiPixels": [
+          465,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          470,
+          647,
+          4,
+          4
+        ],
+        "connectedFacePixels": 16,
+        "luminanceThreshold": 100
+      },
+      {
+        "id": "button-upper-03",
+        "roiPixels": [
+          492,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          497,
+          647,
+          4,
+          4
+        ],
+        "connectedFacePixels": 16,
+        "luminanceThreshold": 100
+      },
+      {
+        "id": "button-upper-04",
+        "roiPixels": [
+          520,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          522,
+          644,
+          10,
+          10
+        ],
+        "connectedFacePixels": 99,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-upper-05",
+        "roiPixels": [
+          544,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          546,
+          644,
+          10,
+          10
+        ],
+        "connectedFacePixels": 98,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-upper-06",
+        "roiPixels": [
+          568,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          570,
+          644,
+          10,
+          10
+        ],
+        "connectedFacePixels": 99,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-upper-07",
+        "roiPixels": [
+          592,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          594,
+          644,
+          10,
+          10
+        ],
+        "connectedFacePixels": 97,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-upper-08",
+        "roiPixels": [
+          616,
+          641,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          618,
+          643,
+          10,
+          11
+        ],
+        "connectedFacePixels": 100,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-01",
+        "roiPixels": [
+          440,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          442,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 99,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-02",
+        "roiPixels": [
+          465,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          467,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 100,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-03",
+        "roiPixels": [
+          492,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          494,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 100,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-04",
+        "roiPixels": [
+          520,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          522,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 99,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-05",
+        "roiPixels": [
+          544,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          546,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 98,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-06",
+        "roiPixels": [
+          568,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          570,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 100,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-07",
+        "roiPixels": [
+          592,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          594,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 99,
+        "luminanceThreshold": 80
+      },
+      {
+        "id": "button-lower-08",
+        "roiPixels": [
+          616,
+          665,
+          14,
+          14
+        ],
+        "faceBoundingBoxPixels": [
+          618,
+          666,
+          10,
+          10
+        ],
+        "connectedFacePixels": 100,
+        "luminanceThreshold": 80
+      }
+    ]
+  },
+  "knobDetection": {
+    "method": "Hough circles, Gaussian 5×5, dp=1, minDist=28, param1=65, param2=20, radii 8..18",
+    "circles": [
+      {
+        "key": "phase",
+        "detectedCenterPixels": [
+          779.5,
+          658.5
+        ],
+        "detectedRadiusPixels": 14.100000381469727,
+        "roiPixels": [
+          756,
+          638,
+          188,
+          46
+        ]
+      },
+      {
+        "key": "chroma",
+        "detectedCenterPixels": [
+          827.5,
+          658.5
+        ],
+        "detectedRadiusPixels": 13.600000381469727,
+        "roiPixels": [
+          756,
+          638,
+          188,
+          46
+        ]
+      },
+      {
+        "key": "bright",
+        "detectedCenterPixels": [
+          874.5,
+          658.5
+        ],
+        "detectedRadiusPixels": 12.699999809265137,
+        "roiPixels": [
+          756,
+          638,
+          188,
+          46
+        ]
+      },
+      {
+        "key": "contrast",
+        "detectedCenterPixels": [
+          921.5,
+          659.5
+        ],
+        "detectedRadiusPixels": 9.399999618530273,
+        "roiPixels": [
+          756,
+          638,
+          188,
+          46
+        ]
+      }
+    ]
+  },
+  "caveats": [
+    "La boîte opening englobe le contour courbe; ses coins ne doivent pas servir de clip. allOpeningAlpha0 signifie intérieur polygonal mesuré, pas tous les coins du rectangle englobant.",
+    "Aucun modèle exact ni petite inscription n’a été inventé. Les rôles logiciels des touches et molettes sont des simulations locales.",
+    "Les zones grises de bordure des évents sont volontairement opaques; seules les huit ouvertures de damier identifiées deviennent alpha zéro."
+  ],
+  "visualInspection": {
+    "status": "pass",
+    "method": "capture du PNG intégré au portail Chromium Full HD",
+    "sourceImageReopenedVisually": false,
+    "checkerboardAbsentInExtractedRegions": true
+  }
+}

@@ -1176,3 +1176,48 @@ test('pvmwood masque isolation/lifecycle : broadcast indépendant, anciens sans 
   bank = f.saved['mkt.crtMonitor'].packs;
   assert.equal(Object.keys(bank.pvmwood).length, 9);
 });
+
+/* Sony rack : fixture opt-in seulement ; les 79 scénarios antérieurs restent inchangés. */
+test('sonyrack : contrôleur photo générique, quatre potars, TV INFO et huit préférences sans aperture/volume/masque', () => {
+  const f = fixture(), names = ['phase', 'chroma', 'bright', 'contrast'];
+  f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'sonyrack'].includes(p);
+  f.video.volume = .37;
+  const before = {...f.video.style}, src = f.video.src, stream = f.video.srcObject;
+  f.set({pack: 'sonyrack', hotspots: names.map((key, i) =>
+    ({key, label: key, x: 25 + i * 10, y: 89, width: 5, height: 7})).concat([
+    {action: 'settings', label: 'Image', x: 80, y: 89, width: 5, height: 7},
+    {action: 'source-info', label: 'TV INFO locale', x: 86, y: 89, width: 5, height: 7},
+    {action: 'power', label: 'Power', x: 92, y: 89, width: 5, height: 7}
+  ])});
+  assert.equal(f.host.getPack(), 'sonyrack'); assert.equal(f.api.focus(), true);
+  assert.deepEqual(f.dock.querySelectorAll('input').map(el => el.getAttribute('data-crt-monitor-range')), names);
+  assert.deepEqual(f.hs.querySelectorAll('input').map(el => el.getAttribute('data-crt-monitor-range')), names);
+  assert.equal(f.dock.getAttribute('data-crt-monitor-extended'), 'false');
+  assert.match(f.button('source-info').textContent, /TV INFO/); assert.equal(f.button('mask'), null);
+  for (const key of ['volume', 'aperture']) {
+    assert.equal(f.range(key), null); assert.equal(f.range(key, f.hs), null);
+    assert.equal(f.api.set(key, 90), false); assert.equal(f.api.state()[key], undefined);
+  }
+  assert.equal(f.api.action('mask'), false); assert.equal(f.api.state().bezelMask, undefined);
+  assert.equal(Object.keys(f.api.state()).length, 10, 'contrat moniteur historique');
+  for (const [i, key] of names.entries()) {
+    const range = f.range(key, f.hs); range.value = String(key === 'phase' ? 12 : 110 + i);
+    assert.equal(f.api.input(range), true); assert.equal(f.api.state()[key], Number(range.value));
+  }
+  f.api.action('underscan'); f.api.action('hv'); f.api.action('blue'); f.api.action('mono');
+  assert.equal(f.api.click(f.button('source-info', f.hs)), true);
+  assert.equal(f.api.state().source, 'info'); assert.equal(f.video.muted, true);
+  f.api.action('source-live'); assert.equal(f.video.muted, false);
+  f.api.action('power'); assert.equal(f.api.state().power, false); assert.equal(f.video.muted, true);
+  f.api.action('power'); assert.equal(f.video.muted, false);
+  const saved = f.saved['mkt.crtMonitor'].packs.sonyrack;
+  assert.deepEqual(Object.keys(saved).sort(), ['phase', 'chroma', 'bright', 'contrast', 'underscan', 'hv', 'blue', 'mono'].sort());
+  for (const key of ['volume', 'aperture', 'bezelMask', 'source', 'power']) assert.equal(saved[key], undefined);
+  assert.deepEqual([...new Set(f.writes)], ['mkt.crtMonitor']);
+  assert.equal(f.player.querySelectorAll('video').length, 1); assert.equal(f.player.querySelectorAll('feConvolveMatrix').length, 0);
+  assert.equal(f.video.volume, .37); assert.equal(f.video.src, src); assert.equal(f.video.srcObject, stream);
+  assert.deepEqual(f.video.style, before, 'le contrôleur ne recadre pas ni ne reconnecte la vidéo');
+  f.set({pack: 'photo-a'}); f.set({pack: 'sonyrack'});
+  assert.equal(f.api.state().phase, 12); assert.equal(f.api.state().source, 'live'); assert.equal(f.api.state().power, true);
+  assert.equal(f.api.maskEnabled(), false); assert.match(f.button('source-info').textContent, /TV INFO/);
+});

@@ -1,0 +1,720 @@
+{
+  "id": "sonyrack",
+  "name": "Sony BVM — rack fourni",
+  "label": "SONY / HR TRINITRON · rack fourni (modèle exact non certifié)",
+  "modelNumber": null,
+  "src": "assets/crt-overlays/sony-rack-user/rack.png",
+  "original": "assets/crt-overlays/sony-rack-user/original.jpg",
+  "width": 1376,
+  "height": 768,
+  "opening": [
+    297,
+    157,
+    781,
+    422
+  ],
+  "screenPathPixels": [
+    [
+      915,
+      157
+    ],
+    [
+      1034,
+      158
+    ],
+    [
+      1072,
+      159
+    ],
+    [
+      1074,
+      161
+    ],
+    [
+      1075,
+      163
+    ],
+    [
+      1076,
+      197
+    ],
+    [
+      1077,
+      258
+    ],
+    [
+      1077,
+      485
+    ],
+    [
+      1076,
+      534
+    ],
+    [
+      1075,
+      568
+    ],
+    [
+      1071,
+      572
+    ],
+    [
+      1044,
+      573
+    ],
+    [
+      1008,
+      574
+    ],
+    [
+      929,
+      576
+    ],
+    [
+      871,
+      577
+    ],
+    [
+      799,
+      578
+    ],
+    [
+      585,
+      578
+    ],
+    [
+      511,
+      577
+    ],
+    [
+      448,
+      576
+    ],
+    [
+      403,
+      575
+    ],
+    [
+      335,
+      573
+    ],
+    [
+      304,
+      572
+    ],
+    [
+      301,
+      570
+    ],
+    [
+      300,
+      568
+    ],
+    [
+      299,
+      536
+    ],
+    [
+      298,
+      490
+    ],
+    [
+      297,
+      397
+    ],
+    [
+      297,
+      347
+    ],
+    [
+      298,
+      250
+    ],
+    [
+      299,
+      203
+    ],
+    [
+      300,
+      163
+    ],
+    [
+      301,
+      161
+    ],
+    [
+      303,
+      159
+    ],
+    [
+      344,
+      158
+    ],
+    [
+      459,
+      157
+    ]
+  ],
+  "screenRadius": "1.0% / 2.0%",
+  "defaultMode": "wide",
+  "hotspots": [
+    {
+      "id": "button-upper-01",
+      "kind": "button",
+      "x": 31.90407,
+      "y": 83.333333,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "DIRECT · simulation du flux courant",
+      "rectPixels": [
+        439,
+        640,
+        16,
+        16
+      ],
+      "centerPixels": [
+        447.0,
+        648.0
+      ],
+      "physicalLabel": "Touche haute 1 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "source-live"
+    },
+    {
+      "id": "button-upper-02",
+      "kind": "button",
+      "x": 33.72093,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "MIRE SMPTE · simulation locale",
+      "rectPixels": [
+        464,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        472.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 2 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "source-smpte"
+    },
+    {
+      "id": "button-upper-03",
+      "kind": "button",
+      "x": 35.68314,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "TV INFO · simulation locale",
+      "rectPixels": [
+        491,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        499.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 3 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "source-info"
+    },
+    {
+      "id": "button-upper-04",
+      "kind": "button",
+      "x": 37.718023,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Format 16:9 · simulation locale",
+      "rectPixels": [
+        519,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        527.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 4 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "wide"
+    },
+    {
+      "id": "button-upper-05",
+      "kind": "button",
+      "x": 39.462209,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Format 4:3 · simulation locale",
+      "rectPixels": [
+        543,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        551.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 5 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "classic"
+    },
+    {
+      "id": "button-upper-06",
+      "kind": "button",
+      "x": 41.206395,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Scanlines · simulation locale",
+      "rectPixels": [
+        567,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        575.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 6 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "scan"
+    },
+    {
+      "id": "button-upper-07",
+      "kind": "button",
+      "x": 42.950581,
+      "y": 83.463542,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "UNDERSCAN · simulation locale",
+      "rectPixels": [
+        591,
+        641,
+        16,
+        16
+      ],
+      "centerPixels": [
+        599.0,
+        649.0
+      ],
+      "physicalLabel": "Touche haute 7 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "underscan"
+    },
+    {
+      "id": "button-upper-08",
+      "kind": "button",
+      "x": 44.694767,
+      "y": 83.333333,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Basculer 4:3 / 16:9 · simulation locale",
+      "rectPixels": [
+        615,
+        640,
+        16,
+        16
+      ],
+      "centerPixels": [
+        623.0,
+        648.0
+      ],
+      "physicalLabel": "Touche haute 8 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "format"
+    },
+    {
+      "id": "button-lower-01",
+      "kind": "button",
+      "x": 31.90407,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "POWER · simulation image et son, pas une alimentation matérielle",
+      "rectPixels": [
+        439,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        447.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 1 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "power"
+    },
+    {
+      "id": "button-lower-02",
+      "kind": "button",
+      "x": 33.72093,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "MONO · simulation locale",
+      "rectPixels": [
+        464,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        472.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 2 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "mono"
+    },
+    {
+      "id": "button-lower-03",
+      "kind": "button",
+      "x": 35.68314,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "BLUE ONLY · simulation locale",
+      "rectPixels": [
+        491,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        499.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 3 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "blue"
+    },
+    {
+      "id": "button-lower-04",
+      "kind": "button",
+      "x": 37.718023,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "H/V DELAY · simulation locale",
+      "rectPixels": [
+        519,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        527.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 4 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "hv"
+    },
+    {
+      "id": "button-lower-05",
+      "kind": "button",
+      "x": 39.462209,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Réinitialiser les réglages locaux",
+      "rectPixels": [
+        543,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        551.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 5 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "reset"
+    },
+    {
+      "id": "button-lower-06",
+      "kind": "button",
+      "x": 41.206395,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "DIRECT · simulation du flux courant",
+      "rectPixels": [
+        567,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        575.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 6 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "source-live"
+    },
+    {
+      "id": "button-lower-07",
+      "kind": "button",
+      "x": 42.950581,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "TV INFO · simulation locale",
+      "rectPixels": [
+        591,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        599.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 7 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "source-info"
+    },
+    {
+      "id": "button-lower-08",
+      "kind": "button",
+      "x": 44.694767,
+      "y": 86.328125,
+      "width": 1.162791,
+      "height": 2.083333,
+      "label": "Ouvrir le pupitre Image · réglages locaux",
+      "rectPixels": [
+        615,
+        663,
+        16,
+        16
+      ],
+      "centerPixels": [
+        623.0,
+        671.0
+      ],
+      "physicalLabel": "Touche basse 8 (de gauche à droite)",
+      "positionMethod": "connected-components within bounded button ROI",
+      "simulated": true,
+      "action": "settings"
+    },
+    {
+      "id": "knob-phase",
+      "kind": "knob",
+      "x": 55.523256,
+      "y": 83.723958,
+      "width": 2.252907,
+      "height": 4.036458,
+      "label": "PHASE · réglage simulé local",
+      "rectPixels": [
+        764,
+        643,
+        31,
+        31
+      ],
+      "centerPixels": [
+        779.5,
+        658.5
+      ],
+      "physicalLabel": "Molette 1 · PHASE",
+      "positionMethod": "Hough circle in bounded knob ROI",
+      "simulated": true,
+      "key": "phase"
+    },
+    {
+      "id": "knob-chroma",
+      "kind": "knob",
+      "x": 59.011628,
+      "y": 83.854167,
+      "width": 2.180233,
+      "height": 3.90625,
+      "label": "CHROMA · réglage simulé local",
+      "rectPixels": [
+        812,
+        644,
+        30,
+        30
+      ],
+      "centerPixels": [
+        827.0,
+        659.0
+      ],
+      "physicalLabel": "Molette 2 · CHROMA",
+      "positionMethod": "Hough circle in bounded knob ROI",
+      "simulated": true,
+      "key": "chroma"
+    },
+    {
+      "id": "knob-bright",
+      "kind": "knob",
+      "x": 62.5,
+      "y": 83.854167,
+      "width": 2.034884,
+      "height": 3.645833,
+      "label": "BRIGHT · réglage simulé local",
+      "rectPixels": [
+        860,
+        644,
+        28,
+        28
+      ],
+      "centerPixels": [
+        874.0,
+        658.0
+      ],
+      "physicalLabel": "Molette 3 · BRIGHT",
+      "positionMethod": "Hough circle in bounded knob ROI",
+      "simulated": true,
+      "key": "bright"
+    },
+    {
+      "id": "knob-contrast",
+      "kind": "knob",
+      "x": 65.988372,
+      "y": 84.114583,
+      "width": 2.034884,
+      "height": 3.645833,
+      "label": "CONTRAST · réglage simulé local",
+      "rectPixels": [
+        908,
+        646,
+        28,
+        28
+      ],
+      "centerPixels": [
+        922.0,
+        660.0
+      ],
+      "physicalLabel": "Molette 4 · CONTRAST",
+      "positionMethod": "Hough circle in bounded knob ROI",
+      "simulated": true,
+      "key": "contrast"
+    },
+    {
+      "id": "controller-display-settings",
+      "kind": "display",
+      "x": 47.238372,
+      "y": 83.723958,
+      "width": 6.613372,
+      "height": 3.90625,
+      "label": "Afficheur · ouvrir le pupitre Image (simulation locale)",
+      "rectPixels": [
+        650,
+        643,
+        91,
+        30
+      ],
+      "centerPixels": [
+        695.5,
+        658.0
+      ],
+      "physicalLabel": "Petit afficheur du pupitre",
+      "positionMethod": "bounded visible-display rectangle supplied by user",
+      "simulated": true,
+      "action": "settings"
+    }
+  ],
+  "controlCounts": {
+    "smallSquareButtons": 16,
+    "knobs": 4,
+    "displaySettings": 1,
+    "total": 21
+  },
+  "coordinateConvention": {
+    "opening": "[x,y,width,height], rectangle englobant exact du contour mesuré, en pixels natifs; inclusif au dernier pixel, pas un clip rectangulaire",
+    "screenPathPixels": "Contour convexe horaire natif, implicitement fermé; source de vérité du clip, sans bezelMask",
+    "screenRadius": "Fallback CSS arrondi uniquement en absence de clip polygonal",
+    "hotspots": "x,y = coin supérieur gauche; width,height = étendue; pourcentages de la toile complète 1376 × 768, sans recadrage",
+    "rectPixels": "Zone de clic mesurée en pixels natifs; centerPixels = centre du rectangle de clic"
+  },
+  "screenExtraction": {
+    "roiPixels": [
+      280,
+      140,
+      815,
+      450
+    ],
+    "method": "seuillage luminance > 110, chroma < 15, composante connectée contenant (700,400), enveloppe convexe exacte de 35 points; alpha binaire, RGB inchangés",
+    "pointCount": 35,
+    "checkerComponentBoundingBoxPixels": [
+      297,
+      157,
+      781,
+      422
+    ],
+    "checkerComponentPixels": 326478,
+    "alphaAntialias": "aucun; coupe alpha binaire sur la frontière mesurée",
+    "alphaOnlyOutwardCorrectionPixels": 0
+  },
+  "mappingDescription": {
+    "policy": "Une seule action existante OU key numérique par hotspot. Toutes les fonctions sont des simulations locales; aucune commutation réelle des entrées ni identification des inscriptions minuscules.",
+    "physicalLabels": "Les touches sont nommées uniquement par rangée et numéro. Les noms PHASE/CHROMA/BRIGHT/CONTRAST désignent les quatre rôles de molettes requis, sans identification de numéro de modèle.",
+    "sourceSimulation": "DIRECT=flux courant; MIRE SMPTE et TV INFO=sources locales, pas des entrées matérielles.",
+    "power": "POWER simulé attribué à Touche basse 1; aucune affirmation que cette inscription figure sur la touche.",
+    "settings": "Touche basse 8 et petit afficheur visible [650,643,91,30]. Pas de hotspot sur tout le pupitre, ni sur le tally rouge.",
+    "knobs": "PHASE, CHROMA, BRIGHT, CONTRAST, de gauche à droite; quatre keys locales.",
+    "allowedActions": [
+      "power",
+      "mono",
+      "blue",
+      "underscan",
+      "scan",
+      "format",
+      "settings",
+      "wide",
+      "classic",
+      "hv",
+      "source-smpte",
+      "source-info",
+      "source-live",
+      "reset"
+    ],
+    "allowedKeys": [
+      "phase",
+      "chroma",
+      "bright",
+      "contrast"
+    ]
+  },
+  "integrationHints": {
+    "newPhotoId": "sonyrack",
+    "addWithoutRemovingExistingPhotos": true,
+    "bezelMask": null,
+    "autoscanProfile": {
+      "intensityPercent": 25,
+      "pitchCssPixels": 2,
+      "mask": "aperture",
+      "defaultMode": "wide"
+    },
+    "runtimeScope": "Le parent configure le runtime, les quatre molettes, les huit préférences et les sources TV INFO; aucune modification runtime ici."
+  },
+  "integrationScope": "Assets uniquement : aucun runtime, test, document, ancien asset ou commit modifié."
+}
