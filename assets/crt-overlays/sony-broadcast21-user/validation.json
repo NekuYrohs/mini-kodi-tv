@@ -1,0 +1,171 @@
+{
+  "status": "pass",
+  "source": "/home/ubuntu/upload/TéléviseurSonyTrinitronrétrosurfondblanc.png",
+  "originalSHA256": "23ac9673f01917c576e5c5e990bc5fd9025e7ffd7d9e93c03db6fa8d656d87a8",
+  "copiedOriginalSHA256": "23ac9673f01917c576e5c5e990bc5fd9025e7ffd7d9e93c03db6fa8d656d87a8",
+  "derivativeSHA256": "11ebc42004de2558ca0b5cfa8cf2de3516746c4220e4b5b5b06283dbb9833e3f",
+  "checks": {
+    "sourceCopyByteExact": true,
+    "dimensionsPreserved": true,
+    "rgbIdenticalEveryPixel": true,
+    "rgbaOutput": true,
+    "exteriorWhiteFullyTransparent": true,
+    "allCanvasBordersTransparent": true,
+    "screenCenterTransparent": true,
+    "screenPathConvex": true,
+    "screenPointCount24to80": true,
+    "screenPathWithinOpening": true,
+    "oneRolePerHotspot": true,
+    "actionsAndKeysExist": true,
+    "hotspotsBounded": true,
+    "hotspotCentersOnOpaquePhoto": true,
+    "all18SmallButtonsDetected": true,
+    "all28ControlsMapped": true
+  },
+  "geometry": {
+    "width": 1672,
+    "height": 941,
+    "opening": [
+      403,
+      100,
+      876,
+      617
+    ],
+    "screenPathPointCount": 34,
+    "hotspotCount": 28
+  },
+  "alpha": {
+    "transparentPixels": 1152045,
+    "opaquePixels": 409034,
+    "antialiasedPixels": 12273,
+    "connectedExteriorWhitePixels": 624606,
+    "remainingVisibleConnectedExteriorWhitePixels": 0,
+    "whiteRemovalThreshold": 190,
+    "whiteChromaRangeMaximum": 24
+  },
+  "buttonDetection": {
+    "rows": 2,
+    "perRow": [
+      9,
+      9
+    ],
+    "physicalFaceBoundingBoxesPixels": [
+      [
+        479,
+        824,
+        17,
+        19
+      ],
+      [
+        514,
+        824,
+        17,
+        19
+      ],
+      [
+        549,
+        824,
+        17,
+        19
+      ],
+      [
+        584,
+        825,
+        17,
+        18
+      ],
+      [
+        622,
+        824,
+        18,
+        19
+      ],
+      [
+        658,
+        824,
+        17,
+        19
+      ],
+      [
+        700,
+        824,
+        18,
+        19
+      ],
+      [
+        744,
+        824,
+        17,
+        19
+      ],
+      [
+        790,
+        825,
+        30,
+        18
+      ],
+      [
+        478,
+        865,
+        18,
+        19
+      ],
+      [
+        513,
+        865,
+        18,
+        19
+      ],
+      [
+        549,
+        865,
+        17,
+        19
+      ],
+      [
+        584,
+        865,
+        17,
+        19
+      ],
+      [
+        622,
+        865,
+        17,
+        19
+      ],
+      [
+        657,
+        865,
+        18,
+        19
+      ],
+      [
+        700,
+        865,
+        18,
+        19
+      ],
+      [
+        744,
+        865,
+        17,
+        19
+      ],
+      [
+        790,
+        865,
+        30,
+        19
+      ]
+    ],
+    "method": "composantes connectées 90 < luminance < 155 dans la bande x470..825/y820..888; filtrage dimensions et aire; contrôles circulaires estimés par Hough et transition sombre",
+    "extraRoundButtons": 2
+  },
+  "caveats": [
+    "Les positions circulaires et POWER sont approximatives au pixel près, centrées sur les commandes visibles.",
+    "Les mappings sont des simulations explicites du contrôleur existant, pas des fonctions électroniques réelles ni une identification de numéro de modèle.",
+    "La boîte opening englobe le polygone : le clip doit utiliser screenPathPixels."
+  ],
+  "visualInspection": "Un seul affichage du dérivé; liseré résiduel de verre corrigé en alpha de 2 px; deux petites commandes rondes RGB A et LINE B ajoutées. Aucune variante ni nouveau moniteur."
+}

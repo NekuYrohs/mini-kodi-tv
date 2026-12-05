@@ -441,3 +441,248 @@ test('runtime ES5 strict : aucune syntaxe let/const/arrow ou dépendance', () =>
   assert.match(source, /'use strict'/); assert.doesNotMatch(stripped, /\b(?:let|const|class)\b|=>|`/);
   assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|require)\s*\(/);
 });
+
+/* Extension du fixture uniquement pour les nouveaux tests : les 41 tests
+   historiques ci-dessus gardent leurs entrées et leurs assertions intactes. */
+function broadcastFixture(options = {}) {
+  const f = fixture(options);
+  f.doc.createElementNS = (ns, tag) => {
+    const el = f.doc.createElement(tag); el.namespaceURI = ns; return el;
+  };
+  f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'broadcast21'].includes(p);
+  f.video.volume = options.volume === undefined ? .37 : options.volume;
+  f.set({pack: 'broadcast21', hotspots: broadcastHotspots()});
+  return f;
+}
+function broadcastHotspots() {
+  return ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume'].map((key, i) =>
+    ({key, x: 12 + i * 9, y: 89, width: 5, height: 7})).concat([
+    {action: 'power', x: 85, y: 89, width: 5, height: 7},
+    {action: 'settings', x: 91, y: 89, width: 5, height: 7}
+  ]);
+}
+test('broadcast21 normalize optionnel : douze clés, extras bornés, défaut public original inchangé', () => {
+  const api = library(), extended = api.normalize({aperture: 999, volume: -20}, true);
+  assert.equal(extended.aperture, 100); assert.equal(extended.volume, 0);
+  assert.equal(Object.keys(extended).length, 12);
+  assert.equal(api.normalize(null, true).aperture, 0);
+  assert.equal(api.normalize(null, true).volume, 100);
+  for (const option of [undefined, false, 'broadcast21', 1]) {
+    const original = api.normalize({aperture: 80, volume: 50}, option);
+    assert.equal(Object.keys(original).length, 10);
+    assert.equal(original.aperture, undefined); assert.equal(original.volume, undefined);
+  }
+  for (const value of [NaN, Infinity, null, true, {}, '', ' ']) {
+    assert.equal(api.normalize({aperture: value, volume: value}, true).aperture, 0);
+    assert.equal(api.normalize({aperture: value, volume: value}, true).volume, 100);
+  }
+});
+test('broadcast21 pupitre : six potars ordonnés, six hotspots réels et quatre sur les anciens packs', () => {
+  const f = broadcastFixture();
+  assert.deepEqual(f.dock.querySelectorAll('input').map(el => el.getAttribute('data-crt-monitor-range')),
+    ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume']);
+  assert.equal(f.hs.querySelectorAll('input').length, 6);
+  assert.equal(f.dock.getAttribute('data-crt-monitor-extended'), 'true');
+  assert.equal(f.player.querySelectorAll('video').length, 1);
+  f.api.focus(); const oldExtra = f.range('volume'); oldExtra.focus();
+  f.set({pack: 'photo-a'}); f.api.focus();
+  assert.equal(f.dock.querySelectorAll('input').length, 4);
+  assert.equal(f.hs.querySelectorAll('input').length, 4);
+  assert.equal(f.range('volume'), null); assert.equal(f.range('aperture'), null);
+  assert.equal(f.dock.getAttribute('data-crt-monitor-extended'), 'false');
+  assert.equal(f.api.input(oldExtra), false);
+  assert.equal(f.api.set('volume', 80), false); assert.equal(f.api.set('aperture', 90), false);
+  assert.equal(f.api.state().volume, undefined); assert.equal(f.api.state().aperture, undefined);
+  const all = f.dock.querySelectorAll('[data-f]'); all[all.length - 1].focus();
+  f.api.handleKey(f.event('Tab')); assert.equal(f.doc.activeElement, all[0]);
+  oldExtra.focus(); assert.equal(f.api.handleKey(f.event('ArrowRight')), true);
+  assert.equal(f.api.state().volume, undefined);
+  f.set({pack: 'broadcast21'}); assert.equal(f.dock.querySelectorAll('input').length, 6);
+});
+test('broadcast21 volume : capture réelle sans preset, préférence par pack et restauration exacte', () => {
+  const f = broadcastFixture();
+  assert.equal(f.api.state().volume, 37); assert.equal(f.video.volume, .37);
+  assert.equal(f.writes.length, 0);
+  f.api.set('volume', 63); assert.equal(f.video.volume, .63);
+  f.set({pack: 'photo-a'}, false);
+  f.api.filter(); assert.equal(f.video.volume, .37);
+  f.api.sync(); assert.equal(f.api.state().volume, undefined);
+  f.set({pack: 'broadcast21'});
+  assert.equal(f.api.state().volume, 63); assert.equal(f.video.volume, .63);
+  f.api.focus(); f.api.close(); assert.equal(f.video.volume, .63);
+  for (let i = 0; i < 5; i++) f.api.sync();
+  assert.equal(f.video.volume, .63); assert.equal(f.api.state().volume, 63);
+  f.api.focus(); assert.equal(f.video.volume, .63);
+  f.api.close(); f.api.set('volume', 63); assert.equal(f.video.volume, .63);
+  f.api.release(); assert.equal(f.video.volume, .37);
+});
+test('broadcast21 volume : mire/POWER restent muets, mute initial préservé indépendamment du niveau', () => {
+  for (const muted of [false, true]) {
+    const f = broadcastFixture({muted, volume: .23});
+    f.api.set('volume', 60); assert.equal(f.video.muted, muted);
+    f.api.action('source-smpte'); assert.equal(f.video.muted, true);
+    f.api.set('volume', 11); assert.equal(f.video.volume, .11); assert.equal(f.video.muted, true);
+    f.api.action('source-info'); f.api.action('power');
+    f.api.set('volume', 92); assert.equal(f.video.volume, .92); assert.equal(f.video.muted, true);
+    f.api.close(); assert.equal(f.video.volume, .92); assert.equal(f.video.muted, true);
+    f.api.action('source-live'); assert.equal(f.video.muted, muted); assert.equal(f.video.volume, .92);
+    f.api.focus(); assert.equal(f.video.volume, .92); assert.equal(f.video.muted, muted);
+    f.api.action('power'); f.set({pack: 'photo-b'});
+    assert.equal(f.video.volume, .23); assert.equal(f.video.muted, muted);
+    f.set({pack: 'broadcast21'}); f.api.action('source-info'); f.api.release();
+    assert.equal(f.video.volume, .23); assert.equal(f.video.muted, muted);
+  }
+});
+test('broadcast21 volume : fermeture lecteur, pack non supporté, zéro et bornes sans son forcé', () => {
+  for (const change of [{opened: false}, {pack: 'legacy'}]) {
+    const f = broadcastFixture({volume: 0, muted: true});
+    assert.equal(f.api.state().volume, 0); assert.equal(f.video.volume, 0);
+    f.api.set('volume', 999); assert.equal(f.video.volume, 1);
+    f.api.set('volume', -100); assert.equal(f.video.volume, 0);
+    f.api.set('volume', 50); f.api.action('source-info'); f.set(change);
+    assert.equal(f.video.volume, 0); assert.equal(f.video.muted, true);
+    assert.equal(f.hs.hidden, true); assert.equal(f.api.focus(), false);
+  }
+});
+test('broadcast21 persistance : dix réglages exclusivement, source et POWER jamais enregistrés', () => {
+  const f = broadcastFixture();
+  f.api.set('aperture', 72); f.api.set('volume', 63); f.api.set('phase', 12);
+  f.api.action('source-info'); f.api.action('power');
+  const pack = f.saved['mkt.crtMonitor'].packs.broadcast21;
+  assert.equal(Object.keys(pack).length, 10);
+  assert.equal(pack.aperture, 72); assert.equal(pack.volume, 63);
+  assert.equal(pack.power, undefined); assert.equal(pack.source, undefined);
+  f.set({pack: 'photo-a'}); f.api.set('bright', 120);
+  assert.equal(Object.keys(f.saved['mkt.crtMonitor'].packs['photo-a']).length, 8);
+  assert.equal(f.saved['mkt.crtMonitor'].packs['photo-a'].aperture, undefined);
+  const reload = broadcastFixture({saved: f.saved, volume: .28});
+  assert.equal(reload.api.state().aperture, 72); assert.equal(reload.api.state().volume, 63);
+  assert.equal(reload.video.volume, .63); assert.equal(reload.video.muted, false);
+  assert.equal(reload.api.state().source, 'live'); assert.equal(reload.api.state().power, true);
+  reload.api.release(); assert.equal(reload.video.volume, .28);
+});
+test('broadcast21 anciens presets : volume absent/invalide capturé, extras legacy filtrés', () => {
+  for (const missing of [{}, {volume: 'NaN'}, {volume: null}, {volume: Infinity}]) {
+    const f = broadcastFixture({volume: .42, saved: {'mkt.crtMonitor': {version: 1, packs: {
+      broadcast21: {...missing, aperture: 45, power: false, source: 'smpte'},
+      'photo-a': {volume: 90, aperture: 80, phase: 6}
+    }}}});
+    assert.equal(f.video.volume, .42); assert.equal(f.api.state().volume, 42);
+    assert.equal(f.api.state().aperture, 45); assert.equal(f.api.state().power, true);
+    f.api.set('bright', 110);
+    assert.equal(f.saved['mkt.crtMonitor'].packs.broadcast21.volume, 42);
+    assert.equal(f.saved['mkt.crtMonitor'].packs['photo-a'].volume, undefined);
+    assert.equal(f.saved['mkt.crtMonitor'].packs['photo-a'].aperture, undefined);
+  }
+  const f = broadcastFixture({saved: {'mkt.crtMonitor': {packs: {broadcast21: {volume: -80}}}}});
+  assert.equal(f.api.state().volume, 0); assert.equal(f.video.volume, 0);
+});
+test('broadcast21 aperture : vraie convolution SVG locale, neutre à zéro, somme un et alpha préservé', () => {
+  const f = broadcastFixture(), before = {...f.video.style};
+  const matrix = f.player.querySelector('feConvolveMatrix');
+  assert.equal(matrix.namespaceURI, 'http://www.w3.org/2000/svg');
+  assert.equal(matrix.getAttribute('order'), '3'); assert.equal(matrix.getAttribute('edgeMode'), 'duplicate');
+  assert.equal(matrix.getAttribute('preserveAlpha'), 'true');
+  assert.equal(matrix.getAttribute('divisor'), '1'); assert.equal(matrix.getAttribute('bias'), '0');
+  assert.equal(f.api.filter(), f.exported.filter(f.api.state()));
+  f.api.set('aperture', 100);
+  const filter = f.api.filter(), kernel = matrix.getAttribute('kernelMatrix').split(' ').map(Number);
+  assert.match(filter, /url\("#crtmonitor-aperture-/); assert.doesNotMatch(filter, /blur/);
+  assert.deepEqual(kernel, [0, -.2, 0, -.2, 1.8, -.2, 0, -.2, 0]);
+  assert.ok(Math.abs(kernel.reduce((sum, n) => sum + n, 0) - 1) < 1e-12);
+  f.api.action('source-smpte'); assert.equal(f.node('crtmonitorfx').firstChild.style.filter, filter);
+  f.api.set('aperture', 50); assert.equal(matrix.getAttribute('kernelMatrix').split(' ').map(Number)[4], 1.4);
+  f.api.action('mono'); f.api.action('blue');
+  assert.match(f.api.filter(), /grayscale\(1\) url\("#bvm-blue"\) url\("#crtmonitor-aperture-/);
+  assert.deepEqual(f.video.style, before);
+  f.api.set('aperture', 0); assert.doesNotMatch(f.api.filter(), /aperture/);
+  f.set({pack: 'photo-a'}); assert.doesNotMatch(f.api.filter(), /aperture/);
+  f.set({pack: 'broadcast21'}); assert.equal(f.player.querySelectorAll('feConvolveMatrix').length, 1);
+});
+test('broadcast21 clavier/ranges : six potars efficaces, Home/End et pas de zap mangé', () => {
+  const f = broadcastFixture(); f.api.focus();
+  for (const name of ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume']) {
+    const el = f.range(name); el.focus();
+    f.api.handleKey(f.event('Home')); assert.equal(f.api.state()[name], Number(el.min));
+    f.api.handleKey(f.event('ArrowRight', {shiftKey: true})); assert.equal(f.api.state()[name], Number(el.min) + 5);
+    f.api.handleKey(f.event('End')); assert.equal(f.api.state()[name], Number(el.max));
+    f.api.handleKey(f.event('ArrowRight')); assert.equal(f.api.state()[name], Number(el.max));
+    el.value = String(Number(el.max) - 10); assert.equal(f.api.input(el), true);
+    assert.equal(f.api.state()[name], Number(el.max) - 10);
+    assert.equal(el.getAttribute('aria-valuenow'), String(Number(el.max) - 10));
+  }
+  assert.equal(f.video.volume, .9);
+  for (const key of ['Yellow', 'Blue', 'ChannelUp', 'ChannelDown']) {
+    const e = f.event(key); assert.equal(f.api.handleKey(e), false); assert.equal(e.prevented, false);
+  }
+  f.range('aperture', f.hs).focus(); f.api.handleKey(f.event('Home')); f.api.handleKey(f.event('ArrowRight'));
+  assert.equal(f.api.state().aperture, 1);
+});
+test('broadcast21 drag : extras souris/touch effectifs, limites et interruption au switch', () => {
+  const f = broadcastFixture(); f.api.focus();
+  const knob = f.dock.querySelector('[data-crt-monitor-knob="aperture"]');
+  f.player.dispatch('mousedown', f.event('', {target: knob, clientY: 100, button: 0}));
+  f.doc.dispatch('mousemove', f.event('', {clientY: 80})); assert.equal(f.api.state().aperture, 14);
+  f.doc.dispatch('mousemove', f.event('', {clientY: -1000})); assert.equal(f.api.state().aperture, 100);
+  f.doc.dispatch('mouseup');
+  const el = f.range('volume', f.hs);
+  f.player.dispatch('touchstart', f.event('', {target: el, touches: [{identifier: 3, clientY: 100}]}));
+  f.doc.dispatch('touchmove', f.event('', {touches: [{identifier: 3, clientY: 80}]}));
+  assert.equal(f.api.state().volume, 51); assert.equal(f.video.volume, .51);
+  f.set({pack: 'photo-a'}, false);
+  f.doc.dispatch('touchmove', f.event('', {touches: [{identifier: 3, clientY: 10}]}));
+  assert.equal(f.api.state().volume, undefined); assert.equal(f.video.volume, .37);
+  f.api.focus();
+  const fake = f.dock.appendChild(f.doc.createElement('span'));
+  fake.setAttribute('data-crt-monitor-knob', 'volume');
+  f.player.dispatch('mousedown', f.event('', {target: fake, clientY: 100, button: 0}));
+  assert.equal(fake.getAttribute('data-dragging'), null);
+});
+test('broadcast21 RESET : aperture neutre, volume capturé sans saut à 100, POWER/source transitoires', () => {
+  const f = broadcastFixture({volume: .37, muted: true});
+  f.api.set('volume', 85); f.api.set('aperture', 80); f.api.set('phase', 20);
+  f.api.action('source-info'); f.api.action('power');
+  f.api.action('reset');
+  assert.deepEqual(plain(f.api.state()), {...plain(f.exported.normalize(null, true)), volume: 37});
+  assert.equal(f.video.volume, .37); assert.equal(f.video.muted, true);
+  assert.doesNotMatch(f.api.filter(), /aperture/);
+  assert.equal(f.saved['mkt.crtMonitor'].packs.broadcast21.volume, 37);
+  assert.equal(f.saved['mkt.crtMonitor'].packs.broadcast21.source, undefined);
+});
+test('broadcast21 clipPath : miroir standard et WebKit sur fx, géométrie vidéo jamais écrite', () => {
+  const f = broadcastFixture();
+  f.video.style.clipPath = 'inset(2% 3% round 4%)';
+  f.video.style.WebkitClipPath = 'inset(4% 5% round 6%)';
+  f.video.style.webkitClipPath = 'inset(6% 7% round 8%)';
+  const before = {...f.video.style};
+  f.api.action('source-info'); f.api.action('hv'); f.api.action('underscan');
+  const fx = f.node('crtmonitorfx');
+  for (const key of ['clipPath', 'WebkitClipPath', 'webkitClipPath']) assert.equal(fx.style[key], before[key]);
+  f.set({guide: true}); assert.equal(fx.style.clipPath, before.clipPath); assert.equal(f.video.muted, true);
+  assert.deepEqual(f.video.style, before);
+  delete f.video.style.clipPath; delete f.video.style.WebkitClipPath; delete f.video.style.webkitClipPath;
+  f.api.sync();
+  for (const key of ['clipPath', 'WebkitClipPath', 'webkitClipPath']) assert.equal(fx.style[key], '');
+});
+test('broadcast21 sync/release : aucun refresh récursif, filtre stable et réactivation sans duplication', () => {
+  const f = broadcastFixture(); f.api.set('volume', 64); f.api.set('aperture', 40);
+  f.api.action('source-info'); const refreshes = f.refreshes, filter = f.api.filter();
+  for (let i = 0; i < 20; i++) { f.api.sync(); f.api.apply(); assert.equal(f.api.filter(), filter); }
+  assert.equal(f.refreshes, refreshes); assert.equal(f.video.volume, .64); assert.equal(f.video.muted, true);
+  f.api.release(); f.api.release(); f.api.sync();
+  assert.equal(f.video.volume, .37); assert.equal(f.video.muted, false); assert.equal(f.api.filter(), '');
+  assert.equal(f.timers.size, 0);
+  for (const root of [f.player, f.doc, f.window]) for (const list of Object.values(root.listeners)) assert.equal(list.length, 0);
+  f.set({pack: 'photo-a'}); f.api.release(); f.set({pack: 'broadcast21'});
+  assert.equal(f.api.state().source, 'live'); assert.equal(f.api.state().power, true);
+  assert.equal(f.video.volume, .64); assert.equal(f.api.state().aperture, 40);
+  assert.equal(f.player.querySelectorAll('feConvolveMatrix').length, 1);
+  assert.equal(f.player.querySelectorAll('#crtmonitorcontrols').length, 1);
+  assert.equal(f.player.listeners.mousedown.length, 1); assert.equal(f.doc.listeners.mousemove.length, 1);
+});
+test('broadcast21 CSS : layout six potars proprement scoped et SVG définitions non display:none', () => {
+  assert.match(css, /#crtmonitorcontrols\[data-crt-monitor-extended="true"\] \.crt-monitor-knobs \{ grid-template-columns:repeat\(3/);
+  assert.match(css, /#crtmonitorcontrols\[data-crt-monitor-extended="true"\] \.crt-monitor-knobs \{ grid-template-columns:repeat\(2/);
+  assert.match(css, /\.crt-monitor-filter-defs\s*\{[^}]*pointer-events:none/);
+  assert.doesNotMatch(css, /\.crt-monitor-filter-defs\s*\{[^}]*display:none/);
+});

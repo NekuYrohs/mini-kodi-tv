@@ -13,16 +13,24 @@
  * getCanvasRect() est relatif au player ; les hotspots sont en % de cette toile.
  * Persistance : mkt.crtMonitor = {version:1,packs:{pack:{8 réglages}}}.
  * power/source sont transitoires : ON / live au démarrage et à chaque pack.
+ * Seul broadcast21 ajoute aperture/volume : normalize(value, true), 10 réglages
+ * persistés. normalize(value) et filter(value) gardent leur contrat historique.
+ * Aperture : convolution SVG locale légère, neutre à 0, sans boucle de rendu.
+ * Volume : capture audio réelle sans preset ; le départ du pack ou du lecteur
+ * rend le volume initial. Fermer le seul pupitre conserve le niveau choisi.
+ * RESET remet aperture à 0 et volume au niveau capturé, jamais forcément 100 %.
+ * Le host compose filter() sur la vidéo ; seuls ses clipPath sont copiés sur fx.
  * release() suspend l'instance ; un changement de getPack() la réactive au
  * prochain sync/getter (pas de nouvelle instance ni de DOM dupliqué).
  */
 (function (root) {
   'use strict';
   var STORAGE = 'mkt.crtMonitor';
-  var NUMBERS = {phase: [-45, 45, 0], chroma: [0, 200, 100], bright: [40, 160, 100], contrast: [40, 160, 100]};
+  var NUMBERS = {phase: [-45, 45, 0], chroma: [0, 200, 100], bright: [40, 160, 100], contrast: [40, 160, 100], aperture: [0, 100, 0], volume: [0, 100, 100]};
   var FLAGS = ['underscan', 'hv', 'blue', 'mono'];
   var KEYS = ['phase', 'chroma', 'bright', 'contrast', 'underscan', 'hv', 'blue', 'mono'];
-  var NAMES = {phase: 'Phase', chroma: 'Chroma', bright: 'Luminosité', contrast: 'Contraste'};
+  var EXTRAS = ['aperture', 'volume'], serial = 0;
+  var NAMES = {phase: 'Phase', chroma: 'Chroma', bright: 'Luminosité', contrast: 'Contraste', aperture: 'Aperture', volume: 'Volume'};
   var ACTIONS = ['settings', 'close', 'format', 'wide', 'classic', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-smpte', 'source-info', 'source-live', 'reset'];
   var LABELS = {format: 'FORMAT', wide: '16:9', classic: '4:3', scan: 'SCANLINES', underscan: 'UNDERSCAN', hv: 'H/V DELAY', blue: 'BLUE ONLY', mono: 'MONO', power: 'POWER', 'source-smpte': 'MIRE SMPTE', 'source-info': 'TV INFO · DÉMO', 'source-live': 'DIRECT', reset: 'RESET POTARS', settings: 'IMAGE · B', close: 'FERMER · VERT'};
   function own(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }
@@ -32,18 +40,22 @@
     return isFinite(n) ? n : fallback;
   }
   function clamp(value, min, max, fallback) { return Math.max(min, Math.min(max, finite(value, fallback))); }
-  function normalize(value) {
+  function extendedPack(p) { return p === 'broadcast21'; }
+  function numberKey(k, extended) { return own(NUMBERS, k) && (extended || EXTRAS.indexOf(k) < 0); }
+  function normalize(value, extended) {
     var x = value && typeof value === 'object' ? value : {}, out = {}, i, k, r;
-    for (k in NUMBERS) if (own(NUMBERS, k)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
+    for (k in NUMBERS) if (numberKey(k, extended === true)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
     for (i = 0; i < FLAGS.length; i++) out[FLAGS[i]] = x[FLAGS[i]] === true;
     out.power = x.power !== false;
     out.source = x.source === 'smpte' || x.source === 'info' ? x.source : 'live';
     return out;
   }
   function copy(value) { var out = {}, k; for (k in value) if (own(value, k)) out[k] = value[k]; return out; }
-  function savedState(value) {
-    var clean = normalize(value), out = {}, i;
-    for (i = 0; i < KEYS.length; i++) out[KEYS[i]] = clean[KEYS[i]];
+  function savedState(value, extended) {
+    var clean = normalize(value, extended), out = {}, keys = extended ? KEYS.concat(EXTRAS) : KEYS, i;
+    for (i = 0; i < keys.length; i++) out[keys[i]] = clean[keys[i]];
+    /* Un ancien preset sans volume ne doit pas devenir artificiellement 100 %. */
+    if (extended && (!value || !own(value, 'volume') || finite(value.volume, null) === null)) delete out.volume;
     return out;
   }
   function adjustRect(rect, value) {
@@ -68,12 +80,12 @@
   function create(host) {
     var doc = host.doc || root.document, player = host.getPlayer();
     var stored = host.load(STORAGE, {}), bank = Object.create(null), currentPack = null, cfg = normalize(null);
-    var opened = false, released = false, previousFocus = null, drag = null, savedMuted = null, listeners = [];
+    var opened = false, released = false, previousFocus = null, drag = null, savedMuted = null, savedVolume = null, volumeSuspended = false, listeners = [];
     var hotspotSignature = null, message = '', messageTimer = null, uid = 0;
     var built = false;
-    var fx, demo, black, info, dock, badge, hotspots, status, signalText, signalLeds = {}, allControls = [], hotspotControls = [];
+    var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
     var k, packValues = stored && typeof stored === 'object' && stored.packs && typeof stored.packs === 'object' ? stored.packs : {};
-    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k]);
+    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k));
 
     function safePack(p) { return typeof p === 'string' && p.length > 0 && p.length <= 100 && p !== '__proto__' && p !== 'constructor' && p !== 'prototype'; }
     function pack() { var p = host.getPack(); return typeof p === 'string' ? p : ''; }
@@ -83,6 +95,13 @@
     function supported(p) { return safePack(p) && !!host.supported(p); }
     function restoreMuted() {
       if (savedMuted) { savedMuted.video.muted = savedMuted.value; savedMuted = null; }
+    }
+    function restoreVolume() {
+      if (savedVolume) { savedVolume.video.volume = savedVolume.value; savedVolume = null; }
+    }
+    function initialVolume() {
+      var video = host.getVideo();
+      return clamp(video && video.volume, 0, 1, 1) * 100;
     }
     function clearDrag() {
       if (drag && drag.el && drag.el.removeAttribute) drag.el.removeAttribute('data-dragging');
@@ -96,20 +115,23 @@
     function ensurePack() {
       var p = pack();
       if (currentPack === p) return;
-      restoreMuted(); hideDock(); previousFocus = null;
-      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null);
+      restoreMuted(); restoreVolume(); hideDock(); previousFocus = null;
+      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null, extendedPack(p));
+      if (extendedPack(p) && (!own(bank, p) || !own(bank[p], 'volume'))) cfg.volume = initialVolume();
+      volumeSuspended = false;
       released = false;
       cfg.power = true; cfg.source = 'live'; hotspotSignature = null;
+      rebuildKnobs(extendedPack(p));
       if (built && !listeners.length) startListeners();
     }
     function active() { ensurePack(); return !released && !!host.playerOpen() && supported(currentPack); }
     function interactive() { return active() && !guide() && !menu(); }
-    function state() { ensurePack(); return normalize(cfg); }
+    function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack)); }
     function persist() {
       var out = {version: 1, packs: {}}, p;
       if (!safePack(currentPack)) return;
-      bank[currentPack] = savedState(cfg);
-      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p]);
+      bank[currentPack] = savedState(cfg, extendedPack(currentPack));
+      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p], extendedPack(p));
       host.save(STORAGE, out);
     }
     function make(tag, className, parent, text) {
@@ -147,6 +169,45 @@
       attr(el, 'data-f', ''); attr(el, 'data-crt-monitor-range', key); attr(el, 'aria-label', NAMES[key]);
       allControls.push(el); return el;
     }
+    function rebuildKnobs(extended) {
+      if (!knobs || knobsExtended === extended) return;
+      allControls = allControls.filter(function (el) { return !contains(knobs, el); });
+      while (knobs.firstChild) knobs.removeChild(knobs.firstChild);
+      knobsExtended = extended; attr(dock, 'data-crt-monitor-extended', extended);
+      var keys = extended ? ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume'] : ['phase', 'chroma', 'bright', 'contrast'];
+      keys.forEach(function (name) {
+        var unit = make('div', 'crt-monitor-unit', knobs), label = make('label', 'crt-monitor-name', unit, NAMES[name]);
+        var face = make('span', 'crt-monitor-knob', unit);
+        attr(face, 'data-crt-monitor-knob', name); attr(face, 'aria-hidden', 'true');
+        make('i', '', face);
+        var el = range(name, unit, 'crt-monitor-range'); label.htmlFor = el.id;
+        var value = make('output', 'crt-monitor-value', unit); attr(value, 'data-crt-monitor-value', name); attr(value, 'for', el.id);
+      });
+    }
+    function monitorFilter() {
+      var base = filter(cfg), amount;
+      if (!extendedPack(currentPack)) return base;
+      if (!convolution) {
+        var ns = 'http://www.w3.org/2000/svg';
+        function svgNode(tag, parent) {
+          var el = doc.createElementNS(ns, tag); if (parent) parent.appendChild(el); return el;
+        }
+        var svg = svgNode('svg', player), defs = svgNode('defs', svg), local = svgNode('filter', defs);
+        attr(svg, 'class', 'crt-monitor-filter-defs'); attr(svg, 'width', 0); attr(svg, 'height', 0);
+        attr(svg, 'aria-hidden', 'true'); attr(svg, 'focusable', 'false');
+        attr(local, 'id', filterId); attr(local, 'x', '0%'); attr(local, 'y', '0%');
+        attr(local, 'width', '100%'); attr(local, 'height', '100%'); attr(local, 'color-interpolation-filters', 'sRGB');
+        convolution = svgNode('feConvolveMatrix', local);
+        attr(convolution, 'in', 'SourceGraphic'); attr(convolution, 'order', 3);
+        attr(convolution, 'divisor', 1); attr(convolution, 'bias', 0);
+        attr(convolution, 'edgeMode', 'duplicate'); attr(convolution, 'preserveAlpha', 'true');
+      }
+      /* Noyau à somme 1 : renforce les contours sans assombrir les aplats.
+         Maximum modéré (a=.2), alpha conservé ; à zéro, filtre non appliqué. */
+      amount = clamp(cfg.aperture, 0, 100, 0) / 500;
+      attr(convolution, 'kernelMatrix', [0, -amount, 0, -amount, 1 + 4 * amount, -amount, 0, -amount, 0].join(' '));
+      return base + (amount > 0 ? ' url("#' + filterId + '")' : '');
+    }
     function build() {
       fx = make('div', 'crt-monitor-fx', player); fx.id = 'crtmonitorfx'; fx.hidden = true; attr(fx, 'aria-hidden', 'true');
       demo = make('div', 'crt-monitor-demo', fx); demo.hidden = true;
@@ -170,15 +231,7 @@
       button('close', header);
       var keys = make('div', 'crt-monitor-keyrow', dock);
       ['power', 'format', 'scan', 'underscan', 'hv', 'blue', 'mono'].forEach(function (a) { button(a, keys); });
-      var knobs = make('div', 'crt-monitor-knobs', dock);
-      ['phase', 'chroma', 'bright', 'contrast'].forEach(function (name) {
-        var unit = make('div', 'crt-monitor-unit', knobs), label = make('label', 'crt-monitor-name', unit, NAMES[name]);
-        var face = make('span', 'crt-monitor-knob', unit);
-        attr(face, 'data-crt-monitor-knob', name); attr(face, 'aria-hidden', 'true');
-        make('i', '', face);
-        var el = range(name, unit, 'crt-monitor-range'); label.htmlFor = el.id;
-        var value = make('output', 'crt-monitor-value', unit); attr(value, 'data-crt-monitor-value', name); attr(value, 'for', el.id);
-      });
+      knobs = make('div', 'crt-monitor-knobs', dock); rebuildKnobs(false);
       var sources = make('div', 'crt-monitor-keyrow crt-monitor-sources', dock);
       ['source-live', 'source-smpte', 'source-info', 'reset'].forEach(function (a) { button(a, sources); });
       status = make('output', 'crt-monitor-status', dock, 'Flèches : naviguer · ← / → : régler · Vert / Retour : fermer');
@@ -197,7 +250,7 @@
       list = Array.isArray(list) ? list : [];
       for (i = 0; i < list.length; i++) {
         h = list[i]; if (!h || typeof h !== 'object') continue;
-        key = own(NUMBERS, h.key) ? h.key : '';
+        key = numberKey(h.key, extendedPack(currentPack)) ? h.key : '';
         a = ACTIONS.indexOf(h.action) >= 0 ? h.action : '';
         if (!key && !a) continue;
         var x = finite(h.x, -1), y = finite(h.y, -1), w = finite(h.width, -1), ht = finite(h.height, -1);
@@ -290,16 +343,27 @@
         video.muted = true;
       }
     }
+    function syncVolume(on, video) {
+      if (savedVolume && (savedVolume.video !== video || !on)) restoreVolume();
+      if (on && video) {
+        if (!savedVolume) savedVolume = {video: video, value: clamp(video.volume, 0, 1, 1)};
+        video.volume = clamp(cfg.volume, 0, 100, 100) / 100;
+      }
+    }
     function sync() {
       var on = active(), controlsOn = on && !guide() && !menu(), video = host.getVideo(), canvas;
       if (!controlsOn) { hideDock(); previousFocus = null; }
+      syncVolume(on && extendedPack(currentPack) && !volumeSuspended, video);
       syncMuted(on && (!cfg.power || cfg.source !== 'live'), video);
       fx.hidden = !on || !video || (cfg.power && cfg.source === 'live');
       if (on && video) {
         position(fx, videoRect(video)); fx.style.borderRadius = video.style.borderRadius || '';
+        fx.style.clipPath = video.style.clipPath || '';
+        fx.style.WebkitClipPath = video.style.WebkitClipPath || '';
+        fx.style.webkitClipPath = video.style.webkitClipPath || '';
         demo.hidden = !cfg.power || cfg.source === 'live'; black.hidden = cfg.power;
         demo.className = 'crt-monitor-demo crt-monitor-demo-' + cfg.source; info.hidden = cfg.source !== 'info';
-        demo.style.filter = filter(cfg); demo.style.transform = hvTransform(cfg);
+        demo.style.filter = monitorFilter(); demo.style.transform = hvTransform(cfg);
       }
       if (controlsOn) rebuildHotspots();
       hotspots.hidden = !controlsOn || !hotspotControls.length;
@@ -322,11 +386,12 @@
     }
     function set(key, value) {
       ensurePack();
-      if (released || !supported(currentPack) || (!own(NUMBERS, key) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source')) return false;
-      var out = state(); out[key] = value; out = normalize(out);
-      if (out[key] === cfg[key]) return true;
+      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source')) return false;
+      var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack));
+      if (key === 'volume') volumeSuspended = false;
+      if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
       cfg = out;
-      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0);
+      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0 || EXTRAS.indexOf(key) >= 0);
       return true;
     }
     function action(a) {
@@ -340,7 +405,12 @@
       if (a === 'scan') {
         cancel(); host.setIntensity(host.getIntensity() > 0 ? 0 : 25); announce('Scanlines · ' + host.getIntensity() + ' %'); host.refresh(); sync(); return true;
       }
-      if (a === 'reset') { cfg = normalize(null); changed('Réglages réinitialisés · POWER ON · DIRECT', true); return true; }
+      if (a === 'reset') {
+        var volume = savedVolume ? savedVolume.value * 100 : initialVolume();
+        cfg = normalize(null, extendedPack(currentPack));
+        if (extendedPack(currentPack)) cfg.volume = volume;
+        changed('Réglages réinitialisés · POWER ON · DIRECT', true); return true;
+      }
       if (a.indexOf('source-') === 0) {
         cfg.power = true; cfg.source = a.substring(7); changed('Source · ' + (cfg.source === 'live' ? 'DIRECT · son restauré' : cfg.source.toUpperCase() + ' · démo locale'), false); return true;
       }
@@ -356,6 +426,7 @@
       if (!interactive()) return false;
       cancel(); clearDrag();
       if (!opened) previousFocus = doc.activeElement;
+      volumeSuspended = false;
       opened = true; sync();
       var buttons = dock.querySelectorAll('[data-f]');
       focusElement(buttons.length ? buttons[0] : dock); return true;
@@ -384,6 +455,7 @@
     function handleKey(e) {
       if (!interactive()) return false;
       var key = host.keyName ? host.keyName(e) : e.key, el = control(doc.activeElement), inDock = opened && !dock.hidden;
+      if (el && !visibleFocus(el)) el = null;
       /* Zap couleur/CH traverse toujours, même avec un input sélectionné. */
       if (zapKey(e, key) || e.ctrlKey || e.altKey || e.metaKey) return false;
       if ((key === 'b' || key === 'B') && !(doc.activeElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement.tagName) || doc.activeElement.isContentEditable))) {
@@ -433,6 +505,7 @@
       if (!knob || !interactive() || (e.button !== undefined && e.button !== 0) || (e.touches && e.touches.length !== 1)) return;
       e.preventDefault(); clearDrag(); cancel();
       var name = knob.getAttribute('data-crt-monitor-knob'), field = knob.tagName === 'INPUT' ? knob : dock.querySelector('[data-crt-monitor-range="' + name + '"]');
+      if (!numberKey(name, extendedPack(currentPack)) || !visibleFocus(field)) return;
       focusElement(field);
       attr(knob, 'data-dragging', 'true');
       drag = {el: knob, key: name, y: y, value: cfg[name], touchId: touch ? touch.identifier : null};
@@ -451,7 +524,7 @@
     }
     function release() {
       if (released) return;
-      released = true; clearDrag(); hideDock(); restoreMuted();
+      released = true; clearDrag(); hideDock(); restoreMuted(); restoreVolume();
       fx.hidden = true; hotspots.hidden = true; badge.hidden = true;
       var i;
       for (i = 0; i < listeners.length; i++) listeners[i].el.removeEventListener(listeners[i].type, listeners[i].fn, listeners[i].options);
@@ -473,7 +546,7 @@
     return {
       state: state, action: action, set: set, sync: sync, apply: sync,
       adjusted: function (rect) { return active() ? adjustRect(rect, cfg) : copy(rect); },
-      filter: function () { return active() ? filter(cfg) : ''; },
+      filter: function () { return active() ? monitorFilter() : ''; },
       transform: function () { return active() ? hvTransform(cfg) : ''; },
       visibility: function () { return !active() || cfg.power && cfg.source === 'live' ? 'visible' : 'hidden'; },
       click: click, input: input, handleKey: handleKey, focus: focus, close: close,

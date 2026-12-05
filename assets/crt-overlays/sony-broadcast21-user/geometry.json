@@ -1,0 +1,841 @@
+{
+  "id": "broadcast21",
+  "name": "Sony HR Trinitron Multiformat · broadcast 21 pouces (photo utilisateur)",
+  "label": "SONY / HR TRINITRON MULTIFORMAT · 21 pouces (désignation utilisateur)",
+  "modelNumber": null,
+  "src": "assets/crt-overlays/sony-broadcast21-user/broadcast21.png",
+  "original": "assets/crt-overlays/sony-broadcast21-user/original.png",
+  "width": 1672,
+  "height": 941,
+  "opening": [
+    403,
+    100,
+    876,
+    617
+  ],
+  "screenPathPixels": [
+    [
+      796,
+      100
+    ],
+    [
+      922,
+      100
+    ],
+    [
+      1057,
+      103
+    ],
+    [
+      1163,
+      107
+    ],
+    [
+      1263,
+      113
+    ],
+    [
+      1270,
+      114
+    ],
+    [
+      1274,
+      118
+    ],
+    [
+      1275,
+      123
+    ],
+    [
+      1277,
+      168
+    ],
+    [
+      1278,
+      237
+    ],
+    [
+      1278,
+      641
+    ],
+    [
+      1276,
+      700
+    ],
+    [
+      1273,
+      705
+    ],
+    [
+      1253,
+      707
+    ],
+    [
+      1164,
+      711
+    ],
+    [
+      1011,
+      715
+    ],
+    [
+      942,
+      716
+    ],
+    [
+      734,
+      716
+    ],
+    [
+      614,
+      714
+    ],
+    [
+      506,
+      711
+    ],
+    [
+      419,
+      707
+    ],
+    [
+      411,
+      706
+    ],
+    [
+      407,
+      703
+    ],
+    [
+      406,
+      701
+    ],
+    [
+      405,
+      682
+    ],
+    [
+      403,
+      579
+    ],
+    [
+      403,
+      210
+    ],
+    [
+      404,
+      160
+    ],
+    [
+      406,
+      120
+    ],
+    [
+      407,
+      118
+    ],
+    [
+      411,
+      114
+    ],
+    [
+      489,
+      109
+    ],
+    [
+      606,
+      104
+    ],
+    [
+      726,
+      101
+    ]
+  ],
+  "screenRadius": "1.8% / 2.5%",
+  "defaultMode": "classic",
+  "hotspots": [
+    {
+      "id": "button-upper-01",
+      "kind": "button",
+      "x": 28.4689,
+      "y": 87.247609,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "R · simulation DIRECT (flux courant)",
+      "rectPixels": [
+        476,
+        821,
+        23,
+        25
+      ],
+      "centerPixels": [
+        487.5,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 1 (de gauche à droite)",
+      "action": "source-live"
+    },
+    {
+      "id": "button-upper-02",
+      "kind": "button",
+      "x": 30.562201,
+      "y": 87.247609,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "G · simulation MIRE SMPTE locale",
+      "rectPixels": [
+        511,
+        821,
+        23,
+        25
+      ],
+      "centerPixels": [
+        522.5,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 2 (de gauche à droite)",
+      "action": "source-smpte"
+    },
+    {
+      "id": "button-upper-03",
+      "kind": "button",
+      "x": 32.655502,
+      "y": 87.247609,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "B · simulation TV INFO locale",
+      "rectPixels": [
+        546,
+        821,
+        23,
+        25
+      ],
+      "centerPixels": [
+        557.5,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 3 (de gauche à droite)",
+      "action": "source-info"
+    },
+    {
+      "id": "button-upper-04",
+      "kind": "button",
+      "x": 34.748804,
+      "y": 87.353879,
+      "width": 1.375598,
+      "height": 2.550478,
+      "label": "Format 16:9",
+      "rectPixels": [
+        581,
+        822,
+        23,
+        24
+      ],
+      "centerPixels": [
+        592.5,
+        834.0
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 4 (de gauche à droite)",
+      "action": "wide"
+    },
+    {
+      "id": "button-upper-05",
+      "kind": "button",
+      "x": 37.021531,
+      "y": 87.247609,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "Format 4:3",
+      "rectPixels": [
+        619,
+        821,
+        24,
+        25
+      ],
+      "centerPixels": [
+        631.0,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 5 (de gauche à droite)",
+      "action": "classic"
+    },
+    {
+      "id": "button-upper-06",
+      "kind": "button",
+      "x": 39.174641,
+      "y": 87.247609,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "Activer/désactiver les scanlines",
+      "rectPixels": [
+        655,
+        821,
+        23,
+        25
+      ],
+      "centerPixels": [
+        666.5,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 6 (de gauche à droite)",
+      "action": "scan"
+    },
+    {
+      "id": "button-upper-07",
+      "kind": "button",
+      "x": 41.686603,
+      "y": 87.247609,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "UNDERSCAN · simulation",
+      "rectPixels": [
+        697,
+        821,
+        24,
+        25
+      ],
+      "centerPixels": [
+        709.0,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 7 (de gauche à droite)",
+      "action": "underscan"
+    },
+    {
+      "id": "button-upper-08",
+      "kind": "button",
+      "x": 44.318182,
+      "y": 87.247609,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "SELECT · basculer 4:3 / 16:9",
+      "rectPixels": [
+        741,
+        821,
+        23,
+        25
+      ],
+      "centerPixels": [
+        752.5,
+        833.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 8 (de gauche à droite)",
+      "action": "format"
+    },
+    {
+      "id": "button-upper-09",
+      "kind": "button",
+      "x": 47.069378,
+      "y": 87.353879,
+      "width": 2.15311,
+      "height": 2.550478,
+      "label": "MENU · ouvrir le pupitre Image",
+      "rectPixels": [
+        787,
+        822,
+        36,
+        24
+      ],
+      "centerPixels": [
+        805.0,
+        834.0
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche haute 9 (de gauche à droite)",
+      "action": "settings"
+    },
+    {
+      "id": "button-lower-01",
+      "kind": "button",
+      "x": 28.409091,
+      "y": 91.604676,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "H/V DELAY · simulation",
+      "rectPixels": [
+        475,
+        862,
+        24,
+        25
+      ],
+      "centerPixels": [
+        487.0,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 1 (de gauche à droite)",
+      "action": "hv"
+    },
+    {
+      "id": "button-lower-02",
+      "kind": "button",
+      "x": 30.502392,
+      "y": 91.604676,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "BLUE ONLY · simulation",
+      "rectPixels": [
+        510,
+        862,
+        24,
+        25
+      ],
+      "centerPixels": [
+        522.0,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 2 (de gauche à droite)",
+      "action": "blue"
+    },
+    {
+      "id": "button-lower-03",
+      "kind": "button",
+      "x": 32.655502,
+      "y": 91.604676,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "MONO · simulation",
+      "rectPixels": [
+        546,
+        862,
+        23,
+        25
+      ],
+      "centerPixels": [
+        557.5,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 3 (de gauche à droite)",
+      "action": "mono"
+    },
+    {
+      "id": "button-lower-04",
+      "kind": "button",
+      "x": 34.748804,
+      "y": 91.604676,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "Réinitialiser les réglages du pupitre",
+      "rectPixels": [
+        581,
+        862,
+        23,
+        25
+      ],
+      "centerPixels": [
+        592.5,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 4 (de gauche à droite)",
+      "action": "reset"
+    },
+    {
+      "id": "button-lower-05",
+      "kind": "button",
+      "x": 37.021531,
+      "y": 91.604676,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "Basculer le format 4:3 / 16:9",
+      "rectPixels": [
+        619,
+        862,
+        23,
+        25
+      ],
+      "centerPixels": [
+        630.5,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 5 (de gauche à droite)",
+      "action": "format"
+    },
+    {
+      "id": "button-lower-06",
+      "kind": "button",
+      "x": 39.114833,
+      "y": 91.604676,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "DIRECT · revenir au flux courant",
+      "rectPixels": [
+        654,
+        862,
+        24,
+        25
+      ],
+      "centerPixels": [
+        666.0,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 6 (de gauche à droite)",
+      "action": "source-live"
+    },
+    {
+      "id": "button-lower-07",
+      "kind": "button",
+      "x": 41.686603,
+      "y": 91.604676,
+      "width": 1.435407,
+      "height": 2.656748,
+      "label": "Ouvrir le pupitre Image",
+      "rectPixels": [
+        697,
+        862,
+        24,
+        25
+      ],
+      "centerPixels": [
+        709.0,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 7 (de gauche à droite)",
+      "action": "settings"
+    },
+    {
+      "id": "button-lower-08",
+      "kind": "button",
+      "x": 44.318182,
+      "y": 91.604676,
+      "width": 1.375598,
+      "height": 2.656748,
+      "label": "SELECT · basculer 4:3 / 16:9",
+      "rectPixels": [
+        741,
+        862,
+        23,
+        25
+      ],
+      "centerPixels": [
+        752.5,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 8 (de gauche à droite)",
+      "action": "format"
+    },
+    {
+      "id": "button-lower-09",
+      "kind": "button",
+      "x": 47.069378,
+      "y": 91.604676,
+      "width": 2.15311,
+      "height": 2.656748,
+      "label": "MENU · ouvrir le pupitre Image",
+      "rectPixels": [
+        787,
+        862,
+        36,
+        25
+      ],
+      "centerPixels": [
+        805.0,
+        874.5
+      ],
+      "positionMethod": "connected-components",
+      "physicalLabel": "Touche basse 9 (de gauche à droite)",
+      "action": "settings"
+    },
+    {
+      "id": "large-left-control",
+      "kind": "dial-button",
+      "x": 21.590909,
+      "y": 88.416578,
+      "width": 2.691388,
+      "height": 5.100956,
+      "label": "Grande commande gauche · ouvrir le pupitre Image",
+      "rectPixels": [
+        361,
+        832,
+        45,
+        48
+      ],
+      "centerPixels": [
+        383.5,
+        856.0
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "Grande commande gauche",
+      "action": "settings"
+    },
+    {
+      "id": "knob-aperture",
+      "kind": "knob",
+      "x": 52.990431,
+      "y": 88.629118,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "APERTURE · réglage du contrôleur",
+      "rectPixels": [
+        886,
+        834,
+        43,
+        43
+      ],
+      "centerPixels": [
+        907.5,
+        855.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "APERTURE",
+      "key": "aperture"
+    },
+    {
+      "id": "knob-bright",
+      "kind": "knob",
+      "x": 57.117225,
+      "y": 88.629118,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "BRIGHT · réglage du contrôleur",
+      "rectPixels": [
+        955,
+        834,
+        43,
+        43
+      ],
+      "centerPixels": [
+        976.5,
+        855.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "BRIGHT",
+      "key": "bright"
+    },
+    {
+      "id": "knob-chroma",
+      "kind": "knob",
+      "x": 60.885167,
+      "y": 88.629118,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "CHROMA · réglage du contrôleur",
+      "rectPixels": [
+        1018,
+        834,
+        43,
+        43
+      ],
+      "centerPixels": [
+        1039.5,
+        855.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "CHROMA",
+      "key": "chroma"
+    },
+    {
+      "id": "knob-phase",
+      "kind": "knob",
+      "x": 64.593301,
+      "y": 88.629118,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "PHASE · réglage du contrôleur",
+      "rectPixels": [
+        1080,
+        834,
+        43,
+        43
+      ],
+      "centerPixels": [
+        1101.5,
+        855.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "PHASE",
+      "key": "phase"
+    },
+    {
+      "id": "knob-contrast",
+      "kind": "knob",
+      "x": 68.241627,
+      "y": 88.629118,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "CONTRAST · réglage du contrôleur",
+      "rectPixels": [
+        1141,
+        834,
+        43,
+        43
+      ],
+      "centerPixels": [
+        1162.5,
+        855.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "CONTRAST",
+      "key": "contrast"
+    },
+    {
+      "id": "knob-volume",
+      "kind": "knob",
+      "x": 71.710526,
+      "y": 88.735388,
+      "width": 2.57177,
+      "height": 4.569607,
+      "label": "VOLUME · réglage du contrôleur",
+      "rectPixels": [
+        1199,
+        835,
+        43,
+        43
+      ],
+      "centerPixels": [
+        1220.5,
+        856.5
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "VOLUME",
+      "key": "volume"
+    },
+    {
+      "id": "button-power",
+      "kind": "power",
+      "x": 77.093301,
+      "y": 88.204038,
+      "width": 2.093301,
+      "height": 5.100956,
+      "label": "POWER · couper/rétablir image et son sans déconnecter le flux",
+      "rectPixels": [
+        1289,
+        830,
+        35,
+        48
+      ],
+      "centerPixels": [
+        1306.5,
+        854.0
+      ],
+      "positionMethod": "circle/edge estimate",
+      "physicalLabel": "POWER",
+      "action": "power"
+    },
+    {
+      "id": "button-rgb-a",
+      "kind": "round-button",
+      "x": 26.315789,
+      "y": 87.566419,
+      "width": 1.196172,
+      "height": 2.125399,
+      "rectPixels": [
+        440,
+        824,
+        20,
+        20
+      ],
+      "centerPixels": [
+        450.0,
+        834.0
+      ],
+      "action": "source-live",
+      "label": "RGB A · simulation DIRECT (flux courant, pas une vraie entrée)",
+      "physicalLabel": "RGB A",
+      "positionMethod": "visible-circle estimate during the single derivative inspection"
+    },
+    {
+      "id": "button-line-b",
+      "kind": "round-button",
+      "x": 26.315789,
+      "y": 91.817216,
+      "width": 1.196172,
+      "height": 2.125399,
+      "rectPixels": [
+        440,
+        864,
+        20,
+        20
+      ],
+      "centerPixels": [
+        450.0,
+        874.0
+      ],
+      "action": "source-info",
+      "label": "LINE B · simulation TV INFO locale (pas une vraie entrée)",
+      "physicalLabel": "LINE B",
+      "positionMethod": "visible-circle estimate during the single derivative inspection"
+    }
+  ],
+  "controlCounts": {
+    "smallSquareButtons": 18,
+    "smallRoundButtons": 2,
+    "largeLeftControl": 1,
+    "knobs": 6,
+    "power": 1,
+    "total": 28
+  },
+  "coordinateConvention": {
+    "opening": "[x,y,width,height] en pixels natifs; boîte englobante, pas un clip rectangulaire",
+    "screenPathPixels": "polygone convexe horaire en pixels natifs, implicitement fermé; source de vérité du clip",
+    "screenRadius": "fallback CSS border-radius, pour rendu sans clip polygonal uniquement",
+    "hotspots": "x,y = coin supérieur gauche; width,height = étendue, en % de la toile complète 1672 × 941; ne pas recadrer la photo",
+    "rectPixels": "zone de clic avec léger padding, en pixels natifs"
+  },
+  "screenExtraction": {
+    "roiPixels": [
+      400,
+      95,
+      882,
+      625
+    ],
+    "method": "composante du verre gris (luminance OpenCV > 65) contenant (840,400), enveloppe convexe, simplification epsilon 0.4 px; extension extérieure alpha-only de 2 px pour retirer le liseré résiduel du verre",
+    "pointCount": 34,
+    "glassComponentBoundingBoxPixels": [
+      405,
+      102,
+      872,
+      613
+    ],
+    "alphaAntialias": "masque polygonal suréchantillonné 4× puis LANCZOS; RGB inchangé",
+    "alphaOnlyOutwardCorrectionPixels": 2
+  },
+  "mappingDescription": {
+    "policy": "Chaque commande physique a exactement une action existante OU une key numérique, jamais les deux. Les rôles logiciels ne prétendent pas reproduire les fonctions électroniques du moniteur. Les labels de touches non déchiffrés sont positionnels; R/G/B dans les labels de simulation ne sont pas des inscriptions certifiées de la photo.",
+    "sourceSimulation": "source-live = flux courant DIRECT; source-smpte = mire SMPTE locale; source-info = TV INFO locale; aucune vraie entrée R/G/B/SDI commutée.",
+    "selectMenu": "Quatre touches à droite : colonne 8 = format, colonne 9 = settings, même rôle univoque aux deux rangées. Aucun close fantôme.",
+    "largeControl": "La grande commande à gauche ouvre settings.",
+    "knobs": "APERTURE, BRIGHT, CHROMA, PHASE, CONTRAST, VOLUME dans cet ordre de gauche à droite; six keys déjà présentes dans le contrôleur.",
+    "power": "La touche physique POWER est seule mappée à power.",
+    "allowedActions": [
+      "settings",
+      "format",
+      "wide",
+      "classic",
+      "scan",
+      "underscan",
+      "hv",
+      "blue",
+      "mono",
+      "power",
+      "source-smpte",
+      "source-info",
+      "source-live",
+      "reset"
+    ],
+    "allowedKeys": [
+      "aperture",
+      "bright",
+      "chroma",
+      "phase",
+      "contrast",
+      "volume"
+    ],
+    "roundSourceControls": "Deux petites commandes rondes près de RGB A et LINE B : source-live et source-info, simulations seulement, pas de commutation matérielle."
+  },
+  "integrationScope": "Assets uniquement : ni runtime, ni HTML, ni tests, ni Git modifiés."
+}

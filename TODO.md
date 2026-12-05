@@ -13,7 +13,7 @@
 - [x] Menu à P/flèches/OK/Vert/Retour, focus visible, Tab confiné ; curseurs PVM natifs, zapping couleur/CH± conservé. Calques décoratifs traversables au pointeur.
 - [x] Sept boutons temporaires conservés : visibles au curseur/flèches/Tab, masqués après 4,5 secondes, focus protégé. Guide, numéros, favoris, rappel et plein écran restent indépendants.
 - [x] Guide : même vidéo dans l’aperçu, effets adaptés, châssis et panneaux masqués ; textes et horloge non filtrés. Changements d’apparence sans reconnexion ni cumul de filtres ; OFF et retour original restaurent les styles.
-- [x] **307 tests automatisés réussis, 0 échec**, dont les 169 historiques, avec contrats anciens et nouveaux.
+- [x] **328 tests automatisés réussis, 0 échec**, dont les 169 historiques, avec contrats anciens et nouveaux.
 - [x] Contrôles Chromium consignés dans `controle-bvm20-interactif-chromium.json` dans le ZIP de livraison : 110 dispositions (11 photos × 2 formats × 5 tailles d’écran), 8 touches + POWER + 4 potentiomètres réellement actionnés au clavier/glisser, pupitre Image/B, mires locales silencieuses, mute antérieur respecté, réglages indépendants par cadre, zapping Jaune/Bleu/CH± depuis les ranges, premier BVM et état OFF restaurés, et **0 réinitialisation média** lors des changements d’apparence.
 
 La publication sur `main` se fait sans force. **Publication vérifiée** : les contrôles comparent les empreintes HTML/CSS/JS et assets sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
@@ -22,7 +22,7 @@ L’application contient quatre playlists intégrées et un seul élément vidé
 
 ## BVM-1310 fourni par l’utilisateur
 
-- [x] À cette première livraison, deux choix supplémentaires Standard/Slimframe utilisaient les PNG originaux 1920×1080, identiques octet pour octet ; le catalogue comptait alors douze choix. (Historique : le catalogue actuel en compte 21.)
+- [x] À cette première livraison, deux choix supplémentaires Standard/Slimframe utilisaient les PNG originaux 1920×1080, identiques octet pour octet ; le catalogue comptait alors douze choix. (Historique : le catalogue actuel en compte 22.)
 - [x] Toile du cadre conservée en 16:9 ; vidéo proportionnée dans l’ouverture transparente, 4:3 initial ou 16:9, sans rognage forcé. Chargement du PNG à la demande, calque décoratif traversable.
 - [x] Preset `.slangp`, `.cfg` et archive ZIP originale complets conservés avec crédit Loony555 et notice ; shader RetroArch non exécuté sur VIDAA, pas de fausse conversion CP/shadowMask.
 - [x] Première intégration : les boutons photographiés étaient décoratifs. État actuel : hotspots et potentiomètres sont actifs et reliés aux effets du portail, avec pupitre complet Image · B ; pixels PNG intacts et voyants imprimés figés.
@@ -37,3 +37,10 @@ Les contrôles de publication doivent également comparer les nouveaux PNG et fi
 - [x] Validation locale de POWER/son, mires, potentiomètres, pupitre, zapping et restauration sans reconnexion ; les mires de démonstration sont silencieuses et respectent le mute antérieur.
 - [ ] Essai sur TV physique et contrôle avec flux réels (non réalisés) ; 60 FPS non mesuré.
 - [x] Modules et nouveaux assets publiés sur GitHub Pages et vérifiés par leurs empreintes aux URL normales/versionnées ; ZIP complet régénéré avec guide, reçu et rapports.
+
+## Moniteur Sony Broadcast 21 pouces fourni — 5 décembre
+
+- [x] PNG utilisateur ajouté sans remplacer les 21 anciens choix ; source intacte et dérivé alpha à écran courbe.
+- [x] 28 zones photographiées alignées ; six molettes et pupitre, Aperture et Volume actifs seulement pour ce pack. Le volume reste choisi après fermeture du seul pupitre.
+- [x] Test Chromium Full HD réussi : 22 zones de boutons, six molettes, vingt dispositions (deux formats, cinq tailles, underscan ON/OFF), guide, couleurs, restauration et zéro reset média.
+- [ ] Publier, vérifier les empreintes servies et actualiser le ZIP complet avec mockup HD et rapport.

@@ -2,6 +2,11 @@
    le premier BVM, un autre pupitre ou les photographies du châssis.
    Les surfaces parentes laissent passer les clics ; seuls les contrôles
    effectifs sont interactifs. Aucun tampon vide / clip sur la vidéo. */
+.crt-monitor-filter-defs {
+  position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;
+}
+/* Définitions SVG présentes dans le DOM (pas display:none) : filtre de
+   convolution utilisé exclusivement par broadcast21 via le filter du host. */
 #crtmonitorfx,
 #crtmonitorcontrols,
 #crtmonitorhotspots,
@@ -109,6 +114,7 @@
 #crtmonitorcontrols .crt-monitor-button:hover { border-color:#ebf8ff; }
 #crtmonitorcontrols .crt-monitor-button:active { box-shadow:inset 0 2px 4px #0008; }
 #crtmonitorcontrols .crt-monitor-knobs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:18px 0; }
+#crtmonitorcontrols[data-crt-monitor-extended="true"] .crt-monitor-knobs { grid-template-columns:repeat(3,minmax(0,1fr)); }
 #crtmonitorcontrols .crt-monitor-unit { display:grid; grid-template-columns:56px minmax(0,1fr); grid-template-rows:24px 32px 32px; gap:3px 10px; min-width:0; padding:12px; border:1px solid #0e1c2580; border-top-color:#b9ccd333; border-radius:5px; background:linear-gradient(#17263055,#45545e33); }
 #crtmonitorcontrols .crt-monitor-name { grid-column:2; grid-row:1; font-size:14px; font-weight:700; white-space:nowrap; }
 #crtmonitorcontrols .crt-monitor-knob {
@@ -199,6 +205,7 @@
   #crtmonitorcontrols .crt-monitor-button { min-width:91px; min-height:44px; font-size:11px; padding:9px; }
   #crtmonitorcontrols .crt-monitor-keyrow { gap:7px; margin-top:10px; }
   #crtmonitorcontrols .crt-monitor-knobs { grid-template-columns:repeat(2,minmax(0,1fr)); margin:12px 0; gap:8px; }
+  #crtmonitorcontrols[data-crt-monitor-extended="true"] .crt-monitor-knobs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #crtmonitorcontrols .crt-monitor-unit { grid-template-rows:20px 24px 30px; }
   #crtmonitorcontrols .crt-monitor-status { font-size:10px; }
   #crtmonitorcontrols .crt-monitor-note { font-size:10px; }

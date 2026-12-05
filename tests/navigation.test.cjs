@@ -3309,9 +3309,9 @@ function studioOutput(f, key) {
   return f.crtStudioValues.find(el => el.getAttribute('data-crt-studio-value') === key);
 }
 
-test('CRT Studio : HTML expose vingt et un choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
+test('CRT Studio : HTML expose vingt-deux choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 21); assert.equal(new Set(choices).size, 21);
+  assert.equal(choices.length, 22); assert.equal(new Set(choices).size, 22);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3657,9 +3657,9 @@ function realPhotoChoiceMarkup() {
 test('CRT Catalogue 21 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
   const buttons = realPhotoChoiceMarkup();
   const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
-    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES];
-  assert.equal(buttons.length, 21);
-  assert.deepEqual(buttons.map(item => item.pack), expected, 'douze anciens choix préservés, neuf ajouts et aucun doublon');
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21'];
+  assert.equal(buttons.length, 22);
+  assert.deepEqual(buttons.map(item => item.pack), expected, '21 anciens choix préservés, ajout Broadcast21 et aucun doublon');
   assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
   const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(choicesSection, 'conteneur réel du catalogue');
