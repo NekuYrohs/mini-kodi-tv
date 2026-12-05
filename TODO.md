@@ -13,7 +13,7 @@
 - [x] Menu à P/flèches/OK/Vert/Retour, focus visible, Tab confiné ; curseurs PVM natifs, zapping couleur/CH± conservé. Calques décoratifs traversables au pointeur.
 - [x] Sept boutons temporaires conservés : visibles au curseur/flèches/Tab, masqués après 4,5 secondes, focus protégé. Guide, numéros, favoris, rappel et plein écran restent indépendants.
 - [x] Guide : même vidéo dans l’aperçu, effets adaptés, châssis et panneaux masqués ; textes et horloge non filtrés. Changements d’apparence sans reconnexion ni cumul de filtres ; OFF et retour original restaurent les styles.
-- [x] **347 tests automatisés réussis, 0 échec**, dont les 169 historiques, avec contrats anciens et nouveaux.
+- [x] **365 tests automatisés réussis, 0 échec**, dont les 169 historiques, avec contrats anciens et nouveaux.
 - [x] Contrôles Chromium consignés dans `controle-bvm20-interactif-chromium.json` dans le ZIP de livraison : 110 dispositions (11 photos × 2 formats × 5 tailles d’écran), 8 touches + POWER + 4 potentiomètres réellement actionnés au clavier/glisser, pupitre Image/B, mires locales silencieuses, mute antérieur respecté, réglages indépendants par cadre, zapping Jaune/Bleu/CH± depuis les ranges, premier BVM et état OFF restaurés, et **0 réinitialisation média** lors des changements d’apparence.
 
 La publication sur `main` se fait sans force. **Publication vérifiée** : les contrôles comparent les empreintes HTML/CSS/JS et assets sur GitHub Pages, aux adresses normales et versionnées. La livraison comprend un ZIP complet, un guide et les rapports des nouveaux contrôles ; les PNG Duimon intacts et leurs licences restent dans une archive de références distincte.
@@ -53,3 +53,15 @@ Les contrôles de publication doivent également comparer les nouveaux PNG et fi
 - [x] Tests automatisés du masque et de non-régression exécutés ; captures et rapport Chromium joints à la livraison.
 
 La clôture de livraison utilise le reçu de publication et le manifeste du ZIP, qui identifient le commit contrôlé.
+
+## Masque noir généré pour le PVM bois — 5 décembre
+
+- [x] Cible `pvmwood` identifiée ; photo claire sur bois, pupitre, anciens cadres et 46 assets antérieurs conservés octet pour octet.
+- [x] Insert noir mat réellement généré par IA, optimisé en PNG RGBA 1920×1080 ; maître et provenance conservés séparément.
+- [x] Trou 16:9 exact, angles doux, clipping et effets alignés ; OFF restitue la géométrie antérieure, 4:3 et underscan préservés.
+- [x] Bouton MASQUE ON/OFF remplaçant TV INFO sur ce seul PVM ; quatre molettes conservées et neuf réglages persistés indépendamment du Sony 21 pouces.
+- [x] Profil Trinitron 25 % / 2 px / aperture RGB, nommé dans Packs ; migration unique ciblée, réglages manuels ultérieurs et autres préférences conservés.
+- [x] 365 tests automatisés réussis, 0 échec ; Chromium PVM 40 dispositions, audio, guide, persistance, télécommande et zéro reset média/erreur/404.
+- [x] Contrôle Sony 21 pouces à six molettes et ancien masque rejoué avec succès, 40 dispositions et zéro reset média/erreur/404.
+
+La publication et l’archive complètes sont contrôlées par le reçu et le manifeste liés au commit final. Les essais TV physique et 60 FPS restent non réalisés.

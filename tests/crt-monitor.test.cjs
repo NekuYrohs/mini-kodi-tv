@@ -899,3 +899,280 @@ test('broadcast21 masque getters : idempotents, aucun save/refresh ou style vid�
   assert.equal(f.video.volume, .58); assert.equal(f.video.muted, true);
   assert.equal(f.player.querySelectorAll('#crtmonitormask').length, 1); assert.equal(mask.querySelector('img'), image);
 });
+
+/* pvmwood partage seulement le masque avec broadcast21 : quatre potars,
+   neuf préférences, et aucun contrôle aperture/volume ni nouveau média. */
+function pvmwoodFixture(options = {}) {
+  const f = fixture(options);
+  f.doc.createElementNS = (ns, tag) => {
+    const el = f.doc.createElement(tag); el.namespaceURI = ns; return el;
+  };
+  f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'broadcast21', 'pvmwood'].includes(p);
+  f.host.getMaskInfo = () => ({src: f.host.getPack() === 'pvmwood'
+    ? 'assets/crt-overlays/sony-user-20261204/pvmwood-mask-16x9.png'
+    : 'assets/crt-overlays/sony-broadcast21-user/mask-16x9.png'});
+  f.host.getMaskRect = () => f.host.getPack() === 'pvmwood'
+    ? {left: 160, top: 120, width: 640, height: 360, border: 0}
+    : {left: 120, top: 80, width: 640, height: 360, border: 0};
+  f.video.volume = options.volume === undefined ? .41 : options.volume;
+  f.set({pack: 'pvmwood', hotspots: pvmwoodHotspots()});
+  return f;
+}
+function pvmwoodHotspots() {
+  return ['phase', 'chroma', 'bright', 'contrast'].map((key, i) =>
+    ({key, x: 25 + i * 10, y: 89, width: 5, height: 7})).concat([
+    {action: 'power', x: 85, y: 89, width: 5, height: 7},
+    {action: 'settings', x: 91, y: 89, width: 5, height: 7}
+  ]);
+}
+test('pvmwood normalize masqué : onze clés, quatre nombres, booléen strict et contrats historiques préservés', () => {
+  const api = library(), input = Object.freeze({bezelMask: true, phase: 90, aperture: 80, volume: 12,
+    power: false, source: 'info', unknown: 1});
+  const normalized = api.normalize(input, false, true);
+  assert.deepEqual(Object.keys(normalized).sort(), ['phase', 'chroma', 'bright', 'contrast',
+    'underscan', 'hv', 'blue', 'mono', 'bezelMask', 'power', 'source'].sort());
+  assert.equal(normalized.phase, 45); assert.equal(normalized.bezelMask, true);
+  assert.equal(normalized.aperture, undefined); assert.equal(normalized.volume, undefined);
+  assert.equal(normalized.power, false); assert.equal(normalized.source, 'info');
+  normalized.bezelMask = false; assert.equal(input.bezelMask, true);
+  assert.equal(api.normalize(null, false, true).bezelMask, false);
+  for (const value of [undefined, null, false, 0, 1, 'true', 'false', {}, []]) {
+    assert.equal(api.normalize({bezelMask: value}, false, true).bezelMask, false);
+  }
+  for (const option of [undefined, false, 1, 'pvmwood']) {
+    const original = api.normalize(input, false, option);
+    assert.equal(Object.keys(original).length, 10); assert.equal(original.bezelMask, undefined);
+  }
+  assert.equal(Object.keys(api.normalize(input)).length, 10);
+  for (const masked of [undefined, false, true]) {
+    const broadcast = api.normalize(input, true, masked);
+    assert.equal(Object.keys(broadcast).length, 13); assert.equal(broadcast.bezelMask, true);
+    assert.equal(broadcast.aperture, 80); assert.equal(broadcast.volume, 12);
+  }
+});
+test('pvmwood pupitre : quatre potars efficaces, extras rejetés sans SVG ni modification du volume', () => {
+  const f = pvmwoodFixture(), names = ['phase', 'chroma', 'bright', 'contrast'];
+  assert.deepEqual(f.dock.querySelectorAll('input').map(el => el.getAttribute('data-crt-monitor-range')), names);
+  assert.equal(f.hs.querySelectorAll('input').length, 4);
+  assert.equal(f.dock.getAttribute('data-crt-monitor-extended'), 'false');
+  assert.equal(f.range('aperture'), null); assert.equal(f.range('volume'), null);
+  f.set({hotspots: pvmwoodHotspots().concat([
+    {key: 'aperture', x: 5, y: 89, width: 5, height: 7},
+    {key: 'volume', x: 15, y: 89, width: 5, height: 7}
+  ])});
+  assert.equal(f.hs.querySelectorAll('input').length, 4);
+  assert.equal(f.api.set('aperture', 50), false); assert.equal(f.api.set('volume', 75), false);
+  f.api.focus();
+  for (const name of names) {
+    const el = f.range(name); el.focus();
+    f.api.handleKey(f.event('Home')); assert.equal(f.api.state()[name], Number(el.min));
+    f.api.handleKey(f.event('ArrowRight')); assert.equal(f.api.state()[name], Number(el.min) + 1);
+    el.value = el.max; assert.equal(f.api.input(el), true);
+    assert.equal(f.api.state()[name], Number(el.max));
+  }
+  f.api.action('mask'); f.api.action('source-smpte'); f.api.action('source-live');
+  assert.equal(f.video.volume, .41);
+  f.video.volume = .52; f.api.sync(); f.api.close(); f.api.focus();
+  assert.equal(f.video.volume, .52);
+  assert.equal(f.api.filter(), f.exported.filter(f.api.state()));
+  assert.equal(f.player.querySelectorAll('feConvolveMatrix').length, 0);
+  assert.equal(f.player.querySelectorAll('svg').length, 0);
+  assert.equal(f.api.state().aperture, undefined); assert.equal(f.api.state().volume, undefined);
+  assert.equal(f.player.querySelectorAll('video').length, 1);
+  f.api.release(); assert.equal(f.video.volume, .52);
+});
+test('pvmwood persistance : neuf clés, préférence masque rechargée, POWER/source jamais sauvegardés', () => {
+  const f = pvmwoodFixture();
+  assert.equal(f.api.state().bezelMask, false); assert.equal(f.writes.length, 0);
+  f.api.set('phase', 17); f.api.action('blue'); f.api.action('mask');
+  f.api.action('source-info'); f.api.action('power'); f.api.set('contrast', 125);
+  const saved = f.saved['mkt.crtMonitor'].packs.pvmwood;
+  assert.deepEqual(Object.keys(saved).sort(), ['phase', 'chroma', 'bright', 'contrast',
+    'underscan', 'hv', 'blue', 'mono', 'bezelMask'].sort());
+  assert.equal(saved.bezelMask, true); assert.equal(saved.phase, 17); assert.equal(saved.contrast, 125);
+  for (const key of ['power', 'source', 'volume', 'aperture']) assert.equal(saved[key], undefined);
+  assert.deepEqual([...new Set(f.writes)], ['mkt.crtMonitor']);
+  const reload = pvmwoodFixture({saved: f.saved, volume: .28});
+  assert.equal(reload.api.state().bezelMask, true); assert.equal(reload.api.maskEnabled(), true);
+  assert.equal(reload.api.state().phase, 17); assert.equal(reload.api.state().blue, true);
+  assert.equal(reload.api.state().power, true); assert.equal(reload.api.state().source, 'live');
+  assert.equal(reload.video.muted, false); assert.equal(reload.video.volume, .28);
+  assert.equal(reload.node('crtmonitormask').hidden, false); assert.equal(reload.writes.length, 0);
+  const clone = reload.api.state(); clone.bezelMask = false;
+  assert.equal(reload.api.state().bezelMask, true);
+});
+test('pvmwood anciens presets : masque absent ou invalide false, bank nettoyée selon chaque pack', () => {
+  for (const preset of [{}, {bezelMask: 'true'}, {bezelMask: 1}, {bezelMask: null}]) {
+    const f = pvmwoodFixture({saved: {'mkt.crtMonitor': {version: 1, packs: {
+      pvmwood: {...preset, aperture: 80, volume: 95, power: false, source: 'info'},
+      broadcast21: {bezelMask: true, aperture: 32, volume: 61},
+      'photo-a': {bezelMask: true, aperture: 99, volume: 99, phase: 8}
+    }}}});
+    assert.equal(f.api.state().bezelMask, false); assert.equal(f.api.maskEnabled(), false);
+    assert.equal(f.api.state().power, true); assert.equal(f.api.state().source, 'live');
+    assert.equal(f.video.volume, .41); assert.equal(f.node('crtmonitormask').hidden, true);
+    f.api.set('bright', 112);
+    const bank = f.saved['mkt.crtMonitor'].packs;
+    assert.equal(Object.keys(bank.pvmwood).length, 9); assert.equal(bank.pvmwood.bezelMask, false);
+    assert.equal(bank.pvmwood.volume, undefined); assert.equal(bank.pvmwood.aperture, undefined);
+    assert.equal(Object.keys(bank.broadcast21).length, 11);
+    assert.equal(bank.broadcast21.bezelMask, true); assert.equal(bank.broadcast21.volume, 61);
+    assert.equal(bank.broadcast21.aperture, 32);
+    assert.equal(Object.keys(bank['photo-a']).length, 8); assert.equal(bank['photo-a'].phase, 8);
+    assert.equal(bank['photo-a'].bezelMask, undefined);
+  }
+});
+test('pvmwood masque UI : bouton réutilisé ON/OFF, clavier et TV INFO conservé sur les autres anciens packs', () => {
+  const f = pvmwoodFixture(), maskButton = f.button('mask');
+  assert.ok(maskButton); assert.equal(f.button('source-info'), null);
+  assert.equal(maskButton.textContent, 'MASQUE · OFF'); assert.equal(maskButton.getAttribute('aria-pressed'), 'false');
+  f.api.focus(); maskButton.focus(); f.api.handleKey(f.event('Enter'));
+  assert.equal(maskButton.textContent, 'MASQUE · ON'); assert.equal(maskButton.getAttribute('aria-pressed'), 'true');
+  f.api.handleKey(f.event('Enter', {repeat: true})); assert.equal(f.api.state().bezelMask, true);
+  assert.equal(f.api.click(maskButton), true); assert.equal(f.api.state().bezelMask, false);
+  assert.equal(maskButton.textContent, 'MASQUE · OFF'); assert.equal(maskButton.getAttribute('aria-pressed'), 'false');
+  assert.equal(f.api.action('source-info'), true); assert.equal(f.api.state().source, 'info');
+  for (const pack of ['bvm20', 'photo-a', 'photo-b']) {
+    f.set({pack});
+    assert.equal(f.button('mask'), null); assert.equal(f.button('source-info'), maskButton);
+    assert.match(maskButton.textContent, /TV INFO/);
+    const before = plain(f.api.state()), writes = f.writes.length;
+    assert.equal(f.api.action('mask'), false); assert.equal(f.api.set('bezelMask', true), false);
+    assert.deepEqual(plain(f.api.state()), before); assert.equal(f.writes.length, writes);
+  }
+  f.set({pack: 'pvmwood'}); assert.equal(f.button('mask'), maskButton);
+  assert.equal(maskButton.textContent, 'MASQUE · OFF');
+  assert.equal(f.api.state().power, true); assert.equal(f.api.state().source, 'live');
+});
+test('pvmwood masque toggle/set : source, POWER, mute, volume, styles et flux invariants', () => {
+  for (const muted of [false, true]) for (const sourceName of ['live', 'smpte', 'info']) for (const power of [false, true]) {
+    const f = pvmwoodFixture({muted, volume: .23});
+    f.api.action('source-' + sourceName); if (!power) f.api.action('power');
+    const state = plain(f.api.state()), style = {...f.video.style}, audio = [f.video.muted, f.video.volume];
+    const stream = f.video.srcObject, src = f.video.src;
+    for (const enabled of [true, false]) {
+      assert.equal(f.api.action('mask'), true);
+      assert.deepEqual(plain(f.api.state()), {...state, bezelMask: enabled});
+      assert.deepEqual([f.video.muted, f.video.volume], audio); assert.deepEqual(f.video.style, style);
+      assert.equal(f.video.srcObject, stream); assert.equal(f.video.src, src);
+    }
+    assert.equal(f.api.set('bezelMask', true), true); assert.equal(f.api.maskEnabled(), true);
+    const writes = f.writes.length;
+    assert.equal(f.api.set('bezelMask', true), true); assert.equal(f.writes.length, writes);
+    assert.equal(f.api.set('bezelMask', 'true'), true); assert.equal(f.api.state().bezelMask, false);
+    assert.deepEqual([f.video.muted, f.video.volume], audio);
+  }
+});
+test('pvmwood masque adjusted : rectangle local dans opening, underscan sans cumul et callbacks facultatifs', () => {
+  const f = pvmwoodFixture(), opening = Object.freeze({left: 100, top: 40, width: 800, height: 600, border: 5});
+  const maskRect = Object.freeze(f.host.getMaskRect());
+  assert.ok(maskRect.left >= opening.left && maskRect.top >= opening.top);
+  assert.ok(maskRect.left + maskRect.width <= opening.left + opening.width);
+  assert.ok(maskRect.top + maskRect.height <= opening.top + opening.height);
+  let calls = 0; f.host.getMaskRect = () => { calls++; return maskRect; };
+  assert.deepEqual(plain(f.api.adjusted(opening)), opening); assert.equal(calls, 0);
+  f.api.action('mask'); assert.deepEqual(plain(f.api.adjusted(opening)), maskRect);
+  f.api.action('underscan');
+  const expected = plain(f.exported.adjustRect(maskRect, {underscan: true}));
+  for (let i = 0; i < 5; i++) {
+    const adjusted = f.api.adjusted(opening);
+    assert.deepEqual(plain(adjusted), expected); assert.notEqual(adjusted, maskRect);
+  }
+  assert.deepEqual(maskRect, {left: 160, top: 120, width: 640, height: 360, border: 0});
+  assert.deepEqual(opening, {left: 100, top: 40, width: 800, height: 600, border: 5});
+  for (const callback of [undefined, () => null]) {
+    if (callback) f.host.getMaskRect = callback; else delete f.host.getMaskRect;
+    assert.deepEqual(plain(f.api.adjusted(opening)), plain(f.exported.adjustRect(opening, {underscan: true})));
+  }
+  f.host.getMaskRect = () => { throw new Error('Pas de géométrie pour un masque inactif'); };
+  f.api.action('mask'); f.api.adjusted(opening);
+  f.set({pack: 'photo-a'}); assert.deepEqual(plain(f.api.adjusted(opening)), opening);
+  f.set({opened: false}); assert.deepEqual(plain(f.api.adjusted(opening)), opening);
+});
+test('pvmwood masque guide/menu : seule la couche guide disparaît, préférence et géométrie conservées', () => {
+  const f = pvmwoodFixture(), mask = f.node('crtmonitormask'), image = mask.querySelector('img');
+  assert.equal(mask.hidden, true); assert.equal(image.getAttribute('src'), null);
+  f.api.action('mask');
+  assert.equal(mask.hidden, false); assert.equal(image.getAttribute('src'), f.host.getMaskInfo().src);
+  assert.deepEqual(['left', 'top', 'width', 'height'].map(k => mask.style[k]), ['20px', '10px', '1200px', '680px']);
+  const saved = plain(f.saved), writes = f.writes.length, style = {...f.video.style};
+  f.set({menu: true, canvas: {left: 35, top: 25, width: 1000, height: 560}});
+  assert.equal(mask.hidden, false); assert.equal(f.dock.hidden, true);
+  assert.deepEqual(['left', 'top', 'width', 'height'].map(k => mask.style[k]), ['35px', '25px', '1000px', '560px']);
+  f.set({guide: true}); assert.equal(mask.hidden, true); assert.equal(f.api.maskEnabled(), true);
+  assert.equal(f.api.state().bezelMask, true);
+  assert.deepEqual(plain(f.api.adjusted({left: 0, top: 0, width: 1, height: 1})), f.host.getMaskRect());
+  assert.equal(f.api.action('mask'), false);
+  f.set({guide: false}); assert.equal(mask.hidden, false);
+  f.set({menu: false}); f.api.focus(); f.api.close(); assert.equal(mask.hidden, false);
+  assert.equal(f.writes.length, writes); assert.deepEqual(plain(f.saved), saved);
+  assert.deepEqual(f.video.style, style); assert.equal(f.video.volume, .41);
+});
+test('pvmwood masque RESET : false persisté, neuf clés, quatre potars et aucun changement du volume', () => {
+  const f = pvmwoodFixture({volume: .29, muted: true});
+  f.api.action('mask'); f.api.set('phase', 32); f.api.set('bright', 135);
+  f.api.action('hv'); f.api.action('blue'); f.api.action('source-info'); f.api.action('power');
+  f.set({mode: 'wide', intensity: 17});
+  assert.equal(f.api.action('reset'), true);
+  assert.deepEqual(plain(f.api.state()), plain(f.exported.normalize(null, false, true)));
+  assert.equal(f.api.maskEnabled(), false); assert.equal(f.node('crtmonitormask').hidden, true);
+  const saved = f.saved['mkt.crtMonitor'].packs.pvmwood;
+  assert.equal(Object.keys(saved).length, 9); assert.equal(saved.bezelMask, false);
+  for (const key of ['power', 'source', 'volume', 'aperture']) assert.equal(saved[key], undefined);
+  assert.equal(f.video.volume, .29); assert.equal(f.video.muted, true);
+  assert.equal(f.mode, 'wide'); assert.equal(f.intensity, 17);
+  assert.equal(f.dock.querySelectorAll('input').length, 4);
+  const reload = pvmwoodFixture({saved: f.saved});
+  assert.equal(reload.api.state().bezelMask, false); assert.equal(reload.node('crtmonitormask').hidden, true);
+});
+test('pvmwood masque isolation/lifecycle : broadcast indépendant, anciens sans masque et DOM/listeners uniques', () => {
+  const f = pvmwoodFixture(), mask = f.node('crtmonitormask'), image = mask.querySelector('img'), maskButton = f.button('mask');
+  f.api.action('mask'); f.api.set('phase', 19);
+  const pvmSrc = image.getAttribute('src');
+  f.set({pack: 'broadcast21', hotspots: broadcastHotspots()});
+  assert.equal(f.api.state().bezelMask, false); assert.equal(mask.hidden, true);
+  assert.equal(f.button('mask'), maskButton); assert.equal(f.dock.querySelectorAll('input').length, 6);
+  f.api.action('mask'); f.api.set('aperture', 32); f.api.set('volume', 62); f.api.set('phase', -7);
+  assert.notEqual(image.getAttribute('src'), pvmSrc); assert.equal(f.video.volume, .62);
+  f.set({pack: 'pvmwood', hotspots: pvmwoodHotspots()}, false);
+  assert.equal(f.api.maskEnabled(), true); assert.equal(f.video.volume, .41);
+  assert.equal(f.api.state().phase, 19); f.api.sync();
+  assert.equal(image.getAttribute('src'), pvmSrc); assert.equal(f.dock.querySelectorAll('input').length, 4);
+  assert.doesNotMatch(f.api.filter(), /aperture/);
+  f.api.action('mask'); assert.equal(f.api.state().bezelMask, false);
+  f.set({pack: 'broadcast21', hotspots: broadcastHotspots()});
+  assert.equal(f.api.state().bezelMask, true); assert.equal(f.api.state().phase, -7);
+  assert.equal(f.api.state().aperture, 32); assert.equal(f.api.state().volume, 62);
+  f.set({pack: 'photo-a'}); f.api.set('bright', 120);
+  assert.equal(f.api.state().bezelMask, undefined); assert.equal(mask.hidden, true);
+  let bank = f.saved['mkt.crtMonitor'].packs;
+  assert.equal(Object.keys(bank.pvmwood).length, 9); assert.equal(bank.pvmwood.bezelMask, false);
+  assert.equal(Object.keys(bank.broadcast21).length, 11); assert.equal(bank.broadcast21.bezelMask, true);
+  assert.equal(Object.keys(bank['photo-a']).length, 8); assert.equal(bank['photo-a'].bezelMask, undefined);
+  f.set({pack: 'pvmwood', hotspots: pvmwoodHotspots()}); f.api.action('mask');
+  for (const reason of ['closed', 'unsupported', 'release']) {
+    if (reason === 'release') f.api.release();
+    else f.set(reason === 'closed' ? {opened: false} : {pack: 'legacy'});
+    assert.equal(f.api.maskEnabled(), false); assert.equal(mask.hidden, true);
+    f.api.sync(); f.api.apply(); assert.equal(mask.hidden, true);
+    if (reason === 'release') f.set({pack: 'photo-a'});
+    f.set({pack: 'pvmwood', opened: true, hotspots: pvmwoodHotspots()});
+    assert.equal(f.api.maskEnabled(), true); assert.equal(mask.hidden, false);
+    assert.equal(f.api.state().power, true); assert.equal(f.api.state().source, 'live');
+  }
+  const refreshes = f.refreshes, writes = f.writes.length, style = {...f.video.style};
+  for (let i = 0; i < 20; i++) { f.api.state(); f.api.maskEnabled(); f.api.filter(); f.api.sync(); f.api.apply(); }
+  assert.equal(f.refreshes, refreshes); assert.equal(f.writes.length, writes);
+  assert.deepEqual(f.video.style, style); assert.equal(f.video.volume, .41);
+  assert.equal(f.player.querySelectorAll('#crtmonitormask').length, 1); assert.equal(mask.querySelector('img'), image);
+  assert.equal(f.player.querySelectorAll('#crtmonitorcontrols').length, 1);
+  assert.equal(f.player.querySelectorAll('feConvolveMatrix').length, 1);
+  assert.equal(f.player.listeners.mousedown.length, 1); assert.equal(f.doc.listeners.mousemove.length, 1);
+  const reload = pvmwoodFixture({saved: f.saved});
+  assert.equal(reload.api.state().bezelMask, true);
+  reload.set({pack: 'broadcast21', hotspots: broadcastHotspots()});
+  assert.equal(reload.api.state().bezelMask, true); assert.equal(reload.api.state().aperture, 32);
+  assert.equal(reload.api.state().volume, 62);
+  bank = f.saved['mkt.crtMonitor'].packs;
+  assert.equal(Object.keys(bank.pvmwood).length, 9);
+});

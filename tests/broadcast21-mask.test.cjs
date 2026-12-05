@@ -52,7 +52,7 @@ test('Masque 21 : contient 4:3 ou 16:9 dans le trou, sur sept tailles et sans to
       assert.ok(r.left>=0 && r.top>=0 && r.left+r.width<=w+.001 && r.top+r.height<=h+.001);
     }
   }
-  for (const p of c.catalog.filter(p => p.id!=='broadcast21')) assert.equal(c.photoMaskRect(p.id,'wide',1920,1080),null,p.id);
+  for (const p of c.catalog.filter(p => !['broadcast21','pvmwood'].includes(p.id))) assert.equal(c.photoMaskRect(p.id,'wide',1920,1080),null,p.id);
 });
 test('Masque 21 : clipping projeté au trou y compris underscan, OFF retrouve le verre original', () => {
   const c = library(), info = c.photoInfo('broadcast21');

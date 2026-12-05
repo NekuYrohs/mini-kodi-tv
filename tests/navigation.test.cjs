@@ -3732,7 +3732,11 @@ test('CRT Catalogue 21 : chaque nouveau bouton sélectionne une fois son défaut
     assert.equal(f.video, video); assert.equal(f.media[0], media); assert.equal(media.destroyed, false);
     assert.equal(f.storage.get('mkt.bvm'), savedBvm);
     assert.deepEqual(f.crtPacks, originalFixtureControls); assert.equal(f.crtPacks.length, 7);
-    const fresh = crtFixture({ bvm: false, stored: { 'mkt.crtPacks': f.storage.get('mkt.crtPacks'), 'mkt.bvm': savedBvm } });
+    // Une reprise complète conserve aussi le témoin du profil déjà appliqué :
+    // sa toute première migration est testée séparément dans pvmwood-mask.test.cjs.
+    const stored = { 'mkt.crtPacks': f.storage.get('mkt.crtPacks'), 'mkt.bvm': savedBvm };
+    if (pack === 'pvmwood') stored['mkt.pvmwoodTrinitron.v1'] = f.storage.get('mkt.pvmwoodTrinitron.v1');
+    const fresh = crtFixture({ bvm: false, stored });
     assert.deepEqual(plain(fresh.app.CRT.state()), custom, pack + ' reprise, sans réappliquer defaultMode');
     assert.deepEqual(Object.keys(fresh.app.CRT.state()).sort(), ['input', 'intensity', 'mask', 'mode', 'pack', 'pitch', 'tone']);
     Object.assign(fresh.video.style, CRT_NATIVE); fresh.app.play('b', true);

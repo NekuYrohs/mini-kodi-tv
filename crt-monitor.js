@@ -13,9 +13,10 @@
  * getCanvasRect() est relatif au player ; les hotspots sont en % de cette toile.
  * Persistance : mkt.crtMonitor = {version:1,packs:{pack:{8 réglages}}}.
  * power/source sont transitoires : ON / live au démarrage et à chaque pack.
- * Seul broadcast21 ajoute aperture/volume/bezelMask : normalize(value, true),
- * 11 réglages persistés. Le masque est un calque, jamais une source média.
- * persistés. normalize(value) et filter(value) gardent leur contrat historique.
+ * Seul broadcast21 ajoute aperture/volume : normalize(value, true), 11 réglages
+ * persistés avec bezelMask. pvmwood ajoute seulement bezelMask (9 persistés),
+ * via normalize(value, false, true). Le masque n'est jamais une source média.
+ * normalize(value) et filter(value) gardent leur contrat historique.
  * Aperture : convolution SVG locale légère, neutre à 0, sans boucle de rendu.
  * Volume : capture audio réelle sans preset ; le départ du pack ou du lecteur
  * rend le volume initial. Fermer le seul pupitre conserve le niveau choisi.
@@ -42,19 +43,21 @@
   }
   function clamp(value, min, max, fallback) { return Math.max(min, Math.min(max, finite(value, fallback))); }
   function extendedPack(p) { return p === 'broadcast21'; }
+  function maskedPack(p) { return p === 'broadcast21' || p === 'pvmwood'; }
   function numberKey(k, extended) { return own(NUMBERS, k) && (extended || EXTRAS.indexOf(k) < 0); }
-  function normalize(value, extended) {
+  function normalize(value, extended, masked) {
     var x = value && typeof value === 'object' ? value : {}, out = {}, i, k, r;
     for (k in NUMBERS) if (numberKey(k, extended === true)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
     for (i = 0; i < FLAGS.length; i++) out[FLAGS[i]] = x[FLAGS[i]] === true;
-    if (extended === true) out.bezelMask = x.bezelMask === true;
+    if (extended === true || masked === true) out.bezelMask = x.bezelMask === true;
     out.power = x.power !== false;
     out.source = x.source === 'smpte' || x.source === 'info' ? x.source : 'live';
     return out;
   }
   function copy(value) { var out = {}, k; for (k in value) if (own(value, k)) out[k] = value[k]; return out; }
-  function savedState(value, extended) {
-    var clean = normalize(value, extended), out = {}, keys = extended ? KEYS.concat(EXTRAS, ['bezelMask']) : KEYS, i;
+  function savedState(value, extended, masked) {
+    var clean = normalize(value, extended, masked), out = {}, keys = extended ? KEYS.concat(EXTRAS) : KEYS, i;
+    if (extended === true || masked === true) keys = keys.concat(['bezelMask']);
     for (i = 0; i < keys.length; i++) out[keys[i]] = clean[keys[i]];
     /* Un ancien preset sans volume ne doit pas devenir artificiellement 100 %. */
     if (extended && (!value || !own(value, 'volume') || finite(value.volume, null) === null)) delete out.volume;
@@ -87,7 +90,7 @@
     var built = false, maskLayer, maskImage, sourceButton;
     var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
     var k, packValues = stored && typeof stored === 'object' && stored.packs && typeof stored.packs === 'object' ? stored.packs : {};
-    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k));
+    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k), maskedPack(k));
 
     function safePack(p) { return typeof p === 'string' && p.length > 0 && p.length <= 100 && p !== '__proto__' && p !== 'constructor' && p !== 'prototype'; }
     function pack() { var p = host.getPack(); return typeof p === 'string' ? p : ''; }
@@ -118,25 +121,25 @@
       var p = pack();
       if (currentPack === p) return;
       restoreMuted(); restoreVolume(); hideDock(); previousFocus = null;
-      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null, extendedPack(p));
+      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null, extendedPack(p), maskedPack(p));
       if (extendedPack(p) && (!own(bank, p) || !own(bank[p], 'volume'))) cfg.volume = initialVolume();
       volumeSuspended = false;
       released = false;
       cfg.power = true; cfg.source = 'live'; hotspotSignature = null;
       rebuildKnobs(extendedPack(p));
-      if (sourceButton) attr(sourceButton, 'data-crt-monitor-action', extendedPack(p) ? 'mask' : 'source-info');
+      if (sourceButton) attr(sourceButton, 'data-crt-monitor-action', maskedPack(p) ? 'mask' : 'source-info');
       if (built && !listeners.length) startListeners();
     }
     function active() { ensurePack(); return !released && !!host.playerOpen() && supported(currentPack); }
     function interactive() { return active() && !guide() && !menu(); }
-    function maskEnabled() { return active() && extendedPack(currentPack) && cfg.bezelMask; }
+    function maskEnabled() { return active() && maskedPack(currentPack) && cfg.bezelMask; }
     function maskInfo() { return host.getMaskInfo ? host.getMaskInfo() : null; }
-    function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack)); }
+    function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack), maskedPack(currentPack)); }
     function persist() {
       var out = {version: 1, packs: {}}, p;
       if (!safePack(currentPack)) return;
-      bank[currentPack] = savedState(cfg, extendedPack(currentPack));
-      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p], extendedPack(p));
+      bank[currentPack] = savedState(cfg, extendedPack(currentPack), maskedPack(currentPack));
+      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p], extendedPack(p), maskedPack(p));
       host.save(STORAGE, out);
     }
     function make(tag, className, parent, text) {
@@ -381,7 +384,7 @@
         canvas = host.getCanvasRect ? host.getCanvasRect() : {left: 0, top: 0, width: player.clientWidth || player.getBoundingClientRect().width, height: player.clientHeight || player.getBoundingClientRect().height};
         if (canvas) position(hotspots, canvas);
       }
-      var mi = maskInfo(), maskOn = on && extendedPack(currentPack) && cfg.bezelMask && !guide() && mi && mi.src;
+      var mi = maskInfo(), maskOn = on && maskedPack(currentPack) && cfg.bezelMask && !guide() && mi && mi.src;
       maskLayer.hidden = !maskOn;
       if (maskOn) {
         if (maskImage.getAttribute('src') !== mi.src) attr(maskImage, 'src', mi.src);
@@ -403,8 +406,8 @@
     }
     function set(key, value) {
       ensurePack();
-      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && extendedPack(currentPack)))) return false;
-      var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack));
+      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && maskedPack(currentPack)))) return false;
+      var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack), maskedPack(currentPack));
       if (key === 'volume') volumeSuspended = false;
       if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
       cfg = out;
@@ -413,7 +416,7 @@
     }
     function action(a) {
       if (ACTIONS.indexOf(a) < 0 || !interactive()) return false;
-      if (a === 'mask') return extendedPack(currentPack) ? set('bezelMask', !cfg.bezelMask) : false;
+      if (a === 'mask') return maskedPack(currentPack) ? set('bezelMask', !cfg.bezelMask) : false;
       if (a === 'settings') return focus();
       if (a === 'close') { close(); return true; }
       if (a === 'format' || a === 'wide' || a === 'classic') {
@@ -425,7 +428,7 @@
       }
       if (a === 'reset') {
         var volume = savedVolume ? savedVolume.value * 100 : initialVolume();
-        cfg = normalize(null, extendedPack(currentPack));
+        cfg = normalize(null, extendedPack(currentPack), maskedPack(currentPack));
         if (extendedPack(currentPack)) cfg.volume = volume;
         changed('Réglages réinitialisés · POWER ON · DIRECT', true); return true;
       }

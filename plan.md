@@ -33,3 +33,13 @@ Livraison vérifiée : les fichiers servis par GitHub Pages correspondent aux em
 ## Masque BVM 16:9 adapté — demande suivante du 5 décembre
 
 Réutiliser la texture du BVM20MASKF fourni pour former un insert interne au Sony 21 pouces, avec trou 16:9 et angles doux. Ne pas superposer un deuxième châssis. Remplacer TV INFO par un interrupteur Masque sur le pupitre de ce seul cadre, sans modifier les premiers BVM. Sauvegarder cet état indépendamment, cadrer en contain, conserver guide/son/zapping et tester ON/OFF au clavier avec un signal Full HD. Fournir le PNG adapté, la démo capturée et le portail complet après vérification des empreintes GitHub Pages.
+
+## Masque noir PVM bois et Trinitron — demande suivante du 5 décembre
+
+Le cadre cible est `pvmwood`, photo claire sur table en bois. Génération réelle d’un insert noir mat à biseau doux, puis remappage du matériau vers une toile RGBA 1920×1080 et une fenêtre 16:9 [507,180.375,900,506.25]. Le maître et la provenance sont archivés ; la photo et tous les assets antérieurs sont conservés octet pour octet.
+
+La capacité masque est séparée de la capacité six molettes : PVM bois garde quatre potentiomètres et ajoute seulement `bezelMask` aux huit réglages persistés ; broadcast21 conserve ses onze réglages et son ancien masque. Le bouton TV INFO devient MASQUE uniquement sur ces deux pupitres. Clipping, contain, guide et restauration restent cohérents ; ON/OFF ne modifie pas le média ou le son.
+
+Profil Trinitron à 25 % / 2 px et aperture RGB. Une migration versionnée ciblée sur le seul PVM bois l’applique une fois, même lorsqu’il était déjà actif ; elle conserve le format et n’écrase pas les prochains ajustements manuels. Les autres préférences ne sont pas migrées.
+
+Validation locale terminée : **365 tests réussis, 0 échec** ; Chromium Full HD avec audio, 20 dispositions sans insert et 20 avec, quatre molettes clavier/glisser, ON/OFF télécommande, guide, persistance, couleurs/CH±, ancienne option Sony 21 pouces et premier BVM. Le contrôle Sony 21 pouces à six molettes a été rejoué avec succès (40 dispositions). Les deux contrôles enregistrent zéro reset média durant les effets, zéro erreur JavaScript et zéro 404. Publication sans force et livraison ZIP complète liées au reçu GitHub Pages vérifié ; aucun essai sur TV physique ni garantie 60 FPS.
