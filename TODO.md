@@ -43,4 +43,4 @@ Les contrôles de publication doivent également comparer les nouveaux PNG et fi
 - [x] PNG utilisateur ajouté sans remplacer les 21 anciens choix ; source intacte et dérivé alpha à écran courbe.
 - [x] 28 zones photographiées alignées ; six molettes et pupitre, Aperture et Volume actifs seulement pour ce pack. Le volume reste choisi après fermeture du seul pupitre.
 - [x] Test Chromium Full HD réussi : 22 zones de boutons, six molettes, vingt dispositions (deux formats, cinq tailles, underscan ON/OFF), guide, couleurs, restauration et zéro reset média.
-- [ ] Publier, vérifier les empreintes servies et actualiser le ZIP complet avec mockup HD et rapport.
+- [x] Publication GitHub Pages vérifiée par 98 réponses conformes ; ZIP complet actualisé avec mockup Full HD, source intacte, overlay transparent et rapport Chromium.
