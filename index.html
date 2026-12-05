@@ -5,8 +5,8 @@
 <title>Mini Kodi TV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="crt-packs.css?v=20261205-21">
-<link rel="stylesheet" href="crt-monitor.css?v=20261205-21">
+<link rel="stylesheet" href="crt-packs.css?v=20261205-mask1">
+<link rel="stylesheet" href="crt-monitor.css?v=20261205-mask1">
 <style>
 /* Concept : une télécommande, une grille. Tuiles teintées par chaîne, le focus soulève la tuile (échelle + halo).
    Palette : encre bleutée, panneaux ardoise, un seul accent ciel ; rouge réservé au direct.
@@ -2645,8 +2645,8 @@ https://live.streamtvt.pl/LiveAppStreamTVT/streams/853271271313930867905724.m3u8
 https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/trwamtv-live-ch1.mpd
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
-<script src="crt-packs.js?v=20261205-21"></script>
-<script src="crt-monitor.js?v=20261205-21"></script>
+<script src="crt-packs.js?v=20261205-mask1"></script>
+<script src="crt-monitor.js?v=20261205-mask1"></script>
 <script>
 (function(){
 'use strict';
@@ -3683,7 +3683,7 @@ window.addEventListener('pointermove',showPlayerActions);
 window.addEventListener('mouseup',function(){bvmDrag=null});
 
 if(window.CrtPacks){CRT=window.CrtPacks.create({doc:document,load:load,save:save,playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},refresh:applyBvm,cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,move:move,isBack:isBack,isGreen:isGreen,monitor:function(){return MON}})}
-if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
+if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},getMaskInfo:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.bezelMask:null},getMaskRect:function(){return window.CrtPacks.photoMaskRect(CRT.state().pack,CRT.state().mode,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
 
 /* ---------- démarrage ---------- */
 applyScreenMode();

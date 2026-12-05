@@ -205,7 +205,7 @@
       "y": 87.247609,
       "width": 1.375598,
       "height": 2.656748,
-      "label": "B · simulation TV INFO locale",
+      "label": "MASQUE 16:9 · activer/désactiver le biseau BVM adapté",
       "rectPixels": [
         546,
         821,
@@ -218,7 +218,7 @@
       ],
       "positionMethod": "connected-components",
       "physicalLabel": "Touche haute 3 (de gauche à droite)",
-      "action": "source-info"
+      "action": "mask"
     },
     {
       "id": "button-upper-04",
@@ -765,8 +765,8 @@
         450.0,
         874.0
       ],
-      "action": "source-info",
-      "label": "LINE B · simulation TV INFO locale (pas une vraie entrée)",
+      "action": "mask",
+      "label": "MASQUE 16:9 · activer/désactiver le biseau BVM adapté",
       "physicalLabel": "LINE B",
       "positionMethod": "visible-circle estimate during the single derivative inspection"
     }

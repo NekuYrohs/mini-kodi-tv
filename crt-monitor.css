@@ -227,3 +227,9 @@
   #crtmonitorhotspots .crt-monitor-hotspot-slot:focus-within { outline:3px solid Highlight; }
   #crtmonitorcontrols .crt-monitor-led.is-on { text-decoration:underline; }
 }
+
+/* Insert BVM20 16:9 : PNG local aligné sur la toile photo, hors filtres image.
+   Placé devant le verre mais sous les zones de contrôle ; jamais interactif. */
+#crtmonitormask { position:absolute; z-index:6; pointer-events:none; overflow:hidden; }
+#crtmonitormask[hidden] { display:none!important; }
+#crtmonitormask img { display:block; width:100%; height:100%; pointer-events:none; user-select:none; -webkit-user-drag:none; }

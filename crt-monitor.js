@@ -13,7 +13,8 @@
  * getCanvasRect() est relatif au player ; les hotspots sont en % de cette toile.
  * Persistance : mkt.crtMonitor = {version:1,packs:{pack:{8 réglages}}}.
  * power/source sont transitoires : ON / live au démarrage et à chaque pack.
- * Seul broadcast21 ajoute aperture/volume : normalize(value, true), 10 réglages
+ * Seul broadcast21 ajoute aperture/volume/bezelMask : normalize(value, true),
+ * 11 réglages persistés. Le masque est un calque, jamais une source média.
  * persistés. normalize(value) et filter(value) gardent leur contrat historique.
  * Aperture : convolution SVG locale légère, neutre à 0, sans boucle de rendu.
  * Volume : capture audio réelle sans preset ; le départ du pack ou du lecteur
@@ -31,8 +32,8 @@
   var KEYS = ['phase', 'chroma', 'bright', 'contrast', 'underscan', 'hv', 'blue', 'mono'];
   var EXTRAS = ['aperture', 'volume'], serial = 0;
   var NAMES = {phase: 'Phase', chroma: 'Chroma', bright: 'Luminosité', contrast: 'Contraste', aperture: 'Aperture', volume: 'Volume'};
-  var ACTIONS = ['settings', 'close', 'format', 'wide', 'classic', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-smpte', 'source-info', 'source-live', 'reset'];
-  var LABELS = {format: 'FORMAT', wide: '16:9', classic: '4:3', scan: 'SCANLINES', underscan: 'UNDERSCAN', hv: 'H/V DELAY', blue: 'BLUE ONLY', mono: 'MONO', power: 'POWER', 'source-smpte': 'MIRE SMPTE', 'source-info': 'TV INFO · DÉMO', 'source-live': 'DIRECT', reset: 'RESET POTARS', settings: 'IMAGE · B', close: 'FERMER · VERT'};
+  var ACTIONS = ['settings', 'close', 'format', 'wide', 'classic', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-smpte', 'source-info', 'source-live', 'mask', 'reset'];
+  var LABELS = {format: 'FORMAT', wide: '16:9', classic: '4:3', scan: 'SCANLINES', underscan: 'UNDERSCAN', hv: 'H/V DELAY', blue: 'BLUE ONLY', mono: 'MONO', power: 'POWER', 'source-smpte': 'MIRE SMPTE', 'source-info': 'TV INFO · DÉMO', 'source-live': 'DIRECT', reset: 'RESET POTARS', settings: 'IMAGE · B', close: 'FERMER · VERT', mask: 'MASQUE'};
   function own(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }
   function finite(value, fallback) {
     if ((typeof value !== 'number' && typeof value !== 'string') || (typeof value === 'string' && !value.replace(/\s/g, ''))) return fallback;
@@ -46,13 +47,14 @@
     var x = value && typeof value === 'object' ? value : {}, out = {}, i, k, r;
     for (k in NUMBERS) if (numberKey(k, extended === true)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
     for (i = 0; i < FLAGS.length; i++) out[FLAGS[i]] = x[FLAGS[i]] === true;
+    if (extended === true) out.bezelMask = x.bezelMask === true;
     out.power = x.power !== false;
     out.source = x.source === 'smpte' || x.source === 'info' ? x.source : 'live';
     return out;
   }
   function copy(value) { var out = {}, k; for (k in value) if (own(value, k)) out[k] = value[k]; return out; }
   function savedState(value, extended) {
-    var clean = normalize(value, extended), out = {}, keys = extended ? KEYS.concat(EXTRAS) : KEYS, i;
+    var clean = normalize(value, extended), out = {}, keys = extended ? KEYS.concat(EXTRAS, ['bezelMask']) : KEYS, i;
     for (i = 0; i < keys.length; i++) out[keys[i]] = clean[keys[i]];
     /* Un ancien preset sans volume ne doit pas devenir artificiellement 100 %. */
     if (extended && (!value || !own(value, 'volume') || finite(value.volume, null) === null)) delete out.volume;
@@ -82,7 +84,7 @@
     var stored = host.load(STORAGE, {}), bank = Object.create(null), currentPack = null, cfg = normalize(null);
     var opened = false, released = false, previousFocus = null, drag = null, savedMuted = null, savedVolume = null, volumeSuspended = false, listeners = [];
     var hotspotSignature = null, message = '', messageTimer = null, uid = 0;
-    var built = false;
+    var built = false, maskLayer, maskImage, sourceButton;
     var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
     var k, packValues = stored && typeof stored === 'object' && stored.packs && typeof stored.packs === 'object' ? stored.packs : {};
     for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k));
@@ -122,10 +124,13 @@
       released = false;
       cfg.power = true; cfg.source = 'live'; hotspotSignature = null;
       rebuildKnobs(extendedPack(p));
+      if (sourceButton) attr(sourceButton, 'data-crt-monitor-action', extendedPack(p) ? 'mask' : 'source-info');
       if (built && !listeners.length) startListeners();
     }
     function active() { ensurePack(); return !released && !!host.playerOpen() && supported(currentPack); }
     function interactive() { return active() && !guide() && !menu(); }
+    function maskEnabled() { return active() && extendedPack(currentPack) && cfg.bezelMask; }
+    function maskInfo() { return host.getMaskInfo ? host.getMaskInfo() : null; }
     function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack)); }
     function persist() {
       var out = {version: 1, packs: {}}, p;
@@ -214,6 +219,9 @@
       info = make('p', '', demo, 'TV INFO · DÉMONSTRATION');
       make('small', '', info, 'Mire locale du moniteur · aucune actualité diffusée');
       black = make('div', 'crt-monitor-black', fx); black.hidden = true;
+      maskLayer = make('div', 'crt-monitor-mask', player); maskLayer.id = 'crtmonitormask'; maskLayer.hidden = true;
+      attr(maskLayer, 'aria-hidden', 'true');
+      maskImage = make('img', '', maskLayer); maskImage.alt = ''; attr(maskImage, 'draggable', 'false');
       hotspots = make('div', 'crt-monitor-hotspots', player); hotspots.id = 'crtmonitorhotspots'; hotspots.hidden = true;
       attr(hotspots, 'role', 'group'); attr(hotspots, 'aria-label', 'Commandes sur le châssis du moniteur');
       dock = make('section', 'crt-monitor-controls', player); dock.id = 'crtmonitorcontrols'; dock.hidden = true;
@@ -233,7 +241,9 @@
       ['power', 'format', 'scan', 'underscan', 'hv', 'blue', 'mono'].forEach(function (a) { button(a, keys); });
       knobs = make('div', 'crt-monitor-knobs', dock); rebuildKnobs(false);
       var sources = make('div', 'crt-monitor-keyrow crt-monitor-sources', dock);
-      ['source-live', 'source-smpte', 'source-info', 'reset'].forEach(function (a) { button(a, sources); });
+      ['source-live', 'source-smpte', 'source-info', 'reset'].forEach(function (a) {
+        var el = button(a, sources); if (a === 'source-info') sourceButton = el;
+      });
       status = make('output', 'crt-monitor-status', dock, 'Flèches : naviguer · ← / → : régler · Vert / Retour : fermer');
       attr(status, 'role', 'status'); attr(status, 'aria-live', 'polite'); attr(status, 'aria-atomic', 'true');
       make('p', 'crt-monitor-note', dock, 'Power coupe l’image et le son sans déconnecter le flux. Mires locales, non diffusées.');
@@ -294,11 +304,11 @@
           el.title = label;
           if (contains(hotspots, el) && el.parentNode.lastChild) el.parentNode.lastChild.textContent = label;
         } else if (a) {
-          on = a === 'format' || a === 'wide' ? host.getMode() === 'wide' : a === 'classic' ? host.getMode() === 'classic' : a === 'scan' ? host.getIntensity() > 0 : a === 'settings' ? opened : a === 'power' ? cfg.power : a.indexOf('source-') === 0 ? cfg.source === a.substring(7) : FLAGS.indexOf(a) >= 0 ? cfg[a] : false;
+          on = a === 'mask' ? cfg.bezelMask === true : a === 'format' || a === 'wide' ? host.getMode() === 'wide' : a === 'classic' ? host.getMode() === 'classic' : a === 'scan' ? host.getIntensity() > 0 : a === 'settings' ? opened : a === 'power' ? cfg.power : a.indexOf('source-') === 0 ? cfg.source === a.substring(7) : FLAGS.indexOf(a) >= 0 ? cfg[a] : false;
           if (a !== 'reset' && a !== 'close' && a !== 'settings') attr(el, 'aria-pressed', on);
           el.classList.toggle('is-on', on);
           if (a === 'settings') { attr(el, 'aria-expanded', opened); attr(el, 'aria-controls', dock.id); }
-          label = a === 'power' ? 'POWER · ' + (cfg.power ? 'ON' : 'OFF') : a === 'format' ? 'FORMAT · ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : LABELS[a];
+          label = a === 'mask' ? 'MASQUE · ' + (cfg.bezelMask ? 'ON' : 'OFF') : a === 'power' ? 'POWER · ' + (cfg.power ? 'ON' : 'OFF') : a === 'format' ? 'FORMAT · ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : LABELS[a];
           if (!contains(hotspots, el)) el.textContent = label;
           else if (el.parentNode.lastChild) el.parentNode.lastChild.textContent = (el.getAttribute('data-crt-monitor-label') || label) + (a === 'settings' || a === 'close' || a === 'reset' ? '' : ' · ' + (on ? 'ON' : 'OFF'));
           if (contains(hotspots, el)) attr(el, 'title', el.parentNode.lastChild.textContent);
@@ -371,6 +381,13 @@
         canvas = host.getCanvasRect ? host.getCanvasRect() : {left: 0, top: 0, width: player.clientWidth || player.getBoundingClientRect().width, height: player.clientHeight || player.getBoundingClientRect().height};
         if (canvas) position(hotspots, canvas);
       }
+      var mi = maskInfo(), maskOn = on && extendedPack(currentPack) && cfg.bezelMask && !guide() && mi && mi.src;
+      maskLayer.hidden = !maskOn;
+      if (maskOn) {
+        if (maskImage.getAttribute('src') !== mi.src) attr(maskImage, 'src', mi.src);
+        canvas = host.getCanvasRect ? host.getCanvasRect() : null;
+        if (canvas) position(maskLayer, canvas);
+      }
       badge.hidden = !controlsOn || opened;
       dock.hidden = !controlsOn || !opened; attr(dock, 'aria-hidden', dock.hidden);
       updateUI(controlsOn);
@@ -386,16 +403,17 @@
     }
     function set(key, value) {
       ensurePack();
-      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source')) return false;
+      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && extendedPack(currentPack)))) return false;
       var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack));
       if (key === 'volume') volumeSuspended = false;
       if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
       cfg = out;
-      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0 || EXTRAS.indexOf(key) >= 0);
+      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (key === 'bezelMask' ? 'Masque 16:9' : LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0 || EXTRAS.indexOf(key) >= 0 || key === 'bezelMask');
       return true;
     }
     function action(a) {
       if (ACTIONS.indexOf(a) < 0 || !interactive()) return false;
+      if (a === 'mask') return extendedPack(currentPack) ? set('bezelMask', !cfg.bezelMask) : false;
       if (a === 'settings') return focus();
       if (a === 'close') { close(); return true; }
       if (a === 'format' || a === 'wide' || a === 'classic') {
@@ -525,7 +543,7 @@
     function release() {
       if (released) return;
       released = true; clearDrag(); hideDock(); restoreMuted(); restoreVolume();
-      fx.hidden = true; hotspots.hidden = true; badge.hidden = true;
+      fx.hidden = true; maskLayer.hidden = true; hotspots.hidden = true; badge.hidden = true;
       var i;
       for (i = 0; i < listeners.length; i++) listeners[i].el.removeEventListener(listeners[i].type, listeners[i].fn, listeners[i].options);
       listeners = []; if (messageTimer !== null) root.clearTimeout(messageTimer); messageTimer = null;
@@ -545,7 +563,12 @@
     sync();
     return {
       state: state, action: action, set: set, sync: sync, apply: sync,
-      adjusted: function (rect) { return active() ? adjustRect(rect, cfg) : copy(rect); },
+      maskEnabled: maskEnabled,
+      adjusted: function (rect) {
+        if (!active()) return copy(rect);
+        var masked = maskEnabled() && host.getMaskRect ? host.getMaskRect() : null;
+        return adjustRect(masked || rect, cfg);
+      },
       filter: function () { return active() ? monitorFilter() : ''; },
       transform: function () { return active() ? hvTransform(cfg) : ''; },
       visibility: function () { return !active() || cfg.power && cfg.source === 'live' ? 'visible' : 'hidden'; },

@@ -449,6 +449,8 @@ function broadcastFixture(options = {}) {
   f.doc.createElementNS = (ns, tag) => {
     const el = f.doc.createElement(tag); el.namespaceURI = ns; return el;
   };
+  f.host.getMaskInfo = () => ({src: 'assets/crt-overlays/sony-broadcast21-user/mask-16x9.png'});
+  f.host.getMaskRect = () => ({left: 120, top: 80, width: 640, height: 360, border: 0});
   f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'broadcast21'].includes(p);
   f.video.volume = options.volume === undefined ? .37 : options.volume;
   f.set({pack: 'broadcast21', hotspots: broadcastHotspots()});
@@ -461,10 +463,10 @@ function broadcastHotspots() {
     {action: 'settings', x: 91, y: 89, width: 5, height: 7}
   ]);
 }
-test('broadcast21 normalize optionnel : douze clés, extras bornés, défaut public original inchangé', () => {
+test('broadcast21 normalize optionnel : treize clés, extras bornés, défaut public original inchangé', () => {
   const api = library(), extended = api.normalize({aperture: 999, volume: -20}, true);
   assert.equal(extended.aperture, 100); assert.equal(extended.volume, 0);
-  assert.equal(Object.keys(extended).length, 12);
+  assert.equal(Object.keys(extended).length, 13);
   assert.equal(api.normalize(null, true).aperture, 0);
   assert.equal(api.normalize(null, true).volume, 100);
   for (const option of [undefined, false, 'broadcast21', 1]) {
@@ -544,12 +546,12 @@ test('broadcast21 volume : fermeture lecteur, pack non supporté, zéro et borne
     assert.equal(f.hs.hidden, true); assert.equal(f.api.focus(), false);
   }
 });
-test('broadcast21 persistance : dix réglages exclusivement, source et POWER jamais enregistrés', () => {
+test('broadcast21 persistance : onze réglages exclusivement, source et POWER jamais enregistrés', () => {
   const f = broadcastFixture();
   f.api.set('aperture', 72); f.api.set('volume', 63); f.api.set('phase', 12);
   f.api.action('source-info'); f.api.action('power');
   const pack = f.saved['mkt.crtMonitor'].packs.broadcast21;
-  assert.equal(Object.keys(pack).length, 10);
+  assert.equal(Object.keys(pack).length, 11);
   assert.equal(pack.aperture, 72); assert.equal(pack.volume, 63);
   assert.equal(pack.power, undefined); assert.equal(pack.source, undefined);
   f.set({pack: 'photo-a'}); f.api.set('bright', 120);
@@ -685,4 +687,215 @@ test('broadcast21 CSS : layout six potars proprement scoped et SVG définitions 
   assert.match(css, /#crtmonitorcontrols\[data-crt-monitor-extended="true"\] \.crt-monitor-knobs \{ grid-template-columns:repeat\(2/);
   assert.match(css, /\.crt-monitor-filter-defs\s*\{[^}]*pointer-events:none/);
   assert.doesNotMatch(css, /\.crt-monitor-filter-defs\s*\{[^}]*display:none/);
+});
+
+/* Masque de châssis broadcast21 : contrat public et DOM, sans piloter la vidéo. */
+test('broadcast21 masque normalize : booléen strict, défaut false, whitelist historique inchangée', () => {
+  const api = library(), input = Object.freeze({bezelMask: true, aperture: 35, volume: 64});
+  const normalized = api.normalize(input, true);
+  assert.equal(normalized.bezelMask, true); assert.equal(Object.keys(normalized).length, 13);
+  normalized.bezelMask = false;
+  assert.equal(input.bezelMask, true);
+  for (const value of [undefined, null, false, 0, 1, 'true', 'false', {}, []]) {
+    assert.equal(api.normalize({bezelMask: value}, true).bezelMask, false);
+  }
+  assert.equal(api.normalize(null, true).bezelMask, false);
+  for (const option of [undefined, false, 1, 'broadcast21']) {
+    const historical = api.normalize(input, option);
+    assert.equal(Object.keys(historical).length, 10); assert.equal(historical.bezelMask, undefined);
+  }
+});
+test('broadcast21 masque persistance : onze réglages, rechargement et isolation des huit anciens', () => {
+  const f = broadcastFixture();
+  f.api.set('aperture', 46); f.api.set('volume', 62); f.api.action('mask');
+  f.api.action('source-info'); f.api.action('power');
+  const pack = f.saved['mkt.crtMonitor'].packs.broadcast21;
+  assert.deepEqual(Object.keys(pack).sort(), ['phase', 'chroma', 'bright', 'contrast', 'underscan', 'hv', 'blue', 'mono', 'aperture', 'volume', 'bezelMask'].sort());
+  assert.equal(pack.bezelMask, true); assert.equal(pack.aperture, 46); assert.equal(pack.volume, 62);
+  assert.equal(pack.power, undefined); assert.equal(pack.source, undefined);
+  f.set({pack: 'photo-a'}); f.api.set('phase', 9);
+  const oldPack = f.saved['mkt.crtMonitor'].packs['photo-a'];
+  assert.equal(Object.keys(oldPack).length, 8); assert.equal(oldPack.bezelMask, undefined);
+  assert.deepEqual([...new Set(f.writes)], ['mkt.crtMonitor']);
+  const reload = broadcastFixture({saved: f.saved});
+  assert.equal(reload.api.state().bezelMask, true); assert.equal(reload.api.maskEnabled(), true);
+  assert.equal(reload.api.state().power, true); assert.equal(reload.api.state().source, 'live');
+  assert.equal(reload.api.state().aperture, 46); assert.equal(reload.video.volume, .62);
+});
+test('broadcast21 masque UI : bouton TV INFO réutilisé, label ON/OFF et source-info API compatible', () => {
+  const f = broadcastFixture(), maskButton = f.button('mask');
+  assert.ok(maskButton); assert.equal(f.button('source-info'), null);
+  assert.equal(maskButton.textContent, 'MASQUE · OFF'); assert.equal(maskButton.getAttribute('aria-pressed'), 'false');
+  assert.equal(f.api.click(maskButton), true);
+  assert.equal(maskButton.textContent, 'MASQUE · ON'); assert.equal(maskButton.getAttribute('aria-pressed'), 'true');
+  assert.equal(f.api.state().bezelMask, true); assert.equal(f.api.state().source, 'live');
+  assert.equal(f.api.action('source-info'), true); assert.equal(f.api.state().source, 'info');
+  assert.equal(f.button('source-info'), null); assert.equal(f.button('mask'), maskButton);
+  for (const pack of ['bvm20', 'photo-a', 'photo-b']) {
+    f.set({pack});
+    assert.equal(f.button('mask'), null); assert.equal(f.button('source-info'), maskButton);
+    assert.match(f.button('source-info').textContent, /TV INFO/);
+  }
+  f.set({pack: 'broadcast21'});
+  assert.equal(f.button('mask'), maskButton); assert.equal(maskButton.textContent, 'MASQUE · ON');
+});
+test('broadcast21 masque action : toggle sans changer source, POWER, mute, volume ou flux', () => {
+  for (const muted of [false, true]) for (const sourceName of ['live', 'smpte', 'info']) for (const power of [false, true]) {
+    const f = broadcastFixture({muted}); f.api.set('volume', 61);
+    f.api.action('source-' + sourceName); if (!power) f.api.action('power');
+    const state = plain(f.api.state()), style = {...f.video.style}, audio = [f.video.muted, f.video.volume];
+    const stream = f.video.srcObject, src = f.video.src;
+    for (const enabled of [true, false]) {
+      assert.equal(f.api.action('mask'), true);
+      assert.deepEqual(plain(f.api.state()), {...state, bezelMask: enabled});
+      assert.deepEqual([f.video.muted, f.video.volume], audio); assert.deepEqual(f.video.style, style);
+      assert.equal(f.video.srcObject, stream); assert.equal(f.video.src, src);
+    }
+  }
+});
+test('broadcast21 masque set : réservé au pack, valeur stricte et ancien état sans extra', () => {
+  const f = broadcastFixture();
+  assert.equal(f.api.set('bezelMask', true), true); assert.equal(f.api.state().bezelMask, true);
+  assert.equal(f.api.set('bezelMask', true), true); assert.equal(f.api.state().bezelMask, true);
+  assert.equal(f.api.set('bezelMask', 'true'), true); assert.equal(f.api.state().bezelMask, false);
+  for (const pack of ['bvm20', 'photo-a', 'photo-b', 'legacy']) {
+    f.set({pack}); const before = plain(f.api.state()), writes = f.writes.length;
+    assert.equal(f.api.set('bezelMask', true), false); assert.equal(f.api.action('mask'), false);
+    assert.deepEqual(plain(f.api.state()), before); assert.equal(f.api.state().bezelMask, undefined);
+    assert.equal(f.writes.length, writes);
+  }
+  const historical = fixture();
+  assert.equal(historical.host.getMaskInfo, undefined); assert.equal(historical.host.getMaskRect, undefined);
+  assert.equal(historical.api.set('bezelMask', true), false);
+});
+test('broadcast21 masque RESET : false sauvegardé, visuel caché et volume initial conservé', () => {
+  const f = broadcastFixture({volume: .29, muted: true});
+  f.api.action('mask'); f.api.set('volume', 83); f.api.set('aperture', 65);
+  f.api.action('source-info'); f.api.action('power');
+  assert.equal(f.api.action('reset'), true);
+  assert.equal(f.api.state().bezelMask, false); assert.equal(f.api.maskEnabled(), false);
+  assert.equal(f.node('crtmonitormask').hidden, true);
+  assert.equal(f.saved['mkt.crtMonitor'].packs.broadcast21.bezelMask, false);
+  assert.equal(f.api.state().aperture, 0); assert.equal(f.api.state().power, true);
+  assert.equal(f.api.state().source, 'live'); assert.equal(f.video.volume, .29); assert.equal(f.video.muted, true);
+});
+test('broadcast21 masque maskEnabled : dépend de active/pack/flag, pas de POWER, source, guide ou menu', () => {
+  const f = broadcastFixture();
+  assert.equal(typeof f.api.maskEnabled, 'function'); assert.equal(f.api.maskEnabled(), false);
+  f.api.action('mask'); assert.equal(f.api.maskEnabled(), true);
+  f.api.action('source-smpte'); f.api.action('power'); assert.equal(f.api.maskEnabled(), true);
+  f.set({guide: true, menu: true}); assert.equal(f.api.maskEnabled(), true);
+  f.set({guide: false, menu: false}); assert.equal(f.api.maskEnabled(), true);
+  f.api.set('bezelMask', false); assert.equal(f.api.maskEnabled(), false);
+  f.api.set('bezelMask', true); f.set({pack: 'photo-a'}); assert.equal(f.api.maskEnabled(), false);
+  f.set({pack: 'broadcast21'}); assert.equal(f.api.maskEnabled(), true);
+  f.set({opened: false}); assert.equal(f.api.maskEnabled(), false);
+  f.set({opened: true}); assert.equal(f.api.maskEnabled(), true);
+  f.api.release(); assert.equal(f.api.maskEnabled(), false);
+});
+test('broadcast21 masque adjusted : rectangle host avant underscan, sans mutation ni cumul', () => {
+  const f = broadcastFixture(), rect = Object.freeze({left: 10, top: 20, width: 1000, height: 500, border: 7});
+  const maskRect = Object.freeze({left: 120, top: 80, width: 640, height: 360, border: 0});
+  f.host.getMaskRect = () => maskRect;
+  f.api.action('mask');
+  assert.deepEqual(plain(f.api.adjusted(rect)), maskRect);
+  f.api.action('underscan');
+  const expected = plain(f.exported.adjustRect(maskRect, {underscan: true}));
+  for (let i = 0; i < 5; i++) {
+    const adjusted = f.api.adjusted(rect);
+    assert.deepEqual(plain(adjusted), expected); assert.notEqual(adjusted, maskRect); assert.notEqual(adjusted, rect);
+  }
+  assert.deepEqual(maskRect, {left: 120, top: 80, width: 640, height: 360, border: 0});
+  assert.deepEqual(rect, {left: 10, top: 20, width: 1000, height: 500, border: 7});
+  f.api.action('mask');
+  assert.deepEqual(plain(f.api.adjusted(rect)), plain(f.exported.adjustRect(rect, {underscan: true})));
+});
+test('broadcast21 masque adjusted : callback facultatif, rect original conservé et non consulté si désactivé', () => {
+  const rect = {left: 30, top: 40, width: 900, height: 450, border: 4};
+  for (const callback of [undefined, () => null]) {
+    const f = broadcastFixture();
+    if (callback) f.host.getMaskRect = callback; else delete f.host.getMaskRect;
+    f.api.action('mask'); assert.deepEqual(plain(f.api.adjusted(rect)), rect);
+    f.api.action('underscan');
+    assert.deepEqual(plain(f.api.adjusted(rect)), plain(f.exported.adjustRect(rect, {underscan: true})));
+  }
+  const f = broadcastFixture(); let calls = 0;
+  f.host.getMaskRect = () => { calls++; throw new Error('Un masque inactif ne demande aucune géométrie'); };
+  assert.deepEqual(plain(f.api.adjusted(rect)), rect);
+  f.set({pack: 'photo-a'}); assert.deepEqual(plain(f.api.adjusted(rect)), rect);
+  f.set({opened: false}); assert.deepEqual(plain(f.api.adjusted(rect)), rect);
+  assert.equal(calls, 0);
+});
+test('broadcast21 masque DOM/CSS : div+img sibling, caché par défaut, src différée et aucune capture pointeur', () => {
+  const f = broadcastFixture(), mask = f.node('crtmonitormask');
+  assert.ok(mask); assert.equal(mask.tagName, 'DIV'); assert.equal(mask.parentNode, f.player);
+  assert.equal(f.frame.contains(mask), false); assert.equal(f.node('crtmonitorfx').contains(mask), false);
+  assert.equal(mask.hidden, true); assert.equal(mask.querySelectorAll('img').length, 1);
+  const image = mask.querySelector('img'), before = {...f.video.style};
+  assert.equal(Boolean(image.src || image.getAttribute('src')), false);
+  f.api.sync(); f.api.apply(); f.api.state(); f.api.maskEnabled();
+  assert.equal(Boolean(image.src || image.getAttribute('src')), false);
+  f.api.action('mask'); assert.equal(mask.hidden, false);
+  assert.equal(image.src || image.getAttribute('src'), f.host.getMaskInfo().src);
+  f.api.action('mask'); assert.equal(mask.hidden, true);
+  assert.deepEqual(f.video.style, before); assert.equal(f.player.querySelectorAll('video').length, 1);
+  assert.match(css, /#crtmonitormask\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(css, /#crtmonitormask\[hidden\][^{]*\{[^}]*display:\s*none/);
+});
+test('broadcast21 masque géométrie DOM : toile host entière, pas le rectangle vidéo ou sa découpe', () => {
+  const f = broadcastFixture(), before = {...f.video.style}; f.api.action('mask');
+  const mask = f.node('crtmonitormask'), geometry = () => ['left', 'top', 'width', 'height'].map(k => mask.style[k]);
+  assert.deepEqual(geometry(), ['20px', '10px', '1200px', '680px']);
+  f.api.action('underscan'); f.api.action('hv');
+  assert.deepEqual(geometry(), ['20px', '10px', '1200px', '680px']);
+  f.set({canvas: {left: 35, top: 25, width: 1000, height: 560}, menu: true});
+  assert.deepEqual(geometry(), ['35px', '25px', '1000px', '560px']); assert.equal(mask.hidden, false);
+  assert.deepEqual(f.video.style, before);
+});
+test('broadcast21 masque guide/menu : guide cache seulement le visuel, menu ne le cache jamais', () => {
+  const f = broadcastFixture(); f.api.action('mask');
+  const mask = f.node('crtmonitormask'), saved = plain(f.saved), writes = f.writes.length;
+  f.set({menu: true}); assert.equal(mask.hidden, false); assert.equal(f.dock.hidden, true);
+  f.set({guide: true}); assert.equal(mask.hidden, true);
+  assert.equal(f.api.state().bezelMask, true); assert.equal(f.api.maskEnabled(), true);
+  assert.deepEqual(plain(f.api.adjusted({left: 0, top: 0, width: 1, height: 1})), f.host.getMaskRect());
+  f.set({guide: false}); assert.equal(mask.hidden, false);
+  f.set({menu: false}); f.api.focus(); assert.equal(mask.hidden, false);
+  f.api.close(); assert.equal(mask.hidden, false);
+  assert.equal(f.writes.length, writes); assert.deepEqual(plain(f.saved), saved);
+});
+test('broadcast21 masque lifecycle : release, pack incompatible et lecteur fermé cachent la couche', () => {
+  for (const reason of ['release', 'unsupported', 'closed']) {
+    const f = broadcastFixture(), before = {...f.video.style}; f.api.action('mask');
+    const mask = f.node('crtmonitormask'); assert.equal(mask.hidden, false);
+    if (reason === 'release') f.api.release();
+    else f.set(reason === 'unsupported' ? {pack: 'legacy'} : {opened: false});
+    assert.equal(mask.hidden, true); assert.equal(f.api.maskEnabled(), false);
+    f.api.sync(); f.api.apply(); assert.equal(mask.hidden, true);
+    const rect = {left: 4, top: 5, width: 100, height: 50};
+    assert.deepEqual(plain(f.api.adjusted(rect)), rect); assert.deepEqual(f.video.style, before);
+    if (reason === 'release') f.set({pack: 'photo-a'});
+    f.set({pack: 'broadcast21', opened: true});
+    assert.equal(f.api.state().bezelMask, true); assert.equal(f.api.maskEnabled(), true); assert.equal(mask.hidden, false);
+    assert.equal(f.player.querySelectorAll('#crtmonitormask').length, 1); assert.equal(mask.querySelectorAll('img').length, 1);
+  }
+});
+test('broadcast21 masque getters : idempotents, aucun save/refresh ou style vidéo, DOM unique après sync/apply', () => {
+  const f = broadcastFixture(); f.api.action('mask'); f.api.set('volume', 58); f.api.set('aperture', 32);
+  f.api.action('source-info'); f.api.action('underscan');
+  const mask = f.node('crtmonitormask'), image = mask.querySelector('img'), rect = {left: 1, top: 2, width: 800, height: 600};
+  const state = plain(f.api.state()), adjusted = plain(f.api.adjusted(rect)), filter = f.api.filter();
+  const refreshes = f.refreshes, writes = f.writes.length, timers = f.timers.size;
+  const style = {...f.video.style}, maskStyle = {...mask.style}, imageSrc = image.src || image.getAttribute('src');
+  for (let i = 0; i < 20; i++) {
+    assert.deepEqual(plain(f.api.state()), state); assert.equal(f.api.maskEnabled(), true);
+    assert.deepEqual(plain(f.api.adjusted(rect)), adjusted); assert.equal(f.api.filter(), filter);
+    assert.equal(f.api.transform(), ''); assert.equal(f.api.visibility(), 'hidden'); assert.equal(f.api.isOpen(), false);
+    f.api.sync(); f.api.apply();
+  }
+  assert.equal(f.refreshes, refreshes); assert.equal(f.writes.length, writes); assert.equal(f.timers.size, timers);
+  assert.deepEqual(f.video.style, style); assert.deepEqual(mask.style, maskStyle);
+  assert.equal(image.src || image.getAttribute('src'), imageSrc); assert.equal(mask.hidden, false);
+  assert.equal(f.video.volume, .58); assert.equal(f.video.muted, true);
+  assert.equal(f.player.querySelectorAll('#crtmonitormask').length, 1); assert.equal(mask.querySelector('img'), image);
 });

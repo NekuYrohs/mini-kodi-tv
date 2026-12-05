@@ -23,13 +23,13 @@ Le verre est isolé numériquement dans la ROI `[400,95,882,625]`, par sa transi
 
 Détection numérique : **18 petites touches, deux rangées de 9** : les sept premières par rangée, puis deux touches à droite par rangée (deux paires). S'y ajoutent **deux petites commandes rondes RGB A / LINE B, une grande commande à gauche, six molettes et un POWER**, soit **28 hotspots**. Les touches carrées sont localisées par composantes connectées ; leurs zones de clic incluent 3 px de padding. Les six molettes sont centrées par détection circulaire (Hough), avec une zone de 43 × 43 px. Les zones ne se chevauchent pas.
 
-Chaque hotspot contient exactement une `action` ou une `key` existante. Les rôles logiciels sont explicitement une adaptation ; les noms positionnels des touches évitent de prétendre lire des inscriptions incertaines. Les labels R/G/B de simulation ne certifient pas des inscriptions physiques : ils donnent `source-live` = DIRECT (flux courant), `source-smpte` = mire SMPTE locale et `source-info` = écran TV INFO local. **Aucune vraie commutation d'entrée RGB/SDI.** Les deux touches SELECT prévues utilisent `format`, et les deux MENU `settings` ; aucune action `close` supplémentaire n'est inventée. La grande commande gauche utilise `settings`. Seul POWER utilise `power`. Les six molettes utilisent les keys `aperture`, `bright`, `chroma`, `phase`, `contrast`, `volume` de gauche à droite.
+Chaque hotspot contient exactement une `action` ou une `key` existante. Les rôles logiciels sont explicitement une adaptation ; les noms positionnels des touches évitent de prétendre lire des inscriptions incertaines. Les labels R/G/B de simulation ne certifient pas des inscriptions physiques : ils donnent `source-live` = DIRECT (flux courant), `source-smpte` = mire SMPTE locale et `mask` = insert BVM 16:9 ON/OFF. **Aucune vraie commutation d'entrée RGB/SDI.** Les deux touches SELECT prévues utilisent `format`, et les deux MENU `settings` ; aucune action `close` supplémentaire n'est inventée. La grande commande gauche utilise `settings`. Seul POWER utilise `power`. Les six molettes utilisent les keys `aperture`, `bright`, `chroma`, `phase`, `contrast`, `volume` de gauche à droite.
 
 | ID / position | Zone de clic `[x,y,w,h]` px | Action ou key unique | Rôle logiciel explicite |
 |---|---|---|---|
 | button-upper-01 | 476, 821, 23, 25 | `source-live` | R · simulation DIRECT (flux courant) |
 | button-upper-02 | 511, 821, 23, 25 | `source-smpte` | G · simulation MIRE SMPTE locale |
-| button-upper-03 | 546, 821, 23, 25 | `source-info` | B · simulation TV INFO locale |
+| button-upper-03 | 546, 821, 23, 25 | `mask` | Masque BVM 16:9 ON/OFF |
 | button-upper-04 | 581, 822, 23, 24 | `wide` | Format 16:9 |
 | button-upper-05 | 619, 821, 24, 25 | `classic` | Format 4:3 |
 | button-upper-06 | 655, 821, 23, 25 | `scan` | Activer/désactiver les scanlines |
@@ -55,12 +55,24 @@ Chaque hotspot contient exactement une `action` ou une `key` existante. Les rôl
 | button-power | 1289, 830, 35, 48 | `power` | POWER · couper/rétablir image et son sans déconnecter le flux |
 
 | button-rgb-a | 440, 824, 20, 20 | `source-live` | RGB A · simulation DIRECT (flux courant, pas une vraie entrée) |
-| button-line-b | 440, 864, 20, 20 | `source-info` | LINE B · simulation TV INFO locale (pas une vraie entrée) |
+| button-line-b | 440, 864, 20, 20 | `mask` | LINE B · Masque BVM 16:9 ON/OFF |
 
-Les petites commandes rondes RGB A et LINE B sont respectivement adaptées à DIRECT et TV INFO, sans prétendre commuter une entrée physique. Une inspection unique du dérivé a permis de compléter ces deux commandes.
+Les petites commandes rondes RGB A et LINE B sont respectivement adaptées à DIRECT et Masque ON/OFF, sans prétendre commuter une entrée physique. Une inspection unique du dérivé a permis de compléter ces deux commandes.
 
 ## Vérifications
 
 `validation.json` contient les empreintes SHA-256 et les assertions automatiques : source octet-exacte, RGB égal à chaque pixel, dimensions conservées, PNG RGBA, fond extérieur blanc connecté entièrement transparent, quatre bords de toile transparents, centre de verre ouvert, contour convexe de 24–80 points, géométries bornées, 28 rôles supportés et centres de contrôles opaques. Les positions estimées des commandes rondes restent une approximation au pixel près, non un relevé métrologique.
 
 SHA-256 source : `23ac9673f01917c576e5c5e990bc5fd9025e7ffd7d9e93c03db6fa8d656d87a8`.
+
+## Insert optionnel adapté à partir du BVM20MASKF
+
+Dans **Packs écran → Sony Broadcast · 21″ HR Trinitron → Image · B**, le bouton **MASQUE · OFF / ON** remplace **TV INFO · DÉMO** pour ce seul pack. Il ajoute le biseau du fichier **BVM20MASKF.png** fourni dans le dépôt, adapté uniquement à l’intérieur du verre. Les deux anciennes zones TV INFO sur la photo (troisième touche haute et LINE B) commandent aussi ce masque. Le premier BVM, les autres pupitres et le choix séparé BVM20MASKF restent inchangés.
+
+Le masque est un PNG local transparent, pas une source vidéo ni la grille de phosphores du menu Packs. ON/OFF conserve la chaîne, le son, les six molettes, POWER et la source courante. Son état `bezelMask` est mémorisé uniquement pour `broadcast21` dans `mkt.crtMonitor` ; RESET le remet sur OFF. Le guide le cache sans effacer la préférence, et il revient à la fermeture du guide.
+
+`mask-16x9.png` utilise la même toile 1672×941 que le cadre. Le trou est **[425,175,832,468]**, soit 16:9 exact, avec rayon de coin 8 px natifs. La vidéo et ses effets sont projetés dans cette ouverture, en contain ; 4:3 garde des bandes latérales et underscan réduit l’image sans déplacer le biseau. Le format choisi n’est pas changé par l’interrupteur. Pour une chaîne HD 16:9, choisir **FORMAT · 16:9**.
+
+Le masque a été ouvert en vision GPT, puis adapté par reprojection des textures du biseau source, sans générer ni repeindre un moniteur. Les fragments extérieurs du fichier source sont exclus. `mask-geometry.json` documente alpha, géométrie et empreintes. Les sources et le cadre restent inchangés. Il s’agit d’une adaptation d’un autre biseau BVM, pas d’une pièce calibrée propre au modèle Sony 21 pouces ; les proportions de la texture sont ajustées. Aucun warp vidéo, WebGL ou filtre de rendu supplémentaire.
+
+Le rapport `controle-broadcast21-masque-chromium.json` et les captures de démo Full HD accompagnent le ZIP. Le signal de démo est synthétique, pas BFM2 ni une chaîne tierce.

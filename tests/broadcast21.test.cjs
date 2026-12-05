@@ -50,7 +50,7 @@ test('Broadcast21 : six molettes univoques et toutes les zones bornées dans la 
   assert.deepEqual(plain(info.hotspots),g.hotspots);
   assert.deepEqual(g.hotspots.filter(x => x.key).map(x => x.key).sort(), ['aperture','bright','chroma','contrast','phase','volume']);
   assert.ok(g.hotspots.filter(x => x.action).length >= 15);
-  const actions = ['settings','close','format','wide','classic','scan','underscan','hv','blue','mono','power','source-smpte','source-info','source-live','reset'];
+  const actions = ['settings','close','format','wide','classic','scan','underscan','hv','blue','mono','power','source-smpte','source-info','source-live','mask','reset'];
   for (const h of g.hotspots) {
     assert.notEqual(!!h.key,!!h.action);
     if(h.action)assert.ok(actions.includes(h.action),h.action);
@@ -106,5 +106,5 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
-  for(const f of ['crt-packs.js','crt-packs.css','crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-21'),f);
+  for(const f of ['crt-packs.js','crt-packs.css','crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-mask1'),f);
 });

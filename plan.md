@@ -29,3 +29,7 @@ Rendre les commandes visibles fonctionnelles avec une sémantique locale explici
 Validation locale achevée : 328 tests réussis, 0 échec ; Chromium avec signal H.264 Full HD, 22 boutons + six molettes et vingt dispositions courbes. Les erreurs console et les réponses locales 404 sont absentes. Le volume reste choisi quand seul le pupitre se ferme et est restauré en quittant le cadre ; les styles natifs et le premier BVM sont retrouvés.
 
 Livraison vérifiée : les fichiers servis par GitHub Pages correspondent aux empreintes du dépôt aux adresses normales et versionnées. L’archive complète contient le mockup Full HD, le guide, les rapports et le nouveau PNG source intact. Le reçu de publication et le manifeste du ZIP identifient le commit final.
+
+## Masque BVM 16:9 adapté — demande suivante du 5 décembre
+
+Réutiliser la texture du BVM20MASKF fourni pour former un insert interne au Sony 21 pouces, avec trou 16:9 et angles doux. Ne pas superposer un deuxième châssis. Remplacer TV INFO par un interrupteur Masque sur le pupitre de ce seul cadre, sans modifier les premiers BVM. Sauvegarder cet état indépendamment, cadrer en contain, conserver guide/son/zapping et tester ON/OFF au clavier avec un signal Full HD. Fournir le PNG adapté, la démo capturée et le portail complet après vérification des empreintes GitHub Pages.
