@@ -444,12 +444,15 @@ test('runtime ES5 strict : aucune syntaxe let/const/arrow ou dépendance', () =>
 
 /* Extension du fixture uniquement pour les nouveaux tests : les 41 tests
    historiques ci-dessus gardent leurs entrées et leurs assertions intactes. */
+const syntheticMask = {render: 'css', apertureRadius: 8, aperturePixels: [425, 175, 832, 468]};
+const glassClip = 'polygon(20% 10%, 80% 10%, 80% 75%, 20% 75%)';
 function broadcastFixture(options = {}) {
   const f = fixture(options);
   f.doc.createElementNS = (ns, tag) => {
     const el = f.doc.createElement(tag); el.namespaceURI = ns; return el;
   };
-  f.host.getMaskInfo = () => ({src: 'assets/crt-overlays/sony-broadcast21-user/mask-16x9.png'});
+  f.host.getMaskInfo = () => syntheticMask;
+  f.host.getMaskClip = () => glassClip;
   f.host.getMaskRect = () => ({left: 120, top: 80, width: 640, height: 360, border: 0});
   f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'broadcast21'].includes(p);
   f.video.volume = options.volume === undefined ? .37 : options.volume;
@@ -854,7 +857,7 @@ test('broadcast21 masque adjusted : callback facultatif, rect original conservé
   f.set({opened: false}); assert.deepEqual(plain(f.api.adjusted(rect)), rect);
   assert.equal(calls, 0);
 });
-test('broadcast21 masque DOM/CSS : div+img sibling, caché par défaut, src différée et aucune capture pointeur', () => {
+test('broadcast21 masque DOM/CSS : biseau CSS sans charger le PNG, découpé au verre et sans capture pointeur', () => {
   const f = broadcastFixture(), mask = f.node('crtmonitormask');
   assert.ok(mask); assert.equal(mask.tagName, 'DIV'); assert.equal(mask.parentNode, f.player);
   assert.equal(f.frame.contains(mask), false); assert.equal(f.node('crtmonitorfx').contains(mask), false);
@@ -864,7 +867,9 @@ test('broadcast21 masque DOM/CSS : div+img sibling, caché par défaut, src diff
   f.api.sync(); f.api.apply(); f.api.state(); f.api.maskEnabled();
   assert.equal(Boolean(image.src || image.getAttribute('src')), false);
   f.api.action('mask'); assert.equal(mask.hidden, false);
-  assert.equal(image.src || image.getAttribute('src'), f.host.getMaskInfo().src);
+  assert.equal(image.getAttribute('src'), null); assert.equal(image.hidden, true);
+  assert.equal(mask.querySelector('.crt-monitor-mask-aperture').hidden, false);
+  assert.equal(mask.style.clipPath, glassClip);
   f.api.action('mask'); assert.equal(mask.hidden, true);
   assert.deepEqual(f.video.style, before); assert.equal(f.player.querySelectorAll('video').length, 1);
   assert.match(css, /#crtmonitormask\s*\{[^}]*pointer-events:\s*none/);
@@ -874,10 +879,15 @@ test('broadcast21 masque géométrie DOM : toile host entière, pas le rectangle
   const f = broadcastFixture(), before = {...f.video.style}; f.api.action('mask');
   const mask = f.node('crtmonitormask'), geometry = () => ['left', 'top', 'width', 'height'].map(k => mask.style[k]);
   assert.deepEqual(geometry(), ['20px', '10px', '1200px', '680px']);
+  const hole = mask.querySelector('.crt-monitor-mask-aperture');
+  const holeRect = () => ['left', 'top', 'width', 'height'].map(key => hole.style[key]);
+  assert.deepEqual(holeRect(), ['100px', '70px', '640px', '360px']);
+  assert.equal(parseFloat(hole.style.borderRadius), 8 * 640 / 832);
   f.api.action('underscan'); f.api.action('hv');
   assert.deepEqual(geometry(), ['20px', '10px', '1200px', '680px']);
   f.set({canvas: {left: 35, top: 25, width: 1000, height: 560}, menu: true});
   assert.deepEqual(geometry(), ['35px', '25px', '1000px', '560px']); assert.equal(mask.hidden, false);
+  assert.deepEqual(holeRect(), ['85px', '55px', '640px', '360px']);
   assert.deepEqual(f.video.style, before);
 });
 test('broadcast21 masque guide/menu : guide cache seulement le visuel, menu ne le cache jamais', () => {
@@ -936,9 +946,10 @@ function pvmwoodFixture(options = {}) {
     const el = f.doc.createElement(tag); el.namespaceURI = ns; return el;
   };
   f.host.supported = p => ['bvm20', 'photo-a', 'photo-b', 'broadcast21', 'pvmwood'].includes(p);
-  f.host.getMaskInfo = () => ({src: f.host.getPack() === 'pvmwood'
-    ? 'assets/crt-overlays/sony-user-20261204/pvmwood-mask-16x9.png'
-    : 'assets/crt-overlays/sony-broadcast21-user/mask-16x9.png'});
+  f.host.getMaskInfo = () => f.host.getPack() === 'pvmwood'
+    ? {src: 'assets/crt-overlays/sony-user-20261204/pvmwood-mask-16x9.png'}
+    : syntheticMask;
+  f.host.getMaskClip = () => glassClip;
   f.host.getMaskRect = () => f.host.getPack() === 'pvmwood'
     ? {left: 160, top: 120, width: 640, height: 360, border: 0}
     : {left: 120, top: 80, width: 640, height: 360, border: 0};
@@ -1161,11 +1172,13 @@ test('pvmwood masque isolation/lifecycle : broadcast indépendant, anciens sans 
   assert.equal(f.api.state().bezelMask, false); assert.equal(mask.hidden, true);
   assert.equal(f.button('mask'), maskButton); assert.equal(f.dock.querySelectorAll('input').length, 6);
   f.api.action('mask'); f.api.set('aperture', 32); f.api.set('volume', 62); f.api.set('phase', -7);
-  assert.notEqual(image.getAttribute('src'), pvmSrc); assert.equal(f.video.volume, .62);
+  assert.equal(image.getAttribute('src'), pvmSrc); assert.equal(image.hidden, true);
+  assert.equal(mask.style.clipPath, glassClip); assert.equal(f.video.volume, .62);
   f.set({pack: 'pvmwood', hotspots: pvmwoodHotspots()}, false);
   assert.equal(f.api.maskEnabled(), true); assert.equal(f.video.volume, .41);
   assert.equal(f.api.state().phase, 19); f.api.sync();
-  assert.equal(image.getAttribute('src'), pvmSrc); assert.equal(f.dock.querySelectorAll('input').length, 4);
+  assert.equal(image.getAttribute('src'), pvmSrc); assert.equal(image.hidden, false);
+  assert.equal(mask.style.clipPath, ''); assert.equal(f.dock.querySelectorAll('input').length, 4);
   assert.doesNotMatch(f.api.filter(), /aperture/);
   f.api.action('mask'); assert.equal(f.api.state().bezelMask, false);
   f.set({pack: 'broadcast21', hotspots: broadcastHotspots()});

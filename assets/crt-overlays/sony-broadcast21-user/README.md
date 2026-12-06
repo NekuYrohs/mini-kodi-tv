@@ -65,14 +65,26 @@ Les petites commandes rondes RGB A et LINE B sont respectivement adaptées à DI
 
 SHA-256 source : `23ac9673f01917c576e5c5e990bc5fd9025e7ffd7d9e93c03db6fa8d656d87a8`.
 
-## Insert optionnel adapté à partir du BVM20MASKF
+<!-- coderabbit-ai-generated:v1 -->
 
-Dans **Packs écran → Sony Broadcast · 21″ HR Trinitron → Image · B**, le bouton **MASQUE · OFF / ON** remplace **TV INFO · DÉMO** pour ce seul pack. Il ajoute le biseau du fichier **BVM20MASKF.png** fourni dans le dépôt, adapté uniquement à l’intérieur du verre. Les deux anciennes zones TV INFO sur la photo (troisième touche haute et LINE B) commandent aussi ce masque. Le premier BVM, les autres pupitres et le choix séparé BVM20MASKF restent inchangés.
+<!-- coderabbit-ai-generated-section:v1:59059dfe7d1cb8ef667e3d12fcb6eff6f9cd40ff89cee22443cce2e9be614619 -->
 
-Le masque est un PNG local transparent, pas une source vidéo ni la grille de phosphores du menu Packs. ON/OFF conserve la chaîne, le son, les six molettes, POWER et la source courante. Son état `bezelMask` est mémorisé uniquement pour `broadcast21` dans `mkt.crtMonitor` ; RESET le remet sur OFF. Le guide le cache sans effacer la préférence, et il revient à la fermeture du guide.
+## Insert graphite 16:9
 
-`mask-16x9.png` utilise la même toile 1672×941 que le cadre. Le trou est **[425,175,832,468]**, soit 16:9 exact, avec rayon de coin 8 px natifs. La vidéo et ses effets sont projetés dans cette ouverture, en contain ; 4:3 garde des bandes latérales et underscan réduit l’image sans déplacer le biseau. Le format choisi n’est pas changé par l’interrupteur. Pour une chaîne HD 16:9, choisir **FORMAT · 16:9**.
+Dans **Image · B**, **MASQUE · OFF / ON** active le même insert que la troisième touche de la rangée haute et la touche **LINE B** sur la façade. Le biseau graphite est dessiné en CSS et découpé au contour du verre. Le fichier `mask-16x9.png`, dérivé de **BVM20MASKF**, reste la référence géométrique.
 
-Le masque a été ouvert en vision GPT, puis adapté par reprojection des textures du biseau source, sans générer ni repeindre un moniteur. Les fragments extérieurs du fichier source sont exclus. `mask-geometry.json` documente alpha, géométrie et empreintes. Les sources et le cadre restent inchangés. Il s’agit d’une adaptation d’un autre biseau BVM, pas d’une pièce calibrée propre au modèle Sony 21 pouces ; les proportions de la texture sont ajustées. Aucun warp vidéo, WebGL ou filtre de rendu supplémentaire.
+L’ouverture reste **832 × 468 px natifs**, à **[425, 175]** sur la toile **1672 × 941**, avec des coins de rayon **8 px natifs**. L’insert ne change pas le format : **FORMAT · 16:9** remplit l’ouverture si le signal est en 16:9 ; le 4:3 conserve ses bandes latérales. L’underscan réduit seulement le signal.
+
+Le réglage `bezelMask` est propre à ce Sony et mémorisé dans `mkt.crtMonitor`. Le guide masque l’insert temporairement et **RESET** le désactive. Le bouton ne change ni la source, ni le son, ni le flux.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Le rapport `controle-broadcast21-masque-chromium.json` et les captures de démo Full HD accompagnent le ZIP. Le signal de démo est synthétique, pas BFM2 ni une chaîne tierce.
+
+## Studio rétro et calage du tube
+
+Le décor `retro-studio.svg` utilise une scène vectorielle 1920 × 1080 avec une Neo Geo AES et une Super Famicom. La photo, le verre, l’insert optionnel et les commandes gardent la même projection uniforme. Un fond noir, découpé au contour d’origine, empêche le décor de traverser le verre en 16:9, en underscan ou à l’arrêt. Le cadrage 4:3 est le réglage initial ; le 16:9, la mire SMPTE et les six molettes restent disponibles.
+
+Le calage porte sur la boîte du verre **876 × 617** de la photo. Sur une dalle 55 pouces 16:9 utilisée en plein écran sans surbalayage, le facteur uniforme est `hypot(largeurÉcran, hauteurÉcran) × (20 / 55) / hypot(876, 617)`. En Full HD, le verre mesure **654,91 × 461,28 px**, soit **801,06 px** de diagonale ; en 4K UHD, ces valeurs doublent. Hors 16:9, la scène est contenue et centrée, avec un calage relatif à cette scène.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -20,7 +20,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 test('Broadcast21 : ajout unique après les 21 choix précédents, sans changement du défaut', () => {
   const c = crt(), ids = Array.from(c.catalog, x => x.id);
-  assert.equal(ids.length, 26);
+  assert.equal(ids.length, 25);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids[21], 'broadcast21');
   assert.deepEqual(ids.slice(0, 12), ['legacy','off','bvm32','bvm24','regie','megaview','clean','bvm20','pvm20','kv29','bvm1310','bvm1310slim']);
@@ -70,6 +70,18 @@ test('Broadcast21 : le contour courbe est natif, suffisamment détaillé et born
   assert.ok(new Set(top.map(p => Math.round(p[1]))).size > 2,'bord haut bombé, pas rectangle carré');
 });
 
+test('Broadcast21 : verre de 20 pouces sur une dalle 55 pouces 16:9 et décor contenu sur les autres formats', () => {
+  const c = crt(), g = geometry();
+  for (const [w,h] of [[1920,1080],[3840,2160],[1280,720],[390,844],[844,390]]) {
+    const photo = c.photoRect('broadcast21',w,h), scale = photo.width/g.width;
+    const stageWidth = Math.min(w,h*16/9), stageHeight = stageWidth*9/16;
+    close(Math.hypot(g.opening[2],g.opening[3])*scale, Math.hypot(stageWidth,stageHeight)*20/55);
+    close(photo.height, g.height*scale);
+    close(photo.left+photo.width/2,w/2);
+    assert.ok(photo.left >= 0 && photo.top >= 0 && photo.left+photo.width <= w && photo.top+photo.height <= h);
+  }
+});
+
 test('Broadcast21 : contain maximal 4:3/16:9 dans l’ouverture native sur cinq tailles', () => {
   const c = crt(), g = geometry();
   for (const [w,h] of [[1920,1080],[3840,2160],[1280,720],[390,844],[844,390]]) {
@@ -106,5 +118,5 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
-  for(const f of ['crt-monitor.js','crt-monitor.css','crt-packs.js','crt-packs.css','crt-rgb.js'])assert.ok(html.includes(f+'?v=20261206-rgb-salon'),f);
+  for(const f of ['crt-monitor.js','crt-monitor.css','crt-packs.js','crt-packs.css','crt-rgb.js'])assert.match(html,new RegExp(f.replace('.', '\\.')+'\\?v=[^"\\s]+'),f);
 });

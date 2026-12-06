@@ -96,7 +96,19 @@ Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome or
 
 <!-- coderabbit-ai-generated-section:v1:c908cec12271b4a05d3966b2ba5c1a022b382e949678b548a408658170ee9963 -->
 
-Le menu **Packs écran** propose 26 choix, dont 16 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** **BVM rgb rack color** et **BVM RGB rack salon**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e0c1d7db824260013c590ac06e6bebb0190ee1afa95de7d59b8a69389193f4ba -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2f03ddb40ce9597ef21e1b98d17276e243663de6ea005f6832a4be0ad8be5ed8 -->
+
+Le menu **Packs écran** propose 25 choix, dont 16 cadres image, notamment **Sony BVM — rack fourni**, **BVM rgb rack color** et **BVM RGB rack salon**.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -120,7 +132,13 @@ Dans le guide, **Packs écran** garde le même aperçu vidéo et sa grille ; le 
 
 ### Trois nouveaux Sony dans l’esprit du premier cadre
 
-**BVM-20F1E** ajoute un châssis anthracite biseauté, des poignées SVG, des vis, une ventilation et le Tally actif. Ses valeurs initiales sont 25 % et 2 px. **PVM-20L5** ajoute un châssis gris studio, un panneau inférieur avec boutons et trois potentiomètres, une grille Trinitron et un halo discret ; il démarre à 30 % et 3 px. **Trinitron KV-29** ajoute du plastique sombre, des enceintes latérales, la mention Trinitron et une silhouette de verre convexe, à 25 % et 3 px. Cette courbure est simulée par coins, reflets et vignettage, sans warp géométrique de la vidéo.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b71132a903cb1c1a22c3ab72c55ae06603bc2280eb94cf204c90f6057129f66c -->
+
+**BVM-20F1E** ajoute un châssis anthracite biseauté, des poignées SVG, des vis, une ventilation et le Tally actif. Ses valeurs initiales sont 25 % et 2 px. **PVM-20L5** ajoute un châssis gris studio, un panneau inférieur avec boutons et trois potentiomètres, une grille Trinitron et un halo discret ; il démarre à 30 % et 3 px. **Trinitron KV-29** ajoute du plastique sombre, des enceintes latérales, la mention Trinitron et une silhouette de verre convexe, à 25 % et 3 px. Cette courbure est simulée par coins, reflets et vignettage, sans warp géométrique de la vidéo. **KV-29** utilise une façade vectorielle inspirée du KV-29X5, avec deux grilles latérales et une trappe basse de commandes. Le contour du verre est courbe ; la vidéo conserve son ratio.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Le premier choix de chacun de ces trois packs applique **4:3** et son réglage initial ; choisir à nouveau le pack courant ne réinitialise pas les ajustements. **16:9** reste disponible. Leurs marges plus généreuses accueillent le matériel et les commandes ; les cinq packs fins gardent exactement leurs anciennes géométries. Tous les flux conservent leurs proportions à l’intérieur de la fenêtre, sans recadrage forcé.
 
@@ -164,21 +182,31 @@ Les commandes photographiées ont des zones cliquables/focusables avec infobulle
 
 POWER et les mires restent temporaires et ne déconnectent pas le flux. Les nouveaux réglages sont sauvegardés pour ce seul pack dans `mkt.crtMonitor`. À la sortie du pack ou à la fermeture, le volume antérieur est restauré. RESET reprend ce volume initial plutôt que de forcer 100 %. Les anciennes préférences et commandes ne sont pas remplacées. Les captures et contrôles utilisent un signal de test H.264 1920×1080 ; aucun essai TV VIDAA physique ni mesure 60 FPS n’est revendiqué. Le rapport `controle-broadcast21-chromium.json` du ZIP consigne 22 zones de boutons réellement cliquées, six molettes testées au clavier/glisser, vingt dispositions avec découpe alignée, la restitution du volume et zéro reset média lors des changements d’apparence.
 
-### Masque BVM 16:9 dans le Sony 21 pouces
+<!-- coderabbit-ai-generated:v1 -->
 
-Dans **Packs écran → Sony Broadcast · 21″ HR Trinitron → Image · B**, le bouton **MASQUE · OFF / ON** remplace **TV INFO · DÉMO** sur ce pack. Il ajoute le biseau du fichier **BVM20MASKF.png** fourni dans le dépôt, adapté uniquement à l’intérieur du verre. Les deux anciennes zones TV INFO sur la photo (troisième touche haute et LINE B) commandent aussi ce masque. Le premier BVM et le choix séparé BVM20MASKF restent inchangés ; le PVM bois dispose maintenant de son propre masque noir distinct, décrit ci-dessous.
+<!-- coderabbit-ai-generated-section:v1:ebb0172ec7a8e9941bc2a36a67460a82ff528f066a93ed35e5cb1a971a6bd7c3 -->
 
-Le masque est un PNG local transparent, pas une source vidéo ni la grille de phosphores du menu Packs. ON/OFF conserve la chaîne, le son, les six molettes, POWER et la source courante. Son état `bezelMask` est mémorisé pour `broadcast21` dans `mkt.crtMonitor`, indépendamment du PVM bois ; RESET le remet sur OFF. Le guide le cache sans effacer la préférence, et il revient à la fermeture du guide.
+### Masque graphite 16:9 du Sony 21 pouces
 
-`mask-16x9.png` utilise la même toile 1672×941 que le cadre. Le trou est **[425,175,832,468]**, soit 16:9 exact, avec rayon de coin 8 px natifs. La vidéo et ses effets sont projetés dans cette ouverture, en contain ; 4:3 garde des bandes latérales et underscan réduit l’image sans déplacer le biseau. Le format choisi n’est pas changé par l’interrupteur. Pour une chaîne HD 16:9, choisir **FORMAT · 16:9**.
+Dans **Image · B**, **MASQUE · OFF / ON** active le même insert que la troisième touche de la rangée haute et la touche **LINE B** sur la façade. Le biseau graphite est dessiné en CSS et découpé au contour du verre. Le fichier `mask-16x9.png`, dérivé de **BVM20MASKF**, reste la référence géométrique.
 
-Le masque a été ouvert en vision GPT, puis adapté par reprojection des textures du biseau source, sans générer ni repeindre un moniteur. Les fragments extérieurs du fichier source sont exclus. `mask-geometry.json` documente alpha, géométrie et empreintes. Les sources et le cadre restent inchangés. Il s’agit d’une adaptation d’un autre biseau BVM, pas d’une pièce calibrée propre au modèle Sony 21 pouces ; les proportions de la texture sont ajustées. Aucun warp vidéo, WebGL ou filtre de rendu supplémentaire.
+L’ouverture reste **832 × 468 px natifs**, à **[425, 175]** sur la toile **1672 × 941**, avec des coins de rayon **8 px natifs**. L’insert ne change pas le format : **FORMAT · 16:9** remplit l’ouverture si le signal est en 16:9 ; le 4:3 conserve ses bandes latérales. L’underscan réduit seulement le signal.
+
+Le réglage `bezelMask` est propre à ce Sony et mémorisé dans `mkt.crtMonitor`. Le guide masque l’insert temporairement et **RESET** le désactive. Le bouton ne change ni la source, ni le son, ni le flux.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Le rapport `controle-broadcast21-masque-chromium.json` et les captures de démo Full HD accompagnent le ZIP. Le signal de démo est synthétique, pas BFM2 ni une chaîne tierce.
 
 ### Masque noir du PVM bois et profil Trinitron
 
-Le cadre montré dans les nouvelles photos est **Sony PVM — photo sur table en bois** (`pvmwood`), pas la photo bois sombre ni le Sony 21 pouces. Son nouvel insert **noir mat à biseau discret** est réellement généré par IA, puis ajusté à l’ouverture existante. La photo, le châssis clair, le décor et tous les anciens assets restent identiques octet pour octet. Le maître généré et la provenance sont conservés dans `assets/crt-overlays/pvmwood-black-mask/` ; seul le PNG optimisé `mask-16x9.png` est chargé à l’activation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:388531267cbb6d19a95db3458cb9cc5f9c03d3991a822f6e84939ded1a6a3058 -->
+
+Le PVM bois clair et le PVM bois sombre disposent d’un insert brun anthracite dessiné en CSS. Les photos d’origine sont conservées. Sur le bois clair, le maître généré et le PNG d’origine restent archivés comme références ; le calque CSS reprend la géométrie du PNG.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -188,9 +216,27 @@ Dans **Packs écran → Sony PVM — photo sur table en bois → Image · B**, *
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Le masque RGBA a la même toile 1920×1080 que la photo et ne dépasse pas son ouverture [483,78,948,711]. Sa fenêtre **[507,180.375,900,506.25]** est un 16:9 exact, avec rayon de coin 8 px. Vidéo et effets suivent le même contour de 68 points ; le 4:3 garde des bandes latérales, et underscan conserve le biseau en place. OFF rend l’ancien cadrage du PVM. Pour une chaîne HD 16:9, choisir **FORMAT · 16:9**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:635a8ea93dcec7d3ff2868c90cb7b74008d8fdd7a7459f91fb4b39b1e9198659 -->
+
+Sur le PVM bois clair, la fenêtre **[507,180.375,900,506.25]** reste en 16:9 exact sur la toile 1920×1080, avec rayon de coin de 8 px natifs. Le 4:3 garde ses bandes latérales ; l’underscan réduit le signal sans déplacer le biseau. **OFF** rétablit le cadrage du pack.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:190b2a61f65db2a38c139d8544a1a9db361d179896e1a6b902f0d2cf0e10f190 -->
 
 Le profil **Trinitron** est réglé à **25 % / 2 px**, avec grille verticale RGB `aperture`, et nommé dans le menu Packs. Une migration ciblée l’applique une seule fois si le PVM bois était déjà actif ; `mkt.pvmwoodTrinitron.v1` empêche toute réapplication au prochain lancement. Le format, la tonalité et les réglages des autres cadres sont préservés ; les ajustements manuels ultérieurs, y compris SCANLINES OFF, restent libres. Ce profil est une simulation CSS, pas un preset RetroArch exécuté ni une calibration physique.
+
+### Masques 16:9 sur les autres Sony 20 et 29 pouces
+
+**Packs écran → Masque 16:9** permet de comparer les inserts des deux BVM-20F1E, du PVM-20L5, du PVM 20 photographique, des deux PVM-2950QM, du KV-29 et des PVM bois. Les packs dotés du pupitre **Image · B** proposent aussi la commande **MASQUE · OFF / ON**. Les autres ouvrent le menu Packs avec **B**. L’insert et le format restent indépendants : choisir **16:9** pour remplir son ouverture avec un signal 16:9. **BVM20MASKF — masque fourni** reste disponible comme choix autonome.
+
+Le [KV-29X5 redessiné](assets/crt-overlays/kv29x5/README.md) reprend la silhouette du manuel Sony ; les touches FORMAT, MASQUE et IMAGE sur sa trappe pilotent les commandes simulées du portail.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réussi **40 dispositions** (20 avec masque et 20 sans), quatre molettes clavier/glisser, ON/OFF télécommande, reprise des préférences, guide, changements de cadre et zapping. Zéro reset média durant les effets, zéro erreur JavaScript et zéro réponse locale 404. Le masque du Sony 21 pouces et ses six molettes ont également été retestés. Les démonstrations montrent un signal synthétique Full HD H.264 avec audio AAC, pas un flux tiers.
 
@@ -202,7 +248,13 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:6c075640948cc074cc35e83e4d44911ac972a78b2993959811d071698240989a -->
 
-### Sony BVM — rack fourni et Sony BVM RGB rack
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8aff1c43e975bb9c8e8574d12b1d5a39c4da01d8ef4c0c0226d0abb1155de1e5 -->
+
+### Sony BVM — rack fourni et variantes RGB
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Sony BVM — rack fourni** conserve la photo et les 16 touches, quatre molettes et afficheur de la [notice du rack](assets/crt-overlays/sony-rack-user/README.md).
 
@@ -210,7 +262,13 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:4241a55240d63aaaebb5b25743fbd6f79568f62471f220b00f2bad5ef4b076ef -->
 
-**Sony BVM RGB rack** reprend la façade de `monitor_rgb (1).html`, avec une bande inférieure agrandie et un logo SONY vectoriel. Dans **Packs écran → Bandeau RGB**, choisir éteint, défilement, pulsation, stroboscope, cycle de teinte ou couleur fixe ; les boutons de vitesse règlent le cycle de 1 à 20 secondes. Les préférences du bandeau sont indépendantes des réglages d’image.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f74dfa1d434d3f7bcc4552e8ecce6c97bc90e4eb2db42ea887d0022ef4ff6d34 -->
+
+**BVM rgb rack color** reprend la façade de `monitor_rgb (1).html`, avec une bande inférieure agrandie et un logo SONY vectoriel. Dans **Packs écran → Bandeau RGB**, régler l’effet, la couleur ou la vitesse. Les préférences du bandeau sont indépendantes des réglages d’image.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -244,7 +302,19 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:109116b1f895b099eb29a2a8b26d8291373d64591a8859c9047cdbc6c12d772b -->
 
-**BVM RGB rack salon** associe une façade noire à un meuble rack, avec le témoin central élargi, une prise casque dessinée à gauche et le pupitre BKM. La prise est décorative : elle ne modifie pas la sortie audio de l’appareil. Les 14 touches, cinq molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent leurs rôles. Les aérations du haut et du bas sont éclairées par deux bandeaux synchronisés. Dans **Image · B**, choisir RGB, pulsation, stroboscope, cycle, micro, extinction ou une couleur fixe (rouge, orange, jaune, vert, cyan, bleu, violet, blanc), et régler la vitesse. La molette **Aperture** applique une accentuation numérique des contours ; sa valeur est mémorisée pour ce cadre. Le salon 1920 × 1080 est composé à partir de la référence 1376 × 768, avec des ombres autour du meuble. Le verre a une diagonale apparente de 32 pouces sur une dalle 55 pouces au format 16:9, si le navigateur occupe toute la dalle et sans surbalayage. Sur d’autres formats ou tailles physiques, cette mesure ne peut pas être garantie.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c95e30873f44d9ee94447f814e2d934b445e89dfd5120ebb8e2b2f1d8b2037d1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:156b8b5ed3a2a89bdfc04d67e66ef11162551bec5c79f1ebb5d0d4863a4e4051 -->
+
+**BVM RGB rack salon** associe une façade noire à un meuble rack, avec le témoin central élargi, une prise casque dessinée à gauche et le pupitre BKM. La prise est décorative : elle ne modifie pas la sortie audio de l’appareil. Les 14 touches, cinq molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent leurs rôles. Les aérations du haut et du bas sont éclairées par deux bandeaux synchronisés. Dans **Image · B**, choisir RGB, pulsation, stroboscope, cycle, micro, extinction ou une couleur fixe (rouge, orange, jaune, vert, cyan, bleu, violet, blanc), et régler la vitesse. La molette **Aperture** applique une accentuation numérique des contours ; sa valeur est mémorisée pour ce cadre. Le décor 1920 × 1080 associe une [photo des toits de Paris](https://commons.wikimedia.org/wiki/File:View_of_rooftops_in_Paris_with_brown_chimneys_(Unsplash).jpg) de Philippe Dehaye (CC0, recadrage et correction colorimétrique) à une baie, un garde-corps, un mur nu et un canapé en lin dessinés en SVG. La photo est incorporée localement. Les ombres de contact et de portée suivent le rack. Les inscriptions principales de la façade et le texte de l’afficheur sont dessinés en contours vectoriels, sans police distante. Le verre a une diagonale apparente de 32 pouces sur une dalle 55 pouces au format 16:9, si le navigateur occupe toute la dalle et sans surbalayage. Sur d’autres formats ou tailles physiques, cette mesure ne peut pas être garantie.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

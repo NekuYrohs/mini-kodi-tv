@@ -10,14 +10,13 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'crt-packs.js'), 'utf8'), {wi
 const packs = window.CrtPacks;
 
 test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni', () => {
-  const info = packs.photoInfo('sonyrackrgb');
+  const info = packs.photoInfo('sonyrackrgbcolor');
   const original = packs.photoInfo('sonyrack');
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbcolor').name, 'BVM rgb rack color');
-  assert.equal(packs.photoInfo('sonyrackrgbcolor').src, info.src);
-  assert.deepEqual(packs.photoInfo('sonyrackrgbcolor'), info);
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbsalon').name, 'BVM RGB rack salon');
   assert.notEqual(packs.photoInfo('sonyrackrgbsalon').src, info.src);
-  assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgb').name, 'Sony BVM RGB rack');
+  assert.ok(!packs.catalog.some(p => p.id === 'sonyrackrgb'));
+  assert.equal(packs.photoInfo('sonyrackrgb'), null);
   assert.match(original.src, /rack\.png$/);
   assert.notEqual(info.src, original.src);
   const svg = fs.readFileSync(path.join(root, info.src), 'utf8');
@@ -34,7 +33,7 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
   }
   for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844], [844, 390]]) {
     for (const mode of ['wide', 'classic']) {
-      const rect = packs.frameRect('sonyrackrgb', mode, w, h);
+      const rect = packs.frameRect('sonyrackrgbcolor', mode, w, h);
       assert.ok(rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.top >= 0);
       assert.ok(Math.abs(rect.width / rect.height - (mode === 'wide' ? 16 / 9 : 4 / 3)) < 1e-9);
     }

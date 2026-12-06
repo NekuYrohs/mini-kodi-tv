@@ -45,7 +45,8 @@ test('PVM bois : coordonnées embarquées identiques à la géométrie du nouvea
   assert.equal(m.apertureRadius, 8); assert.equal(m.aperturePathPixels.length, 68);
   close(m.aperturePixels[2] / m.aperturePixels[3], 16 / 9);
   assert.equal(info.hotspots.length, 1); assert.equal(info.hotspots[0].action, 'settings');
-  assert.equal(c.photoInfo('pvmwooddark').bezelMask, undefined);
+  assert.equal(m.render, 'css');
+  assert.equal(c.photoInfo('pvmwooddark').bezelMask.render, 'css');
 });
 
 test('PVM bois : contain 4:3 et 16:9 centré dans le masque sur sept tailles, sans étirement du décor', () => {
@@ -86,12 +87,22 @@ test('PVM bois : clipping du masque projeté y compris underscan ; OFF retrouve 
   assert.equal(c.photoClip('pvmwood', null, 1920, 1080, true), '');
 });
 
-test('PVM bois : 23 cadres et sept clés du profil restent inchangés ; deux packs seulement ont un insert', () => {
+test('PVM bois : catalogue et sept clés du profil préservés ; inserts réservés aux modèles demandés', () => {
   const c = library();
-  assert.equal(c.catalog.length, 26); assert.equal(c.normalize(null).pack, 'legacy');
+  assert.equal(c.catalog.length, 25); assert.equal(c.normalize(null).pack, 'legacy');
   assert.deepEqual(Object.keys(c.normalize({pack:'pvmwood', bezelMask:true})).sort(), ['input','intensity','mask','mode','pack','pitch','tone']);
-  for (const p of c.catalog.filter(p => !['broadcast21','pvmwood'].includes(p.id)))
-    assert.equal(c.photoMaskRect(p.id, 'wide', 1920, 1080), null, p.id);
+  const expected = ['broadcast21', 'bvm20', 'bvm20f1', 'kv29', 'pvm20', 'pvm2950',
+    'pvm2950ears', 'pvmphoto20', 'pvmwood', 'pvmwooddark'];
+  const actual = Array.from(c.catalog.filter(p => c.photoMaskRect(p.id, 'wide', 1920, 1080)), p => p.id);
+  assert.deepEqual(actual.sort(), expected);
+  for (const id of actual) for (const [w,h] of [[1920,1080],[3840,2160],[390,844]]) {
+    const frame = c.maskCanvasRect(id,w,h), wide = c.photoMaskRect(id,'wide',w,h), classic = c.photoMaskRect(id,'classic',w,h);
+    close(wide.width/wide.height,16/9); close(classic.width/classic.height,4/3);
+    close(wide.top,classic.top); close(wide.height,classic.height);
+    close(wide.left+wide.width/2,classic.left+classic.width/2);
+    assert.ok(wide.left >= frame.left && wide.top >= frame.top && wide.left+wide.width <= frame.left+frame.width && wide.top+wide.height <= frame.top+frame.height,id);
+    assert.match(c.maskOuterClip(id,frame,w,h),/^(polygon|inset)\(/,id);
+  }
 });
 
 test('PVM bois : profil Trinitron appliqué une seule fois au pack déjà actif, cadrage et tonalité conservés', () => {

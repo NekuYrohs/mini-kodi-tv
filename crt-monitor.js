@@ -46,7 +46,6 @@
   function extendedPack(p) { return p === 'broadcast21'; }
   function apertureOnlyPack(p) { return p === 'sonyrackrgbsalon'; }
   function aperturePack(p) { return extendedPack(p) || apertureOnlyPack(p); }
-  function maskedPack(p) { return p === 'broadcast21' || p === 'pvmwood'; }
   function numberKey(k, extended, apertureOnly) { return own(NUMBERS, k) && (extended || (apertureOnly && k === 'aperture') || EXTRAS.indexOf(k) < 0); }
   function normalize(value, extended, masked, apertureOnly) {
     var x = value && typeof value === 'object' ? value : {}, out = {}, i, k, r;
@@ -90,7 +89,7 @@
     var stored = host.load(STORAGE, {}), bank = Object.create(null), currentPack = null, cfg = normalize(null);
     var opened = false, released = false, previousFocus = null, drag = null, savedMuted = null, savedVolume = null, volumeSuspended = false, listeners = [];
     var hotspotSignature = null, message = '', messageTimer = null, uid = 0;
-    var built = false, maskLayer, maskImage, sourceButton;
+    var built = false, maskLayer, maskImage, maskAperture, sourceButton;
     var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, rgbControls, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
     var k, packValues = stored && typeof stored === 'object' && stored.packs && typeof stored.packs === 'object' ? stored.packs : {};
     for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k), maskedPack(k), apertureOnlyPack(k));
@@ -101,6 +100,7 @@
     function menu() { return !!(host.menuOpen && host.menuOpen()); }
     function cancel() { if (host.cancelNumber) host.cancelNumber(); }
     function supported(p) { return safePack(p) && !!host.supported(p); }
+    function maskedPack(p) { return host.hasMask ? host.hasMask(p) : p === 'broadcast21' || p === 'pvmwood'; }
     function restoreMuted() {
       if (savedMuted) { savedMuted.video.muted = savedMuted.value; savedMuted = null; }
     }
@@ -135,7 +135,7 @@
     }
     function active() { ensurePack(); return !released && !!host.playerOpen() && supported(currentPack); }
     function interactive() { return active() && !guide() && !menu(); }
-    function maskEnabled() { return active() && maskedPack(currentPack) && cfg.bezelMask; }
+    function maskEnabled() { ensurePack(); return !released && !!host.playerOpen() && maskedPack(currentPack) && cfg.bezelMask; }
     function maskInfo() { return host.getMaskInfo ? host.getMaskInfo() : null; }
     function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack)); }
     function persist() {
@@ -158,7 +158,7 @@
       listeners.push({el: el, type: type, fn: fn, options: options || false});
     }
     function attr(el, key, value) { el.setAttribute(key, String(value)); }
-    function focusElement(el) { if (el && el.focus) { el.focus({preventScroll: true}); if (contains(dock, el) && el.scrollIntoView) el.scrollIntoView({block: 'nearest', inline: 'nearest'}); } }
+    function focusElement(el) { if (el && el.focus) { el.focus({preventScroll: true}); if ((currentPack === 'sonyrackrgbsalon' || currentPack === 'sonyrackrgbcolor') && contains(dock, el) && el.scrollIntoView) el.scrollIntoView({block: 'nearest', inline: 'nearest'}); } }
     function contains(parent, el) { return !!(parent && el && parent.contains(el)); }
     function control(target) {
       var el = target;
@@ -229,6 +229,7 @@
       maskLayer = make('div', 'crt-monitor-mask', player); maskLayer.id = 'crtmonitormask'; maskLayer.hidden = true;
       attr(maskLayer, 'aria-hidden', 'true');
       maskImage = make('img', '', maskLayer); maskImage.alt = ''; attr(maskImage, 'draggable', 'false');
+      maskAperture = make('div', 'crt-monitor-mask-aperture', maskLayer); maskAperture.hidden = true;
       hotspots = make('div', 'crt-monitor-hotspots', player); hotspots.id = 'crtmonitorhotspots'; hotspots.hidden = true;
       attr(hotspots, 'role', 'group'); attr(hotspots, 'aria-label', 'Commandes sur le châssis du moniteur');
       dock = make('section', 'crt-monitor-controls', player); dock.id = 'crtmonitorcontrols'; dock.hidden = true;
@@ -405,12 +406,30 @@
         canvas = host.getCanvasRect ? host.getCanvasRect() : {left: 0, top: 0, width: player.clientWidth || player.getBoundingClientRect().width, height: player.clientHeight || player.getBoundingClientRect().height};
         if (canvas) position(hotspots, canvas);
       }
-      var mi = maskInfo(), maskOn = on && maskedPack(currentPack) && cfg.bezelMask && !guide() && mi && mi.src;
+      var mi = maskInfo(), synthetic = mi && mi.render === 'css';
+      var maskOn = maskEnabled() && !guide() && mi && (synthetic || mi.src);
       maskLayer.hidden = !maskOn;
       if (maskOn) {
-        if (maskImage.getAttribute('src') !== mi.src) attr(maskImage, 'src', mi.src);
-        canvas = host.getCanvasRect ? host.getCanvasRect() : null;
+        canvas = host.getMaskCanvasRect ? host.getMaskCanvasRect() : host.getCanvasRect ? host.getCanvasRect() : null;
         if (canvas) position(maskLayer, canvas);
+        attr(maskLayer, 'data-mask-pack', currentPack);
+        maskImage.hidden = !!synthetic;
+        maskAperture.hidden = !synthetic;
+        var clip = '';
+        if (synthetic) {
+          var aperture = host.getMaskRect && host.getMaskRect('wide');
+          clip = canvas && host.getMaskClip ? host.getMaskClip(canvas) : '';
+          maskLayer.hidden = !canvas || !aperture || !clip;
+          if (!maskLayer.hidden) {
+            position(maskAperture, {left: aperture.left - canvas.left, top: aperture.top - canvas.top,
+              width: aperture.width, height: aperture.height});
+            maskAperture.style.borderRadius = (mi.apertureRadius ? mi.apertureRadius * aperture.width / mi.aperturePixels[2] : 0) + 'px';
+          }
+        } else if (maskImage.getAttribute('src') !== mi.src) {
+          attr(maskImage, 'src', mi.src);
+        }
+        maskLayer.style.clipPath = clip;
+        maskLayer.style.webkitClipPath = clip;
       }
       badge.hidden = !controlsOn || opened;
       dock.hidden = !controlsOn || !opened; attr(dock, 'aria-hidden', dock.hidden);
@@ -427,7 +446,7 @@
     }
     function set(key, value) {
       ensurePack();
-      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack), apertureOnlyPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && maskedPack(currentPack)))) return false;
+      if (released || (!supported(currentPack) && !(key === 'bezelMask' && maskedPack(currentPack))) || (!numberKey(key, extendedPack(currentPack), apertureOnlyPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && maskedPack(currentPack)))) return false;
       var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack));
       if (key === 'volume') volumeSuspended = false;
       if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
@@ -595,9 +614,8 @@
       state: state, action: action, set: set, sync: sync, apply: sync,
       maskEnabled: maskEnabled,
       adjusted: function (rect) {
-        if (!active()) return copy(rect);
         var masked = maskEnabled() && host.getMaskRect ? host.getMaskRect() : null;
-        return adjustRect(masked || rect, cfg);
+        return active() ? adjustRect(masked || rect, cfg) : copy(masked || rect);
       },
       filter: function () { return active() ? monitorFilter() : ''; },
       transform: function () { return active() ? hvTransform(cfg) : ''; },

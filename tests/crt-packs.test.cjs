@@ -41,8 +41,8 @@ test('le module expose vingt-trois packs distincts et conserve legacy comme pré
     ? crt.catalog.map(item => typeof item === 'string' ? item : item.id)
     : Object.keys(crt.catalog || {});
   assert.deepEqual(Array.from(catalogIds).slice(0, 22), expected, 'les 22 choix historiques restent exactement dans leur ordre');
-  assert.deepEqual(Array.from(catalogIds).slice(22), ['sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon'], 'Sony rack est ajouté seulement à la fin');
-  assert.equal(catalogIds.length, 26, 'les 22 choix antérieurs et le rack fourni');
+  assert.deepEqual(Array.from(catalogIds).slice(22), ['sonyrack', 'sonyrackrgbcolor', 'sonyrackrgbsalon'], 'Sony rack est ajouté seulement à la fin');
+  assert.equal(catalogIds.length, 25, 'les 22 choix antérieurs et le rack fourni');
   assert.equal(new Set(catalogIds).size, catalogIds.length, 'identifiants uniques');
   assert.equal(crt.normalize(null).pack, 'legacy', 'le pack historique reste le défaut');
 });
@@ -119,7 +119,7 @@ test('le catalogue de styles CRT ne dépend pas de WebGL et évite les filtres e
 test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamais normalize', () => {
   const crt = loadCrtPacks();
   const ids = crt.catalog.map(item => typeof item === 'string' ? item : item.id);
-  assert.equal(ids.length, 26);
+  assert.equal(ids.length, 25);
   for (const pack of ['bvm20', 'pvm20', 'kv29']) {
     assert.ok(ids.includes(pack), pack);
     for (const mode of ['wide', 'classic']) {
@@ -131,11 +131,11 @@ test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamai
   assert.deepEqual(JSON.parse(JSON.stringify(crt.normalize({ ...old, studio: { phase: 15 } }))), old);
 });
 
-test('les trois nouveaux châssis réservent un panneau bas et une grande image ajustée en 16:9 ou 4:3', () => {
+test('les deux châssis de régie réservent un panneau bas et une grande image ajustée en 16:9 ou 4:3', () => {
   const crt = loadCrtPacks();
   const width = 1920, height = 1080;
   const previous = rectEdges(crt.frameRect('bvm32', 'wide', width, height));
-  for (const pack of ['bvm20', 'pvm20', 'kv29']) for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
+  for (const pack of ['bvm20', 'pvm20']) for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
     const r = rectEdges(crt.frameRect(pack, mode, width, height));
     assert.ok(r.left >= 0 && r.top >= 0 && r.left + r.width <= width && r.top + r.height <= height, pack + '/' + mode);
     assert.ok(Math.abs(r.width / r.height - ratio) < .00001, pack + '/' + mode + ' ratio');
@@ -195,11 +195,11 @@ function originalFrameRect(pack, mode, w, h) {
   return area;
 }
 
-test('photoPack distingue les deux photos antérieures des dix packs non photo et normalize conserve exactement ses sept clés', () => {
+test('photoPack distingue les cadres image des packs non photo et normalize conserve exactement ses sept clés', () => {
   const crt = loadCrtPacks();
   assert.equal(typeof crt.photoPack, 'function');
   assert.equal(typeof crt.photoRect, 'function');
-  for (const pack of [...ORIGINAL_CRT_PACKS, 'unknown', '', null, undefined])
+  for (const pack of [...ORIGINAL_CRT_PACKS.filter(id => id !== 'kv29'), 'unknown', '', null, undefined])
     assert.equal(crt.photoPack(pack), false, String(pack) + ' n’est pas un pack photo');
   for (const pack of PHOTO_PACKS) {
     assert.equal(crt.photoPack(pack), true, pack);
@@ -251,9 +251,9 @@ test('les fenêtres vidéo photo restent dans la photo et le viewport aux ratios
   }
 });
 
-test('les dix packs historiques conservent strictement leur géométrie complète à tous les viewports', () => {
+test('les neuf autres packs historiques conservent strictement leur géométrie complète à tous les viewports', () => {
   const crt = loadCrtPacks();
-  for (const pack of ORIGINAL_CRT_PACKS) for (const [width, height] of PHOTO_VIEWPORTS) for (const mode of ['wide', 'classic'])
+  for (const pack of ORIGINAL_CRT_PACKS.filter(id => id !== 'kv29')) for (const [width, height] of PHOTO_VIEWPORTS) for (const mode of ['wide', 'classic'])
     assert.deepEqual(JSON.parse(JSON.stringify(crt.frameRect(pack, mode, width, height))),
       originalFrameRect(pack, mode, width, height), pack + '/' + mode + '/' + width + '×' + height);
 });
@@ -302,7 +302,7 @@ function closeNumber(actual, expected, message) {
     message + ' : ' + actual + ' attendu ' + expected);
 }
 
-test('extension photo : neuf identifiants historiques uniques, treize photos au total et normalize strictement à sept clés', () => {
+test('extension photo : neuf identifiants historiques uniques, seize cadres image au total et normalize strictement à sept clés', () => {
   const crt = loadCrtPacks(), ids = Array.from(crt.catalog, item => item.id);
   assert.deepEqual(ids.slice(0, 12), [...ORIGINAL_CRT_PACKS, ...PHOTO_PACKS], 'ordre et présence des douze anciens choix');
   assert.deepEqual(ids.slice(12, 21).sort(), [...NEW_PHOTO_PACKS].sort());
@@ -329,6 +329,7 @@ test('extension photo : photoRect contient les neuf PNG à leurs dimensions nati
   const crt = loadCrtPacks(), { packs } = photoReferences();
   assert.deepEqual(packs.map(item => item.id).sort(), [...NEW_PHOTO_PACKS].sort());
   for (const info of packs) for (const [width, height] of PHOTO_VIEWPORTS) {
+    if (info.id === 'broadcast21') continue; // Calibré dans broadcast21.test.cjs.
     const raw = crt.photoRect(info.id, width, height), r = rectEdges(raw);
     const scale = Math.min(width / info.width, height / info.height);
     const expected = { left: (width - info.width * scale) / 2, top: (height - info.height * scale) / 2,
@@ -345,10 +346,10 @@ test('extension photo : photoRect contient les neuf PNG à leurs dimensions nati
 test('extension photo : frameRect est le contain maximal centré dans chaque ouverture fournie, aux deux modes et sept viewports', () => {
   const crt = loadCrtPacks(), { packs } = photoReferences();
   for (const info of packs) for (const [width, height] of PHOTO_VIEWPORTS) {
-    const scale = Math.min(width / info.width, height / info.height);
+    const canvas = crt.photoRect(info.id, width, height), scale = canvas.width / info.width;
     const [x, y, aw, ah] = info.opening;
-    const opening = { left: (width - info.width * scale) / 2 + x * scale,
-      top: (height - info.height * scale) / 2 + y * scale, width: aw * scale, height: ah * scale };
+    const opening = { left: canvas.left + x * scale,
+      top: canvas.top + y * scale, width: aw * scale, height: ah * scale };
     for (const [mode, ratio] of [['wide', 16 / 9], ['classic', 4 / 3]]) {
       const raw = crt.frameRect(info.id, mode, width, height), r = rectEdges(raw);
       const expectedWidth = Math.min(opening.width, opening.height * ratio), expectedHeight = expectedWidth / ratio;
