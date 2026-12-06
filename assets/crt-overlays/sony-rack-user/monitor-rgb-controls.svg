@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="687" height="541" viewBox="0 240 687 541" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
 <defs>
-<linearGradient id="rgb" gradientUnits="userSpaceOnUse" x1="0" x2="687">
-  <animate attributeName="x1" values="-687;0" dur="6s" repeatCount="indefinite"/>
-  <animate attributeName="x2" values="0;687" dur="6s" repeatCount="indefinite"/>
-  <stop stop-color="#ff4545"/><stop offset=".33" stop-color="#e8d64f"/>
-  <stop offset=".51" stop-color="#4fe688"/><stop offset=".76" stop-color="#448cff"/>
-  <stop offset=".85" stop-color="#da52dc"/><stop offset="1" stop-color="#ff4545"/>
-</linearGradient>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset=".5" stop-color="#101114"/><stop offset="1" stop-color="#060607"/></linearGradient>
 <linearGradient id="rack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2c30"/><stop offset=".08" stop-color="#18191c"/><stop offset=".92" stop-color="#101113"/><stop offset="1" stop-color="#232427"/></linearGradient>
 <linearGradient id="bez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2e32"/><stop offset=".06" stop-color="#1c1d20"/><stop offset=".94" stop-color="#141517"/><stop offset="1" stop-color="#0b0b0d"/></linearGradient>
@@ -19,8 +12,6 @@
 <filter id="glow"><feGaussianBlur stdDeviation="2.2"/></filter>
 <mask id="holeMask"><rect width="687" height="1024" fill="#fff"/><rect x="84" y="348" width="519" height="302" fill="#000"/><rect x="52.0" y="247.0" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="52.0" y="250.6" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="52.0" y="254.2" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="52.0" y="257.8" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="52.0" y="261.4" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="200.8" y="247.0" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="200.8" y="250.6" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="200.8" y="254.2" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="200.8" y="257.8" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="200.8" y="261.4" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="349.5" y="247.0" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="349.5" y="250.6" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="349.5" y="254.2" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="349.5" y="257.8" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="349.5" y="261.4" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="498.2" y="247.0" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="498.2" y="250.6" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="498.2" y="254.2" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="498.2" y="257.8" width="136.8" height="1.8" rx=".5" fill="#000"/><rect x="498.2" y="261.4" width="136.8" height="1.8" rx=".5" fill="#000"/></mask>
 </defs>
-<!-- RGB visible seulement dans les fentes du masque. -->
-<rect x="52" y="247" width="584" height="17" fill="url(#rgb)"/>
 <g id="all" mask="url(#holeMask)" data-mask="1">
 <rect width="687" height="1024" fill="url(#bg)"/>
 <!-- top vent panel -->

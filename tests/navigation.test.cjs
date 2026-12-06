@@ -3694,7 +3694,7 @@ test('CRT Catalogue 21 : les deux modules livrés restent analysables en JavaScr
     catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
   }
   assert.ok(acorn && typeof acorn.parse === 'function', 'Acorn doit être disponible pour prouver la syntaxe ES5, sans skip silencieux');
-  for (const name of ['crt-packs.js', 'crt-monitor.js']) {
+  for (const name of ['crt-packs.js', 'crt-monitor.js', 'crt-rgb.js']) {
     const moduleSource = fs.readFileSync(path.join(root, name), 'utf8');
     assert.doesNotThrow(() => acorn.parse(moduleSource, { ecmaVersion: 5, sourceType: 'script' }), name + ' ES5');
     const includes = Array.from(html.matchAll(/<script\b([^>]*)>/gi), match => markupAttributes(match[1]).src || '')

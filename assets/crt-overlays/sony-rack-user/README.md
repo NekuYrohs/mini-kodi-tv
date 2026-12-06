@@ -16,7 +16,13 @@ Ce cadre correspond au JPEG `1796444295039.jpg` fourni par l’utilisateur. Il e
 
 <!-- coderabbit-ai-generated-section:v1:d1bb4e266f338d0f0029adaea3f00afc1ee4e47e9740ed598962cbea975ebd1b -->
 
-Le pack distinct **Sony BVM RGB rack** utilise `monitor-rgb.svg`, adapté du HTML fourni. Le pack `sonyrack` décrit ici continue d’utiliser le PNG.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e0e96657c3a6320b89d688e6d74ce90bf6d0f513776bdd0ff7a8bc0908e9223b -->
+
+Le pack distinct **Sony BVM RGB rack** utilise `monitor-rgb-controls.svg`, adapté du HTML fourni, et un bandeau RGB commandé séparément. Le pack `sonyrack` décrit ici continue d’utiliser le PNG.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

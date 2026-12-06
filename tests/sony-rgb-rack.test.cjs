@@ -20,7 +20,7 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
   assert.match(svg, /<rect x="84" y="348" width="519" height="302" fill="#000"\/>/);
   assert.deepEqual(Array.from(info.opening), [84, 108, 519, 302]);
   assert.match(svg, /aria-label="SONY"/);
-  assert.match(svg, /attributeName="x1"[^>]+repeatCount="indefinite"/);
+  assert.doesNotMatch(svg, /fill="url\(#rgb\)"/);
   assert.equal(info.hotspots.length, 19);
   assert.deepEqual(Array.from(info.hotspots.filter(h => h.key), h => h.key).sort(),
     ['bright', 'chroma', 'contrast', 'phase']);

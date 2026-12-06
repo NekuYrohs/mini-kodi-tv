@@ -1,6 +1,16 @@
 # Mini Kodi TV
 
-Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au curseur, au clavier ou à la télécommande. Le fichier `index.html` contient l’application et ses quatre playlists intégrées. Les packs additionnels utilisent `crt-packs.css`, `crt-packs.js`, `crt-monitor.css`, `crt-monitor.js` et les images dans `assets/crt-overlays/` : conserver ce dossier et ces quatre modules à côté du HTML. Aucun outil de compilation ni installation de dépendances n’est nécessaire.
+Interface de télévision en HTML, CSS et JavaScript, conçue pour une navigation au curseur, au clavier ou à la télécommande. Le fichier `index.html` contient l’application et ses quatre playlists intégrées.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8edf91d11ffb5c83a420c6d5a77504e146673620e73f71f890b7db234ad60a2e -->
+
+Les packs utilisent `crt-packs.css`, `crt-packs.js`, `crt-monitor.css`, `crt-monitor.js`, `crt-rgb.js` et le dossier `assets/crt-overlays/` ; conserver ces fichiers à côté du HTML.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Aucun outil de compilation ni installation de dépendances n’est nécessaire.
 
 Le portail est publié en HTTPS sur https://nekuyrohs.github.io/mini-kodi-tv/ . Les empreintes des modules et assets ont été vérifiées aux adresses normales et versionnées ; le reçu du ZIP de livraison identifie le commit contrôlé. Pour les fonctions réseau, utiliser de préférence un hébergement HTTPS ou un serveur HTTP local. Les vidéos, logos, guides et bibliothèques externes nécessitent Internet.
 
@@ -178,7 +188,15 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 **Sony BVM — rack fourni** conserve la photo et les 16 touches, quatre molettes et afficheur de la [notice du rack](assets/crt-overlays/sony-rack-user/README.md).
 
-**Sony BVM RGB rack** ajoute la façade adaptée de `monitor_rgb (1).html`. La bande inférieure agrandie accueille le lettrage SONY en tracés vectoriels. Le bandeau RGB défile, et la vidéo occupe l’ouverture en 16:9 ou 4:3. Les 14 touches, quatre molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent les affectations. Les réglages sont mémorisés séparément sous `sonyrackrgb`. Les autres modes RGB et le microphone de la démonstration autonome ne sont pas intégrés.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4241a55240d63aaaebb5b25743fbd6f79568f62471f220b00f2bad5ef4b076ef -->
+
+**Sony BVM RGB rack** reprend la façade de `monitor_rgb (1).html`, avec une bande inférieure agrandie et un logo SONY vectoriel. Dans **Packs écran → Bandeau RGB**, choisir éteint, défilement, pulsation, stroboscope, cycle de teinte ou couleur fixe ; les boutons de vitesse règlent le cycle de 1 à 20 secondes. Les préférences du bandeau sont indépendantes des réglages d’image.
+
+**Micro** demande l’autorisation du navigateur et anime le bandeau selon le son ambiant. Il fonctionne sur un appareil compatible, en HTTPS ou sur localhost. La capture est locale, activée uniquement par ce bouton, et s’arrête en changeant de mode ou de cadre, en fermant le lecteur, en ouvrant le guide ou en quittant l’onglet. Le micro ne se réactive pas automatiquement. La vidéo conserve son format et ses réglages ; les 14 touches, quatre molettes et l’afficheur pilotent les fonctions simulées du lecteur.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

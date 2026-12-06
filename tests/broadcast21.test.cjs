@@ -106,6 +106,7 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
-  for(const f of ['crt-packs.css','crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-rack1'),f);
-  assert.ok(html.includes('crt-packs.js?v=20261206-monitor-rgb'));
+  for(const f of ['crt-monitor.js','crt-monitor.css'])assert.ok(html.includes(f+'?v=20261205-rack1'),f);
+  assert.ok(html.includes('crt-packs.js?v=20261206-rgb-controls'));
+  assert.ok(html.includes('crt-packs.css?v=20261206-rgb-controls'));
 });

@@ -973,3 +973,19 @@
 #crtphototally[data-signal="tv"]{background:#3ab866}
 #crtphototally[data-signal="radio"]{background:#c99428}
 #crtphototally[data-signal="standby"]{background:#b83235}
+
+/* Bandeau derrière les fentes du seul cadre RGB, sans agir sur la vidéo. */
+#crtrgblight{display:none;position:absolute;left:7.569%;top:1.294%;width:85.007%;height:3.142%;pointer-events:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);background-size:300% 100%;animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite}
+#crtframe.crt-pack-sonyrackrgb #crtrgblight{display:block}
+#crtphotoimg{position:relative}
+#crtphototally{z-index:2}
+#crtrgblight[data-mode="off"]{visibility:hidden}
+#crtrgblight[data-mode="pulse"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-pulse 1.6s ease-in-out infinite}
+#crtrgblight[data-mode="strobe"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-strobe .5s steps(1) infinite}
+#crtrgblight[data-mode="hue"]{background:linear-gradient(90deg,magenta,blue,cyan);background-size:100% 100%;animation:crt-rgb-hue var(--rgb-speed,6s) linear infinite}
+#crtrgblight[data-mode="solid"]{background:var(--rgb-color,#fff);animation:none}
+@keyframes crt-rgb-slide{to{background-position:300% 0}}
+@keyframes crt-rgb-pulse{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes crt-rgb-strobe{0%,49%{opacity:1}50%,100%{opacity:.05}}
+@keyframes crt-rgb-hue{to{filter:hue-rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#crtrgblight{animation:none!important}}
