@@ -114,19 +114,25 @@ test('Sony rack : les treize photos gardent leur ratio natif en contain maximal 
   for (const pack of photos) {
     const info = c.photoInfo(pack.id), bytes = fs.readFileSync(path.join(root, info.src));
     if (pack.id === 'sonyrackrgb' || pack.id === 'sonyrackrgbcolor') {
-      assert.match(bytes.toString(), /viewBox="0 240 687 541"/);
+      assert.match(bytes.toString(), pack.id === 'sonyrackrgbcolor' ? /viewBox="0 265 687 491"/ : /viewBox="0 240 687 541"/);
     } else {
       assert.equal(bytes.readUInt32BE(16), info.width, pack.id + ' largeur native du fichier');
       assert.equal(bytes.readUInt32BE(20), info.height, pack.id + ' hauteur native du fichier');
     }
     for (const [width, height] of VIEWPORTS) {
       const actual = c.photoRect(pack.id, width, height), expected = nativeCanvas(info, width, height);
+      if (pack.id === 'sonyrackrgbcolor') {
+        expected.scale = Math.min(expected.scale, Math.hypot(width, height) * 32 / 55 / Math.hypot(info.opening[2], info.opening[3]));
+        expected.width = info.width * expected.scale; expected.height = info.height * expected.scale;
+        expected.left = (width - expected.width) / 2; expected.top = (height - expected.height) / 2;
+      }
       assert.deepEqual(Object.keys(actual).sort(), ['height', 'left', 'top', 'width']);
       for (const key of ['left', 'top', 'width', 'height']) close(actual[key], expected[key], pack.id + '/' + key);
       close(actual.width / actual.height, info.width / info.height, pack.id + ' ratio non étiré');
       assert.ok(actual.left >= -.001 && actual.top >= -.001 && actual.left + actual.width <= width + .001
         && actual.top + actual.height <= height + .001, pack.id + ' sans crop');
-      assert.ok(Math.abs(actual.width - width) < .001 || Math.abs(actual.height - height) < .001, pack.id + ' contain maximal');
+      if (pack.id !== 'sonyrackrgbcolor')
+        assert.ok(Math.abs(actual.width - width) < .001 || Math.abs(actual.height - height) < .001, pack.id + ' contain maximal');
     }
   }
 });

@@ -8,7 +8,7 @@ const script = fs.readFileSync(path.join(__dirname, '..', 'crt-rgb.js'), 'utf8')
 
 function fixture(options = {}) {
   const nodes = {};
-  for (const id of ['crtrgblight', 'crtrgbcontrols', 'crtrgbstatus', 'crtrgbspeed']) {
+  for (const id of ['crtrgblight', 'crtrgblightbottom', 'crtrgbcontrols', 'crtrgbstatus', 'crtrgbspeed']) {
     nodes[id] = {hidden:false, attrs:{}, style:{setProperty(k,v){this[k]=v}}, setAttribute(k,v){this.attrs[k]=v}};
   }
   const handlers = {};
@@ -45,11 +45,14 @@ test('RGB : modes, couleurs et vitesse sont mémorisés séparément', () => {
   f.api.select('color','blue');
   assert.equal(f.nodes.crtrgblight.attrs['data-mode'],'solid');
   assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#3988ff');
+  assert.equal(f.nodes.crtrgblightbottom.attrs['data-mode'],'solid');
+  assert.equal(f.nodes.crtrgblightbottom.style['--rgb-color'],'#3988ff');
   assert.equal(f.stats().saved.key,'mkt.rgbRack');
   assert.equal(f.stats().saved.value.mode,'solid');
   assert.equal(f.stats().requests,0);
   f.api.select('speed','-1');
   assert.equal(f.nodes.crtrgbspeed.textContent,'5 s');
+  assert.equal(f.nodes.crtrgblightbottom.style['--rgb-speed'],'5s');
   const restored=fixture({saved:f.stats().saved.value});
   assert.equal(restored.nodes.crtrgblight.attrs['data-mode'],'solid');
   assert.equal(restored.nodes.crtrgblight.style['--rgb-color'],'#3988ff');
@@ -62,6 +65,8 @@ test('RGB micro : activation explicite, analyse et arrêt au changement de cadre
   f.tick();
   assert.ok(Number(f.nodes.crtrgblight.style.opacity)>0);
   assert.match(f.nodes.crtrgblight.style.filter,/hue-rotate/);
+  assert.equal(f.nodes.crtrgblightbottom.style.opacity,f.nodes.crtrgblight.style.opacity);
+  assert.equal(f.nodes.crtrgblightbottom.style.filter,f.nodes.crtrgblight.style.filter);
   f.setAvailable(false);f.api.sync();
   assert.equal(f.stats().stopped,1);
   assert.equal(f.stats().closed,1);

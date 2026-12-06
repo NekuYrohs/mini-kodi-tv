@@ -13,7 +13,7 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
   const info = packs.photoInfo('sonyrackrgb');
   const original = packs.photoInfo('sonyrack');
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbcolor').name, 'BVM rgb rack color');
-  assert.equal(packs.photoInfo('sonyrackrgbcolor').src, info.src);
+  assert.notEqual(packs.photoInfo('sonyrackrgbcolor').src, info.src);
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgb').name, 'Sony BVM RGB rack');
   assert.match(original.src, /rack\.png$/);
   assert.notEqual(info.src, original.src);
@@ -35,5 +35,38 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
       assert.ok(rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.top >= 0);
       assert.ok(Math.abs(rect.width / rect.height - (mode === 'wide' ? 16 / 9 : 4 / 3)) < 1e-9);
     }
+  }
+});
+
+test('BVM salon : diagonale du tube égale à 32 pouces sur une TV 55 pouces en 16:9', () => {
+  const info = packs.photoInfo('sonyrackrgbcolor');
+  const [x,y,w,h] = info.opening;
+  for (const [width,height] of [[1920,1080],[3840,2160],[1280,720]]) {
+    const canvas = packs.photoRect('sonyrackrgbcolor',width,height);
+    const scale = canvas.width / info.width;
+    const ratio = Math.hypot(w*scale,h*scale) / Math.hypot(width,height);
+    assert.ok(Math.abs(ratio-32/55)<1e-10);
+    assert.ok(canvas.left >= 0 && canvas.top >= 0);
+    assert.ok(canvas.left+canvas.width <= width && canvas.top+canvas.height <= height);
+    const rect = packs.frameRect('sonyrackrgbcolor','wide',width,height);
+    assert.ok(rect.left >= canvas.left+x*scale-0.001);
+    assert.ok(rect.top >= canvas.top+y*scale-0.001);
+  }
+  assert.deepEqual(Array.from(info.opening), [84,83,519,302]);
+  assert.deepEqual(Array.from(info.tallyPixels), [316,41,54,4]);
+  const svg = fs.readFileSync(path.join(root, info.src), 'utf8');
+  assert.match(svg, /viewBox="0 265 687 491"/);
+  assert.match(svg, /<rect x="316" y="306" width="54" height="4"/);
+  assert.match(svg, /<text[^>]*>CHROMA<\/text>/);
+  assert.match(svg, /<text[^>]*>APERTURE<\/text>/);
+  assert.match(svg, /id="headphone-jack"/);
+  assert.equal(info.hotspots.length, 20);
+  assert.deepEqual(Array.from(info.hotspots.filter(h => h.key), h => h.key).sort(),
+    ['aperture', 'bright', 'chroma', 'contrast', 'phase']);
+  assert.ok(info.hotspots.some(h => h.action === 'settings'));
+  assert.ok(info.hotspots.some(h => h.action === 'power'));
+  for (const spot of info.hotspots) {
+    assert.ok(spot.x>=0 && spot.y>=0 && spot.x+spot.width<=100 && spot.y+spot.height<=100);
+    assert.ok(Math.abs(spot.y-spot.rectPixels[1]/491*100)<1e-8);
   }
 });

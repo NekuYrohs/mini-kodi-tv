@@ -463,6 +463,33 @@ function broadcastHotspots() {
     {action: 'settings', x: 91, y: 89, width: 5, height: 7}
   ]);
 }
+test('RGB color : Aperture persisté et commandes des deux bandeaux dans le pupitre', () => {
+  const f = fixture(), calls = [];
+  f.doc.createElementNS = (ns, tag) => f.doc.createElement(tag);
+  f.host.supported = p => ['sonyrackrgbcolor', 'photo-a'].includes(p);
+  f.host.setRgb = (kind, value) => { calls.push([kind, value]); };
+  f.set({pack: 'sonyrackrgbcolor', hotspots: [{key: 'aperture', x: 50, y: 90, width: 5, height: 5}]});
+  assert.equal(f.api.state().aperture, 0);
+  assert.equal(f.range('volume'), null);
+  assert.equal(f.hs.querySelectorAll('input').length, 1);
+  assert.equal(f.api.set('aperture', 42), true);
+  assert.match(f.api.filter(), /url\("#crtmonitor-aperture-/);
+  assert.equal(f.saved['mkt.crtMonitor'].packs.sonyrackrgbcolor.aperture, 42);
+  assert.equal(f.saved['mkt.crtMonitor'].packs.sonyrackrgbcolor.volume, undefined);
+  f.api.focus();
+  const rgb = f.dock.querySelector('[data-crt-rgb-mode="slide"]');
+  const blue = f.dock.querySelector('[data-crt-rgb-color="blue"]');
+  assert.equal(f.api.click(rgb), true); assert.equal(f.api.click(blue), true);
+  assert.deepEqual(calls, [['mode', 'slide'], ['color', 'blue']]);
+  blue.focus(); f.api.handleKey(f.event('Enter'));
+  assert.deepEqual(calls[2], ['color', 'blue']);
+  f.set({pack: 'photo-a'});
+  assert.equal(f.range('aperture'), null);
+  assert.equal(f.dock.querySelector('.crt-monitor-rgb').hidden, true);
+  f.set({pack: 'sonyrackrgbcolor'});
+  assert.equal(f.api.state().aperture, 42);
+  f.api.action('reset'); assert.equal(f.api.state().aperture, 0);
+});
 test('broadcast21 normalize optionnel : treize clés, extras bornés, défaut public original inchangé', () => {
   const api = library(), extended = api.normalize({aperture: 999, volume: -20}, true);
   assert.equal(extended.aperture, 100); assert.equal(extended.volume, 0);

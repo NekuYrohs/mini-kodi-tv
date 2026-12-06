@@ -63,8 +63,19 @@
       {"id":"knob-contrast","kind":"knob","label":"CONTRAST · réglage simulé local","key":"contrast","x":70.960699,"y":84.195933,"width":2.765648,"height":3.512015,"rectPixels":[487.5,455.5,19,19]},
       {"id":"controller-display-settings","kind":"display","label":"Afficheur · ouvrir le pupitre Image (simulation locale)","action":"settings","x":46.28821,"y":84.288355,"width":9.024745,"height":3.512015,"rectPixels":[318,456,62,19]}
     ]}
-  /* Les deux HTML fournis sont identiques : les deux choix partagent le dessin. */
-  photos.sonyrackrgbcolor=photos.sonyrackrgb;
+  /* Meuble rack, prise casque décorative et pupitre BKM du HTML fourni. */
+  photos.sonyrackrgbcolor={width:687,height:491,opening:[84,83,519,302],
+    src:'assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg',
+    screenPathPixels:[[84,83],[603,83],[603,385],[84,385]],screenRadius:'0',tallyPixels:[316,41,54,4],
+    hotspots:photos.sonyrackrgb.hotspots.filter(function(h){return !h.key}).map(function(h){
+      var out={};Object.keys(h).forEach(function(k){out[k]=h[k]});
+      var r=h.rectPixels;out.rectPixels=[r[0],r[1]-25,r[2],r[3]];
+      out.y=(r[1]-25)/491*100;out.height=r[3]/491*100;return out;
+    }).concat(['aperture','chroma','phase','bright','contrast'].map(function(key,i){
+      var x=395+i*30-9.5,y=705-265-9.5;
+      return {id:'knob-'+key,kind:'knob',key:key,label:key.toUpperCase()+' · réglage simulé local',
+        x:x/687*100,y:y/491*100,width:19/687*100,height:19/491*100,rectPixels:[x,y,19,19]};
+    }))};
   function rgbPack(id){return id==='sonyrackrgb'||id==='sonyrackrgbcolor'}
   function photoInfo(id){return photos[id]||null}
   function photoMaskRect(pack,mode,width,height){
@@ -74,7 +85,10 @@
     return {left:canvas.left+opening[0]*scale+(aw-pw)/2,top:canvas.top+opening[1]*scale+(ah-ph)/2,width:pw,height:ph,border:0};
   }
   function photoPack(id){return Object.prototype.hasOwnProperty.call(photos,id)}
-  function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),info=photoInfo(pack)||{width:1920,height:1080},scale=Math.min(w/info.width,h/info.height);return {left:(w-info.width*scale)/2,top:(h-info.height*scale)/2,width:info.width*scale,height:info.height*scale}}
+  function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),info=photoInfo(pack)||{width:1920,height:1080},scale=Math.min(w/info.width,h/info.height);
+    /* 32 pouces apparents sur une dalle 55 pouces, sous réserve d'un affichage plein écran. */
+    if(pack==='sonyrackrgbcolor'){var op=info.opening,screenDiag=Math.sqrt(w*w+h*h),tubeDiag=Math.sqrt(op[2]*op[2]+op[3]*op[3]);scale=Math.min(scale,screenDiag*(32/55)/tubeDiag)}
+    return {left:(w-info.width*scale)/2,top:(h-info.height*scale)/2,width:info.width*scale,height:info.height*scale}}
   /* Le contour natif est projeté dans le rectangle vidéo courant, y compris
      lors de l'underscan. Les points hors 0..100% sont légaux et évitent toute
      distorsion du contour ; le navigateur prend l'intersection avec la vidéo. */
@@ -173,6 +187,17 @@
       if(rgb)rgb.sync();
       var photo=node('crtphotohardware'),photoVisible=active&&photoPack(cfg.pack)&&!host.guideOpen();
       if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoSrc=photoInfo(cfg.pack).src;if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
+      var roomGlass=node('crtroomglass');
+      if(roomGlass){
+        roomGlass.hidden=!photoVisible||cfg.pack!=='sonyrackrgbcolor';
+        if(!roomGlass.hidden){
+          var roomBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight),roomInfo=photoInfo(cfg.pack),roomScale=roomBounds.width/roomInfo.width;
+          var playerBounds=player.getBoundingClientRect(),opening=roomInfo.opening;
+          roomGlass.style.left=(roomBounds.left+opening[0]*roomScale-playerBounds.left)+'px';
+          roomGlass.style.top=(roomBounds.top+opening[1]*roomScale-playerBounds.top)+'px';
+          roomGlass.style.width=(opening[2]*roomScale)+'px';roomGlass.style.height=(opening[3]*roomScale)+'px';
+        }
+      }
       var photoTally=node('crtphototally'),tallyInfo=photoPack(cfg.pack)?photoInfo(cfg.pack):null;
       if(photoTally){
         photoTally.hidden=!photoVisible||!tallyInfo.tallyPixels;
@@ -304,7 +329,7 @@
     if(root.addEventListener){root.addEventListener('mousemove',function(e){if(studioDrag&&cfg.pack==='pvm20'&&host.playerOpen()&&!host.guideOpen()&&!menuOpen)setStudio(studioDrag.key,studioDrag.value+(studioDrag.y-e.clientY)*.7)});root.addEventListener('mouseup',function(){studioDrag=null});root.addEventListener('blur',function(){studioDrag=null})}
     ensureTrinitronProfile();
     updateUI();
-    return {legacy:legacy,state:state,studioState:studioState,setStudio:setStudio,bkmState:function(){return copy(bkm)},setBkm:setBkm,set:set,layout:layout,fit:fit,apply:apply,restoreGeometry:restoreGeometry,restoreImage:restoreImage,open:open,close:close,handleKey:handleKey,click:click,isOpen:function(){return menuOpen},sync:sync};
+    return {legacy:legacy,state:state,studioState:studioState,setStudio:setStudio,bkmState:function(){return copy(bkm)},setBkm:setBkm,set:set,layout:layout,fit:fit,apply:apply,restoreGeometry:restoreGeometry,restoreImage:restoreImage,open:open,close:close,handleKey:handleKey,click:click,isOpen:function(){return menuOpen},sync:sync,rgbSet:function(kind,value){if(!rgb||cfg.pack!=='sonyrackrgbcolor'||!host.playerOpen()||host.guideOpen())return false;host.cancelNumber();rgb.select(kind,value);return true},rgbSync:function(){if(rgb)rgb.sync()}};
   }
   root.CrtPacks={create:create,normalize:normalize,normalizeStudio:normalizeStudio,normalizeBkm:normalizeBkm,signalState:signalState,catalog:catalog,presets:catalog,frameRect:frameRect,photoPack:photoPack,photoRect:photoRect,photoInfo:photoInfo,photoClip:photoClip,photoMaskRect:photoMaskRect};
 })(window);
