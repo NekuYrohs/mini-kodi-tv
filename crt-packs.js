@@ -65,7 +65,7 @@
     ]}
   /* Meuble rack, prise casque décorative et pupitre BKM du HTML fourni. */
   photos.sonyrackrgbsalon={width:687,height:491,opening:[84,83,519,302],
-    src:'assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg',
+    src:'assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg',assetVersion:'rack-origine-v1',
     screenPathPixels:[[84,83],[603,83],[603,385],[84,385]],screenRadius:'0',tallyPixels:[316,41,54,4],
     hotspots:photos.sonyrackrgbcolor.hotspots.filter(function(h){return !h.key}).map(function(h){
       var out={};Object.keys(h).forEach(function(k){out[k]=h[k]});
@@ -92,7 +92,7 @@
     var aw=Math.min(w*fraction,h*.9*16/9),ah=aw*9/16;
     return [x+(w-aw)/2,y+(h-ah)/2,aw,ah];
   }
-  ['bvm20f1','pvmphoto20','pvmwooddark','pvm2950','pvm2950ears','kv29'].forEach(function(id){
+  ['bvm20f1','pvmphoto20','pvmwooddark','pvm2950','pvm2950ears','kv29','sonyrackrgbsalon'].forEach(function(id){
     var op=photos[id].opening, r=apertureIn(op[0],op[1],op[2],op[3],.94);
     photos[id].bezelMask={render:'css',aperturePixels:r,apertureRadius:0,
       aperturePathPixels:[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0]+r[2],r[1]+r[3]],[r[0],r[1]+r[3]]]};
@@ -238,7 +238,7 @@
       var bkmVisible=syncBkm();if(frame)frame.setAttribute("data-bkm-active",String(bkmVisible));
       if(rgb)rgb.sync();
       var photo=node('crtphotohardware'),photoVisible=active&&photoPack(cfg.pack)&&!host.guideOpen();
-      if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoSrc=photoInfo(cfg.pack).src;if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
+      if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoAsset=photoInfo(cfg.pack),photoSrc=photoAsset.src+(photoAsset.assetVersion?'?v='+photoAsset.assetVersion:'');if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
       var roomGlass=node('crtroomglass');
       if(roomGlass){
         roomGlass.hidden=!photoVisible||(cfg.pack!=='sonyrackrgbsalon'&&cfg.pack!=='broadcast21'&&cfg.pack!=='kv29');

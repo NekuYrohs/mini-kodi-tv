@@ -889,12 +889,12 @@
 /* Le verre noir reste derrière la vidéo et masque le décor autour du signal. */
 #crtroomglass{position:absolute;background:#000;pointer-events:none}
 #crtroomglass[hidden]{display:none}
-/* Salon composite, derrière le rack et le tube. */
-.pl[data-crt-view="sonyrackrgbsalon"]:not(.guide-active){background:#57554f url('assets/crt-overlays/bvm-rgb-salon/salon-fullhd.svg') center / cover no-repeat}
+/* Décor d’origine du rack salon. */
+.pl[data-crt-view="sonyrackrgbsalon"]:not(.guide-active){background:#57554f url('assets/crt-overlays/bvm-rgb-salon/salon-photo-v2.jpg') center / cover no-repeat}
 /* Lumière RGB derrière les aérations et ombres du meuble sur le salon. */
 #crtframe.crt-pack-sonyrackrgbsalon #crtrgblight{top:1.425662%;height:3.462322%}
-#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware{box-shadow:1px 2px 5px rgba(20,17,14,.48),8px 14px 27px rgba(24,20,17,.40),20px 24px 49px rgba(35,28,23,.25)}
-#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware::after{content:"";position:absolute;left:-2%;right:-4%;top:100%;height:1.8%;background:rgba(25,20,15,.38);filter:blur(12px);transform:skewX(-12deg);pointer-events:none}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware{box-shadow:0 14px 24px rgba(0,0,0,.50),18px 24px 46px rgba(0,0,0,.42)}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware::after{content:"";position:absolute;left:-2%;right:-4%;top:100%;height:1.8%;background:rgba(0,0,0,.42);filter:blur(12px);transform:skewX(-12deg);pointer-events:none}
 
 /* Le bandeau inférieur partage les mêmes modes et couleurs que le supérieur. */
 #crtframe.crt-pack-sonyrackrgbsalon #crtrgblightbottom{display:block;top:97.148676%;height:2.566192%}
@@ -903,7 +903,7 @@
 
 /* Le décor 16:9 utilise la même mise à l'échelle que la photo Broadcast. */
 .pl[data-crt-view="broadcast21"]:not(.guide-active){
-  background:#10151c url('assets/crt-overlays/sony-broadcast21-user/retro-studio.svg') center / contain no-repeat;
+  background:#10151c url('assets/crt-overlays/sony-broadcast21-user/retro-studio.svg?v=table-nette-v1') center / contain no-repeat;
 }
 
 /* Décor discret derrière le KV-29X5, le verre est isolé par son propre calque. */

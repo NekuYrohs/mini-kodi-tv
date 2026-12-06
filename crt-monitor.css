@@ -252,6 +252,29 @@
   }
 }
 
+/* Sony Broadcast : relief discret inspiré du masque BVM20MASKF, projeté
+   seulement sur le verre et autour de la fenêtre 16:9 existante. */
+#crtmonitormask[data-mask-pack="broadcast21"] .crt-monitor-mask-aperture {
+  --mask-fill:#111318;
+  --mask-bevel:#1b1e23;
+  --mask-edge:#44494e;
+}
+#crtmonitormask[data-mask-pack="broadcast21"] .crt-monitor-mask-aperture::before,
+#crtmonitormask[data-mask-pack="broadcast21"] .crt-monitor-mask-aperture::after {
+  content:"";
+  position:absolute;
+  left:-3%; right:-3%; height:22%;
+  pointer-events:none;
+}
+#crtmonitormask[data-mask-pack="broadcast21"] .crt-monitor-mask-aperture::before {
+  bottom:100%;
+  background:linear-gradient(to bottom,#101217,#262b31 52%,#1c2025 85%,#0b0c0f);
+}
+#crtmonitormask[data-mask-pack="broadcast21"] .crt-monitor-mask-aperture::after {
+  top:100%;
+  background:linear-gradient(to bottom,#0b0c0e,#202329 28%,#272a2f 68%,#111318);
+}
+
 /* Charcoal for broadcast housings, neutral greys for the studio and lounge. */
 #crtmonitormask[data-mask-pack="pvmwood"],
 #crtmonitormask[data-mask-pack="pvmwooddark"] { --mask-fill:#191917; --mask-bevel:#292824; --mask-edge:#48463f; }
@@ -262,3 +285,5 @@
 #crtmonitormask[data-mask-pack="bvm20"],
 #crtmonitormask[data-mask-pack="bvm20f1"] { --mask-fill:#202325; --mask-bevel:#2d3033; --mask-edge:#50565b; }
 #crtmonitormask[data-mask-pack="kv29"] { --mask-fill:#252728; --mask-bevel:#343637; --mask-edge:#555858; }
+
+#crtmonitormask[data-mask-pack="sonyrackrgbsalon"] { --mask-fill:#080808; --mask-bevel:#121212; --mask-edge:#202020; }

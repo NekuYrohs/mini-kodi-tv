@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
-  <title>Studio rétro avec une Neo Geo AES et une Super Famicom</title>
+  <title>Studio rétro avec table dégagée</title>
   <defs>
     <linearGradient id="wall" x2="0" y2="1">
       <stop stop-color="#1d2835"/><stop offset="1" stop-color="#10151c"/>
@@ -15,12 +15,6 @@
     </radialGradient>
     <linearGradient id="desk" x2="0" y2="1">
       <stop stop-color="#40352f"/><stop offset="1" stop-color="#1c1a20"/>
-    </linearGradient>
-    <linearGradient id="black" x2="0" y2="1">
-      <stop stop-color="#494b52"/><stop offset=".65" stop-color="#21242a"/><stop offset="1" stop-color="#111318"/>
-    </linearGradient>
-    <linearGradient id="grey" x2="0" y2="1">
-      <stop stop-color="#c0c1c1"/><stop offset=".65" stop-color="#8d9196"/><stop offset="1" stop-color="#666b75"/>
     </linearGradient>
     <pattern id="slats" width="64" height="1080" patternUnits="userSpaceOnUse">
       <path d="M1 0V1080" stroke="#080e15" stroke-width="2" opacity=".38"/>
@@ -42,41 +36,4 @@
   <path d="M0 910h1920m-1920 6h1920M641 916v164m638-164v164" stroke="#080b10" stroke-width="2"/>
   <path d="M826 935h268" stroke="#42505a" stroke-width="3" stroke-linecap="round"/>
   <ellipse cx="960" cy="775" rx="464" ry="54" fill="url(#shadow)"/>
-  <ellipse cx="405" cy="796" rx="190" ry="30" fill="url(#shadow)"/>
-  <ellipse cx="1517" cy="797" rx="192" ry="30" fill="url(#shadow)"/>
-
-  <!-- Neo Geo AES : silhouette noire, cartouche verticale, deux ports en façade. -->
-  <g transform="translate(250 664)">
-    <path d="M42 108 64 58q4-9 17-10h178q16 0 21 13l27 48q5 16-14 20H23q-20-3-13-17z" fill="#101217" stroke="#07090d" stroke-width="2"/>
-    <path d="M12 107 47 55q7-10 23-10h183q15 0 23 12l30 49q5 9-8 10H21q-14 0-9-9z" fill="url(#black)" stroke="#545860"/>
-    <path d="M69 73h179l-9-15H78z" fill="#0a0d10" stroke="#696970"/>
-    <path d="m91 66 6-61q0-5 8-5h115q7 0 7 5l6 61z" fill="url(#black)" stroke="#111219" stroke-width="2"/>
-    <rect x="106" y="10" width="111" height="37" rx="3" fill="#2c3643"/>
-    <path d="M106 40h111v7H106z" fill="#986332"/>
-    <text x="162" y="33" text-anchor="middle" fill="#e4d4ab" font-family="sans-serif" font-weight="bold" font-size="12" letter-spacing="2">AES</text>
-    <text x="159" y="101" text-anchor="middle" fill="#e3c48a" font-family="sans-serif" font-weight="bold" font-size="19" letter-spacing="2">NEO GEO</text>
-    <rect x="31" y="91" width="21" height="10" rx="2" fill="#11141a" stroke="#6d6d73"/>
-    <circle cx="273" cy="98" r="3" fill="#e46550"/>
-    <path d="M49 120h28l-2 6H51zm184 0h28l-2 6h-24z" fill="#080a0e" stroke="#45454c"/>
-  </g>
-
-  <!-- Super Famicom : plastique gris, boutons mauves et sigle à quatre couleurs. -->
-  <g transform="translate(1358 682)">
-    <path d="M23 77q-13 5-13 23v8q0 9 16 12h266q16-3 16-13V93L285 77z" fill="#474b55" stroke="#242731" stroke-width="2"/>
-    <path d="M15 87 50 32q12-15 38-17h141q30 0 42 16l34 55q9 14-13 20H28q-21-3-13-19z" fill="url(#grey)" stroke="#c1c2c1"/>
-    <path d="M74 39q5-8 23-8h125q17 0 22 9l21 38H53z" fill="#777d88" stroke="#575c66"/>
-    <path d="M96 43h126l9 11H88z" fill="#242733"/>
-    <path d="m49 60 20 0-10 22H36zm201 0h20l14 22h-23z" fill="#60567b" stroke="#494061"/>
-    <path d="M141 67h36l7 12h-50z" fill="#aaaeb4" stroke="#505563"/>
-    <text x="155" y="96" text-anchor="middle" fill="#1e2631" font-family="sans-serif" font-weight="bold" font-size="11" letter-spacing="1.2">SUPER FAMICOM</text>
-    <g transform="translate(225 91)">
-      <ellipse cx="0" cy="-3" rx="5" ry="2.5" fill="#546aa6" transform="rotate(-22)"/>
-      <ellipse cx="10" cy="-5" rx="5" ry="2.5" fill="#a74751" transform="rotate(-22 10 -5)"/>
-      <ellipse cx="0" cy="3" rx="5" ry="2.5" fill="#4e8265" transform="rotate(-22)"/>
-      <ellipse cx="10" cy="1" rx="5" ry="2.5" fill="#b39750" transform="rotate(-22 10 1)"/>
-    </g>
-    <circle cx="49" cy="92" r="2.2" fill="#b73d47"/>
-    <rect x="114" y="110" width="28" height="8" rx="3" fill="#252a35"/>
-    <rect x="174" y="110" width="28" height="8" rx="3" fill="#252a35"/>
-  </g>
 </svg>

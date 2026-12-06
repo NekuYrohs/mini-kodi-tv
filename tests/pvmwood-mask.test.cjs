@@ -92,7 +92,7 @@ test('PVM bois : catalogue et sept clés du profil préservés ; inserts réserv
   assert.equal(c.catalog.length, 25); assert.equal(c.normalize(null).pack, 'legacy');
   assert.deepEqual(Object.keys(c.normalize({pack:'pvmwood', bezelMask:true})).sort(), ['input','intensity','mask','mode','pack','pitch','tone']);
   const expected = ['broadcast21', 'bvm20', 'bvm20f1', 'kv29', 'pvm20', 'pvm2950',
-    'pvm2950ears', 'pvmphoto20', 'pvmwood', 'pvmwooddark'];
+    'pvm2950ears', 'pvmphoto20', 'pvmwood', 'pvmwooddark', 'sonyrackrgbsalon'];
   const actual = Array.from(c.catalog.filter(p => c.photoMaskRect(p.id, 'wide', 1920, 1080)), p => p.id);
   assert.deepEqual(actual.sort(), expected);
   for (const id of actual) for (const [w,h] of [[1920,1080],[3840,2160],[390,844]]) {

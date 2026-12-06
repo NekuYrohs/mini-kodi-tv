@@ -83,7 +83,37 @@ Le rapport `controle-broadcast21-masque-chromium.json` et les captures de démo 
 
 ## Studio rétro et calage du tube
 
-Le décor `retro-studio.svg` utilise une scène vectorielle 1920 × 1080 avec une Neo Geo AES et une Super Famicom. La photo, le verre, l’insert optionnel et les commandes gardent la même projection uniforme. Un fond noir, découpé au contour d’origine, empêche le décor de traverser le verre en 16:9, en underscan ou à l’arrêt. Le cadrage 4:3 est le réglage initial ; le 16:9, la mire SMPTE et les six molettes restent disponibles.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d5cc6e4887b8e2fb0a1eced7a6a261e101e47e2db9b61d58d3d599de2950dc2f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c78f43ec4f88c6d1c04edb2833a1b2540d7eaca1ab47ee68a882f74ae659927 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e34a092c1dc74c76f86c3b3747f97db819109a5ad20d2fe4251c666dede529f4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3347791edff6be1bb79b2c9376888f2e206466037325cff357298dfa06ae7d48 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb681ef4d22d1e5751c99ac9492e36e2f3b1dfef76b57e2ca9570c64916a5777 -->
+
+Le décor `retro-studio.svg` est une scène 1920 × 1080 avec une table dégagée et un éclairage discret.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> La photo, le verre, l’insert optionnel et les commandes gardent la même projection uniforme. Un fond noir, découpé au contour d’origine, empêche le décor de traverser le verre en 16:9, en underscan ou à l’arrêt. Le cadrage 4:3 est le réglage initial ; le 16:9, la mire SMPTE et les six molettes restent disponibles.
 
 Le calage porte sur la boîte du verre **876 × 617** de la photo. Sur une dalle 55 pouces 16:9 utilisée en plein écran sans surbalayage, le facteur uniforme est `hypot(largeurÉcran, hauteurÉcran) × (20 / 55) / hypot(876, 617)`. En Full HD, le verre mesure **654,91 × 461,28 px**, soit **801,06 px** de diagonale ; en 4K UHD, ces valeurs doublent. Hors 16:9, la scène est contenue et centrée, avec un calage relatif à cette scène.
 
