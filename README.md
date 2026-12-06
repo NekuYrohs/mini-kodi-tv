@@ -74,7 +74,15 @@ Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome or
 
 ## Packs additionnels Broadcast & Régie 55 pouces
 
-Le menu **Packs écran** propose maintenant **23 choix, dont 13 cadres photo** : les 22 choix précédents, incluant le **BVM original**, **OFF (Natif)** et le moniteur Broadcast 21 pouces, plus **Sony BVM — rack fourni**. Les cinq packs fins et les trois Sony détaillés précédents restent disponibles. Le premier BVM et ses potentiomètres sont conservés ; leurs paramètres `mkt.bvm` ne sont pas réécrits en choisissant un pack. Revenir à **BVM original** restitue son cadre et ses réglages. Si le BVM était éteint avant le changement, son état reste éteint. Le bouton **BVM original** du lecteur permet aussi ce retour. **Image · B** ouvre les potentiomètres en mode original et un pupitre complet sur les cadres photo ; sur les anciens thèmes CSS, il ouvre le menu des packs.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1aaabe9ab2454e1bc4382d82965530019acb70e9725d055e5b5c30ae20a0d80b -->
+
+Le menu **Packs écran** propose 24 choix, dont 14 cadres image, notamment **Sony BVM — rack fourni** et **Sony BVM RGB rack**.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Les cinq packs fins et les trois Sony détaillés précédents restent disponibles. Le premier BVM et ses potentiomètres sont conservés ; leurs paramètres `mkt.bvm` ne sont pas réécrits en choisissant un pack. Revenir à **BVM original** restitue son cadre et ses réglages. Si le BVM était éteint avant le changement, son état reste éteint. Le bouton **BVM original** du lecteur permet aussi ce retour. **Image · B** ouvre les potentiomètres en mode original et un pupitre complet sur les cadres photo ; sur les anciens thèmes CSS, il ouvre le menu des packs.
 
 Les cinq variantes sont **Sony BVM-D32E1WE / 32″ Master HD** (anthracite métallisé, HR Trinitron et indication BKM-10R), **Sony BVM-D24E1WE / 24″ Broadcast** (HD/SD-SDI et Aperture Grille), **Sony Trimaster / JVC DT-V24G1 / Régie** (masque Shadow Mask et entrée simulée), **Mitsubishi Megaview AM-4201R / 42″** (tonalités Diamondtron lumineuses) et **Clean Scanlines 55″ Pro** (sans châssis). Les voyants Tally sont verts quand le lecteur joue et rouges en attente. Les différences sont des choix de textures, de grille et de profil couleur, pas une reproduction authentifiée des circuits de ces appareils.
 
@@ -158,13 +166,23 @@ Le profil **Trinitron** est réglé à **25 % / 2 px**, avec grille verticale RG
 
 Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réussi **40 dispositions** (20 avec masque et 20 sans), quatre molettes clavier/glisser, ON/OFF télécommande, reprise des préférences, guide, changements de cadre et zapping. Zéro reset média durant les effets, zéro erreur JavaScript et zéro réponse locale 404. Le masque du Sony 21 pouces et ses six molettes ont également été retestés. Les démonstrations montrent un signal synthétique Full HD H.264 avec audio AAC, pas un flux tiers.
 
-### Sony BVM — rack fourni et quatre molettes
+<!-- coderabbit-ai-generated:v1 -->
 
-Ce nouveau choix `sonyrack` utilise le JPEG fourni `1796444295039.jpg`, copié à l’identique dans `assets/crt-overlays/sony-rack-user/original.jpg`. Le modèle exact n’est pas certifié. Le PNG RGBA **1376×768** conserve tous les pixels RGB du JPEG décodé ; seule la couche alpha retire le damier de l’écran, de l’extérieur et de huit évents. La provenance et les contrôles sont documentés dans [la notice du rack](assets/crt-overlays/sony-rack-user/README.md). Le premier BVM, les anciens cadres, les deux masques optionnels et les 50 assets antérieurs restent inchangés.
+<!-- coderabbit-ai-generated-section:v1:4aa5f0c803202a7f672da296ff246f698d629c560e29bdd0e59485f7f94a9cf2 -->
 
-**Packs écran → Sony BVM — rack fourni → Image · B** donne accès au pupitre. Les **16 touches**, l’afficheur ouvrant les réglages et les **quatre molettes Phase, Chroma, Luminosité et Contraste** constituent 21 zones actives, accessibles au curseur, au focus et au glisser. TV INFO reste une démonstration locale silencieuse sur ce cadre, sans masque interne supplémentaire ni molettes Aperture/Volume. Huit réglages image sont persistés séparément ; POWER et la source restent transitoires. Les affectations des touches sont des simulations locales documentées, pas des commandes des prises physiques. Le tally virtuel indique TV en vert, radio en ambre et attente/POWER OFF/source locale en rouge.
+<!-- coderabbit-ai-generated:v1 -->
 
-Le profil **Trinitron** démarre à **25 % / 2 px / aperture RGB**, en **16:9**. Le 4:3 et underscan restent disponibles. Vidéo et effets suivent le contour natif de 35 points, en contain sans étirement ou recadrage ; des bandes noires sont possibles selon le ratio. Le guide cache le châssis puis le restitue, sans reconnecter le flux. Le contrôle `controle-sony-rack-chromium.json` de la livraison couvre **20 dispositions**, les 17 zones de touches/afficheur réellement cliquées, les quatre molettes clavier/glisser, le son, la persistance, le zapping et zéro reset média/erreur JavaScript/404. Les deux anciens masques ont été retestés sur 40 dispositions chacun. Les captures utilisent un signal synthétique Full HD H.264/AAC ; aucun essai VIDAA physique ni mesure 60 FPS n’est revendiqué.
+<!-- coderabbit-ai-generated-section:v1:6c075640948cc074cc35e83e4d44911ac972a78b2993959811d071698240989a -->
+
+### Sony BVM — rack fourni et Sony BVM RGB rack
+
+**Sony BVM — rack fourni** conserve la photo et les 16 touches, quatre molettes et afficheur de la [notice du rack](assets/crt-overlays/sony-rack-user/README.md).
+
+**Sony BVM RGB rack** ajoute la façade adaptée de `monitor_rgb (1).html`. La bande inférieure agrandie accueille le lettrage SONY en tracés vectoriels. Le bandeau RGB défile, et la vidéo occupe l’ouverture en 16:9 ou 4:3. Les 14 touches, quatre molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent les affectations. Les réglages sont mémorisés séparément sous `sonyrackrgb`. Les autres modes RGB et le microphone de la démonstration autonome ne sont pas intégrés.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Performance et fichiers
 
