@@ -5,7 +5,7 @@
 <title>Mini Kodi TV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="crt-packs.css?v=20261205-rack1">
+<link rel="stylesheet" href="crt-packs.css?v=20261206-rgb-color">
 <link rel="stylesheet" href="crt-monitor.css?v=20261205-rack1">
 <style>
 /* Concept : une télécommande, une grille. Tuiles teintées par chaîne, le focus soulève la tuile (échelle + halo).
@@ -305,7 +305,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
      Aucun #crtframe / #crteffects / #crttally dupliqué ; aucun script embarqué.
      #crtframe ne doit pas avoir aria-hidden="true" lorsque le PVM est actif.
      Les inscriptions sont du texte, les poignées sont des tracés SVG originaux. -->
-<div id="crtphotohardware" aria-hidden="true" hidden><img id="crtphotoimg" alt="" draggable="false"><span id="crtphototally" aria-hidden="true" hidden></span></div>
+<div id="crtphotohardware" aria-hidden="true" hidden><div id="crtrgblight" aria-hidden="true"></div><img id="crtphotoimg" alt="" draggable="false"><span id="crtphototally" aria-hidden="true" hidden></span></div>
 <div id="crtglass" aria-hidden="true"></div>
 
 <div class="crt-classic-hardware" aria-hidden="true">
@@ -520,8 +520,30 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
 <button type="button" class="crt-choice" data-f data-crt-pack="bvm20f1" aria-pressed="false">Sony BVM-20F1E · Réalisme interactif<small>Généré · boutons et 4 molettes actifs</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvm2950" aria-pressed="false">Sony PVM-2950QM — face studio<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvm2950ears" aria-pressed="false">Sony PVM-2950QM — oreilles de rack<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmphoto20" aria-pressed="false">Sony PVM 20 — face studio<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmwooddark" aria-pressed="false">Sony PVM — photo sombre, décor conservé<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmwood" aria-pressed="false">Sony PVM — photo sur table en bois<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="nesretro" aria-pressed="false">Sony CRT — photo avec Nintendo NES<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmneutral" aria-pressed="false">Sony PVM — photo neutre<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="bvm20mask" aria-pressed="false">BVM20MASKF — masque fourni<small>Masque fourni · fenêtre 16:9 · pupitre Image</small></button>
 <button type="button" class="crt-choice" data-f data-crt-pack="broadcast21" aria-pressed="false">Sony Broadcast · 21″ HR Trinitron<small>PNG fourni · écran courbe · 6 molettes actives</small></button>
 <button type="button" id="crt-pack-sonyrack" class="crt-choice" data-f data-crt-pack="sonyrack" aria-pressed="false">Sony BVM — rack fourni<small>Cadre fourni · Trinitron · 4 molettes actives</small></button>
+<button type="button" id="crt-pack-sonyrackrgb" class="crt-choice" data-f data-crt-pack="sonyrackrgb" aria-pressed="false">Sony BVM RGB rack<small>Façade RGB · Trinitron · 4 molettes actives</small></button>
+<button type="button" id="crt-pack-sonyrackrgbcolor" class="crt-choice" data-f data-crt-pack="sonyrackrgbcolor" aria-pressed="false">BVM rgb rack color<small>Façade RGB · couleurs et micro · 4 molettes actives</small></button>
 </div>
   <div class="crt-menu-group"><span class="crt-menu-label">Cadrage</span><button class="crt-control" data-f data-crt-mode="wide" aria-pressed="true">16:9 Plein Écran</button><button class="crt-control" data-f data-crt-mode="classic" aria-pressed="false">4:3 Centré · Bezel complet</button></div>
+  <div class="crt-menu-group" id="crtrgbcontrols" hidden>
+    <span class="crt-menu-label">Bandeau RGB</span>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="off">Éteint</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="slide">Défilement</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="pulse">Pulsation</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="strobe">Stroboscope</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="hue">Cycle de teinte</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="solid">Fixe</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-mode="mic">Micro</button>
+    <span class="crt-menu-label">Couleur fixe</span>
+    <button class="crt-control" type="button" data-f data-crt-rgb-color="red">Rouge</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-color="green">Vert</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-color="blue">Bleu</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-color="purple">Violet</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-color="white">Blanc</button>
+    <button class="crt-control" type="button" data-f data-crt-rgb-speed="-1" aria-label="Accélérer le bandeau RGB">Vitesse +</button>
+    <output class="crt-intensity" id="crtrgbspeed">6 s</output>
+    <button class="crt-control" type="button" data-f data-crt-rgb-speed="1" aria-label="Ralentir le bandeau RGB">Vitesse −</button>
+    <p class="crt-note" id="crtrgbstatus" role="status" aria-live="polite"></p>
+  </div>
   <div class="crt-menu-group" data-crt-photo-group hidden><span class="crt-menu-label">Commandes photo</span><p class="crt-note">Les boutons et molettes du cadre pilotent les effets du portail. Image · B ouvre le pupitre complet : POWER, mire SMPTE, Blue Only, Mono et quatre potentiomètres. Aucun changement de flux. Les inscriptions matérielles non reliées ne simulent pas des entrées vidéo réelles.</p></div>
   <div class="crt-menu-group" data-crt-bkm-group hidden><span class="crt-menu-label">Bandeau BVM-20</span><button class="crt-control" data-f data-crt-bkm-model="bkm10">Inspiration BKM-10R</button><button class="crt-control" data-f data-crt-bkm-model="bkm15">Inspiration BKM-15R</button><button class="crt-control" data-f data-crt-bkm-model="off">Sans panneau</button><p class="crt-note">Dessin original CSS/SVG. Voyants TV / radio identifiée / attente. Entrées simulées, sans changer le flux.</p></div>
   <div class="crt-menu-group"><span class="crt-menu-label">Intensité</span><button class="crt-control" data-f data-crt-action="less" aria-label="Réduire l’opacité des scanlines">− 1 %</button><output class="crt-intensity" id="crtintensity" aria-live="polite">22 %</output><button class="crt-control" data-f data-crt-action="more" aria-label="Augmenter l’opacité des scanlines">+ 1 %</button><button class="crt-control" data-f data-crt-action="pitch2" aria-pressed="false">Pas 2 px</button><button class="crt-control" data-f data-crt-action="pitch3" aria-pressed="true">Pas 3 px</button><button class="crt-control" data-f data-crt-action="mask">Grille : Trinitron</button><button class="crt-control" data-f data-crt-action="tone" aria-pressed="true">Profil couleur : ON</button></div>
@@ -2646,7 +2668,8 @@ https://live.streamtvt.pl/LiveAppStreamTVT/streams/853271271313930867905724.m3u8
 https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/trwamtv-live-ch1.mpd
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
-<script src="crt-packs.js?v=20261205-rack1"></script>
+<script src="crt-rgb.js?v=20261206-rgb-color"></script>
+<script src="crt-packs.js?v=20261206-rgb-color"></script>
 <script src="crt-monitor.js?v=20261205-rack1"></script>
 <script>
 (function(){
