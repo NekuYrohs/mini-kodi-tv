@@ -13,9 +13,10 @@
  * getCanvasRect() est relatif au player ; les hotspots sont en % de cette toile.
  * Persistance : mkt.crtMonitor = {version:1,packs:{pack:{8 réglages}}}.
  * power/source sont transitoires : ON / live au démarrage et à chaque pack.
- * Seul broadcast21 ajoute aperture/volume : normalize(value, true), 11 réglages
+ * broadcast21 ajoute aperture/volume : normalize(value, true), 11 réglages
  * persistés avec bezelMask. pvmwood ajoute seulement bezelMask (9 persistés),
- * via normalize(value, false, true). Le masque n'est jamais une source média.
+ * via normalize(value, false, true). Le rack RGB salon ajoute aperture seul.
+ * Le masque n'est jamais une source média.
  * normalize(value) et filter(value) gardent leur contrat historique.
  * Aperture : convolution SVG locale légère, neutre à 0, sans boucle de rendu.
  * Volume : capture audio réelle sans preset ; le départ du pack ou du lecteur
@@ -43,11 +44,13 @@
   }
   function clamp(value, min, max, fallback) { return Math.max(min, Math.min(max, finite(value, fallback))); }
   function extendedPack(p) { return p === 'broadcast21'; }
+  function apertureOnlyPack(p) { return p === 'sonyrackrgbsalon'; }
+  function aperturePack(p) { return extendedPack(p) || apertureOnlyPack(p); }
   function maskedPack(p) { return p === 'broadcast21' || p === 'pvmwood'; }
-  function numberKey(k, extended) { return own(NUMBERS, k) && (extended || EXTRAS.indexOf(k) < 0); }
-  function normalize(value, extended, masked) {
+  function numberKey(k, extended, apertureOnly) { return own(NUMBERS, k) && (extended || (apertureOnly && k === 'aperture') || EXTRAS.indexOf(k) < 0); }
+  function normalize(value, extended, masked, apertureOnly) {
     var x = value && typeof value === 'object' ? value : {}, out = {}, i, k, r;
-    for (k in NUMBERS) if (numberKey(k, extended === true)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
+    for (k in NUMBERS) if (numberKey(k, extended === true, apertureOnly === true)) { r = NUMBERS[k]; out[k] = clamp(x[k], r[0], r[1], r[2]); }
     for (i = 0; i < FLAGS.length; i++) out[FLAGS[i]] = x[FLAGS[i]] === true;
     if (extended === true || masked === true) out.bezelMask = x.bezelMask === true;
     out.power = x.power !== false;
@@ -55,8 +58,8 @@
     return out;
   }
   function copy(value) { var out = {}, k; for (k in value) if (own(value, k)) out[k] = value[k]; return out; }
-  function savedState(value, extended, masked) {
-    var clean = normalize(value, extended, masked), out = {}, keys = extended ? KEYS.concat(EXTRAS) : KEYS, i;
+  function savedState(value, extended, masked, apertureOnly) {
+    var clean = normalize(value, extended, masked, apertureOnly), out = {}, keys = extended ? KEYS.concat(EXTRAS) : apertureOnly ? KEYS.concat(['aperture']) : KEYS, i;
     if (extended === true || masked === true) keys = keys.concat(['bezelMask']);
     for (i = 0; i < keys.length; i++) out[keys[i]] = clean[keys[i]];
     /* Un ancien preset sans volume ne doit pas devenir artificiellement 100 %. */
@@ -88,9 +91,9 @@
     var opened = false, released = false, previousFocus = null, drag = null, savedMuted = null, savedVolume = null, volumeSuspended = false, listeners = [];
     var hotspotSignature = null, message = '', messageTimer = null, uid = 0;
     var built = false, maskLayer, maskImage, sourceButton;
-    var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
+    var fx, demo, black, info, dock, badge, hotspots, status, signalText, knobs, rgbControls, knobsExtended = null, convolution, filterId = 'crtmonitor-aperture-' + (++serial), signalLeds = {}, allControls = [], hotspotControls = [];
     var k, packValues = stored && typeof stored === 'object' && stored.packs && typeof stored.packs === 'object' ? stored.packs : {};
-    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k), maskedPack(k));
+    for (k in packValues) if (own(packValues, k) && safePack(k)) bank[k] = savedState(packValues[k], extendedPack(k), maskedPack(k), apertureOnlyPack(k));
 
     function safePack(p) { return typeof p === 'string' && p.length > 0 && p.length <= 100 && p !== '__proto__' && p !== 'constructor' && p !== 'prototype'; }
     function pack() { var p = host.getPack(); return typeof p === 'string' ? p : ''; }
@@ -121,12 +124,12 @@
       var p = pack();
       if (currentPack === p) return;
       restoreMuted(); restoreVolume(); hideDock(); previousFocus = null;
-      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null, extendedPack(p), maskedPack(p));
+      currentPack = p; cfg = normalize(own(bank, p) ? bank[p] : null, extendedPack(p), maskedPack(p), apertureOnlyPack(p));
       if (extendedPack(p) && (!own(bank, p) || !own(bank[p], 'volume'))) cfg.volume = initialVolume();
       volumeSuspended = false;
       released = false;
       cfg.power = true; cfg.source = 'live'; hotspotSignature = null;
-      rebuildKnobs(extendedPack(p));
+      rebuildKnobs(extendedPack(p), apertureOnlyPack(p));
       if (sourceButton) attr(sourceButton, 'data-crt-monitor-action', maskedPack(p) ? 'mask' : 'source-info');
       if (built && !listeners.length) startListeners();
     }
@@ -134,12 +137,12 @@
     function interactive() { return active() && !guide() && !menu(); }
     function maskEnabled() { return active() && maskedPack(currentPack) && cfg.bezelMask; }
     function maskInfo() { return host.getMaskInfo ? host.getMaskInfo() : null; }
-    function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack), maskedPack(currentPack)); }
+    function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack)); }
     function persist() {
       var out = {version: 1, packs: {}}, p;
       if (!safePack(currentPack)) return;
-      bank[currentPack] = savedState(cfg, extendedPack(currentPack), maskedPack(currentPack));
-      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p], extendedPack(p), maskedPack(p));
+      bank[currentPack] = savedState(cfg, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack));
+      for (p in bank) if (own(bank, p) && safePack(p)) out.packs[p] = savedState(bank[p], extendedPack(p), maskedPack(p), apertureOnlyPack(p));
       host.save(STORAGE, out);
     }
     function make(tag, className, parent, text) {
@@ -155,12 +158,12 @@
       listeners.push({el: el, type: type, fn: fn, options: options || false});
     }
     function attr(el, key, value) { el.setAttribute(key, String(value)); }
-    function focusElement(el) { if (el && el.focus) el.focus({preventScroll: true}); }
+    function focusElement(el) { if (el && el.focus) { el.focus({preventScroll: true}); if (contains(dock, el) && el.scrollIntoView) el.scrollIntoView({block: 'nearest', inline: 'nearest'}); } }
     function contains(parent, el) { return !!(parent && el && parent.contains(el)); }
     function control(target) {
       var el = target;
       while (el && el !== player) {
-        if (el.getAttribute && (el.hasAttribute('data-crt-monitor-action') || el.hasAttribute('data-crt-monitor-range')) && (contains(dock, el) || contains(hotspots, el) || el === badge)) return el;
+        if (el.getAttribute && (el.hasAttribute('data-crt-monitor-action') || el.hasAttribute('data-crt-monitor-range') || (contains(dock, el) && (el.hasAttribute('data-crt-rgb-mode') || el.hasAttribute('data-crt-rgb-color') || el.hasAttribute('data-crt-rgb-speed')))) && (contains(dock, el) || contains(hotspots, el) || el === badge)) return el;
         el = el.parentNode;
       }
       return null;
@@ -177,12 +180,13 @@
       attr(el, 'data-f', ''); attr(el, 'data-crt-monitor-range', key); attr(el, 'aria-label', NAMES[key]);
       allControls.push(el); return el;
     }
-    function rebuildKnobs(extended) {
-      if (!knobs || knobsExtended === extended) return;
+    function rebuildKnobs(extended, apertureOnly) {
+      var kind = extended ? 'extended' : apertureOnly ? 'aperture' : 'basic';
+      if (!knobs || knobsExtended === kind) return;
       allControls = allControls.filter(function (el) { return !contains(knobs, el); });
       while (knobs.firstChild) knobs.removeChild(knobs.firstChild);
-      knobsExtended = extended; attr(dock, 'data-crt-monitor-extended', extended);
-      var keys = extended ? ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume'] : ['phase', 'chroma', 'bright', 'contrast'];
+      knobsExtended = kind; attr(dock, 'data-crt-monitor-extended', !!(extended || apertureOnly));
+      var keys = extended ? ['aperture', 'bright', 'chroma', 'phase', 'contrast', 'volume'] : apertureOnly ? ['aperture', 'phase', 'chroma', 'bright', 'contrast'] : ['phase', 'chroma', 'bright', 'contrast'];
       keys.forEach(function (name) {
         var unit = make('div', 'crt-monitor-unit', knobs), label = make('label', 'crt-monitor-name', unit, NAMES[name]);
         var face = make('span', 'crt-monitor-knob', unit);
@@ -194,7 +198,7 @@
     }
     function monitorFilter() {
       var base = filter(cfg), amount;
-      if (!extendedPack(currentPack)) return base;
+      if (!aperturePack(currentPack)) return base;
       if (!convolution) {
         var ns = 'http://www.w3.org/2000/svg';
         function svgNode(tag, parent) {
@@ -243,6 +247,21 @@
       var keys = make('div', 'crt-monitor-keyrow', dock);
       ['power', 'format', 'scan', 'underscan', 'hv', 'blue', 'mono'].forEach(function (a) { button(a, keys); });
       knobs = make('div', 'crt-monitor-knobs', dock); rebuildKnobs(false);
+      rgbControls = make('div', 'crt-monitor-rgb', dock); rgbControls.hidden = true;
+      make('strong', 'crt-monitor-rgb-title', rgbControls, 'BANDEAUX RGB · HAUT ET BAS');
+      function rgbRow(title, items, kind) {
+        var row = make('div', 'crt-monitor-rgb-row', rgbControls);
+        make('span', 'crt-monitor-rgb-label', row, title);
+        items.forEach(function (item) {
+          var el = make('button', 'crt-monitor-button', row, item[1]);
+          el.type = 'button'; attr(el, 'data-f', ''); attr(el, 'data-crt-rgb-' + kind, item[0]); allControls.push(el);
+        });
+      }
+      rgbRow('Effets', [['off', 'Éteint'], ['slide', 'RGB'], ['pulse', 'Pulsation'], ['strobe', 'Stroboscope'], ['hue', 'Cycle'], ['mic', 'Micro']], 'mode');
+      rgbRow('Couleurs fixes', [['red', 'Rouge'], ['orange', 'Orange'], ['yellow', 'Jaune'], ['green', 'Vert'], ['cyan', 'Cyan'], ['blue', 'Bleu'], ['purple', 'Violet'], ['white', 'Blanc']], 'color');
+      rgbRow('Vitesse', [['-1', 'Vitesse +'], ['1', 'Vitesse −']], 'speed');
+      var rgbSpeed = make('output', 'crt-monitor-rgb-speed', rgbControls); attr(rgbSpeed, 'data-crt-rgb-speed-display', '');
+      var rgbStatus = make('output', 'crt-monitor-rgb-status', rgbControls); attr(rgbStatus, 'data-crt-rgb-status', ''); attr(rgbStatus, 'aria-live', 'polite');
       var sources = make('div', 'crt-monitor-keyrow crt-monitor-sources', dock);
       ['source-live', 'source-smpte', 'source-info', 'reset'].forEach(function (a) {
         var el = button(a, sources); if (a === 'source-info') sourceButton = el;
@@ -263,7 +282,7 @@
       list = Array.isArray(list) ? list : [];
       for (i = 0; i < list.length; i++) {
         h = list[i]; if (!h || typeof h !== 'object') continue;
-        key = numberKey(h.key, extendedPack(currentPack)) ? h.key : '';
+        key = numberKey(h.key, extendedPack(currentPack), apertureOnlyPack(currentPack)) ? h.key : '';
         a = ACTIONS.indexOf(h.action) >= 0 ? h.action : '';
         if (!key && !a) continue;
         var x = finite(h.x, -1), y = finite(h.y, -1), w = finite(h.width, -1), ht = finite(h.height, -1);
@@ -296,6 +315,8 @@
     }
     function updateUI(enabled) {
       var controls = ownControls(), i, el, key, a, on, label, n;
+      rgbControls.hidden = currentPack !== 'sonyrackrgbsalon';
+      if (host.syncRgb) host.syncRgb();
       for (i = 0; i < controls.length; i++) {
         el = controls[i]; el.disabled = !enabled;
         key = el.getAttribute('data-crt-monitor-range'); a = el.getAttribute('data-crt-monitor-action');
@@ -406,8 +427,8 @@
     }
     function set(key, value) {
       ensurePack();
-      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && maskedPack(currentPack)))) return false;
-      var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack), maskedPack(currentPack));
+      if (released || !supported(currentPack) || (!numberKey(key, extendedPack(currentPack), apertureOnlyPack(currentPack)) && FLAGS.indexOf(key) < 0 && key !== 'power' && key !== 'source' && !(key === 'bezelMask' && maskedPack(currentPack)))) return false;
+      var out = state(); out[key] = value; out = normalize(out, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack));
       if (key === 'volume') volumeSuspended = false;
       if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
       cfg = out;
@@ -428,7 +449,7 @@
       }
       if (a === 'reset') {
         var volume = savedVolume ? savedVolume.value * 100 : initialVolume();
-        cfg = normalize(null, extendedPack(currentPack), maskedPack(currentPack));
+        cfg = normalize(null, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack));
         if (extendedPack(currentPack)) cfg.volume = volume;
         changed('Réglages réinitialisés · POWER ON · DIRECT', true); return true;
       }
@@ -459,7 +480,13 @@
     }
     function click(target) {
       var el = control(target);
-      if (!el || !el.hasAttribute('data-crt-monitor-action')) return false;
+      if (!el) return false;
+      if (el.hasAttribute('data-crt-rgb-mode') || el.hasAttribute('data-crt-rgb-color') || el.hasAttribute('data-crt-rgb-speed')) {
+        var kind = el.hasAttribute('data-crt-rgb-mode') ? 'mode' : el.hasAttribute('data-crt-rgb-color') ? 'color' : 'speed';
+        if (!el.disabled && interactive() && opened && currentPack === 'sonyrackrgbsalon' && host.setRgb) host.setRgb(kind, el.getAttribute('data-crt-rgb-' + kind));
+        return true;
+      }
+      if (!el.hasAttribute('data-crt-monitor-action')) return false;
       if (!el.disabled && interactive()) action(el.getAttribute('data-crt-monitor-action'));
       return true;
     }
@@ -526,7 +553,7 @@
       if (!knob || !interactive() || (e.button !== undefined && e.button !== 0) || (e.touches && e.touches.length !== 1)) return;
       e.preventDefault(); clearDrag(); cancel();
       var name = knob.getAttribute('data-crt-monitor-knob'), field = knob.tagName === 'INPUT' ? knob : dock.querySelector('[data-crt-monitor-range="' + name + '"]');
-      if (!numberKey(name, extendedPack(currentPack)) || !visibleFocus(field)) return;
+      if (!numberKey(name, extendedPack(currentPack), apertureOnlyPack(currentPack)) || !visibleFocus(field)) return;
       focusElement(field);
       attr(knob, 'data-dragging', 'true');
       drag = {el: knob, key: name, y: y, value: cfg[name], touchId: touch ? touch.identifier : null};

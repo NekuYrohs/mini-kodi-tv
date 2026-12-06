@@ -92,7 +92,13 @@ Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome or
 
 <!-- coderabbit-ai-generated-section:v1:7cad9314e99408683d61a5c4e38f3428c806d489b4fcee3b9008af05744cf96f -->
 
-Le menu **Packs écran** propose 25 choix, dont 15 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** et **BVM rgb rack color**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c908cec12271b4a05d3966b2ba5c1a022b382e949678b548a408658170ee9963 -->
+
+Le menu **Packs écran** propose 26 choix, dont 16 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** **BVM rgb rack color** et **BVM RGB rack salon**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -174,7 +180,13 @@ Le rapport `controle-broadcast21-masque-chromium.json` et les captures de démo 
 
 Le cadre montré dans les nouvelles photos est **Sony PVM — photo sur table en bois** (`pvmwood`), pas la photo bois sombre ni le Sony 21 pouces. Son nouvel insert **noir mat à biseau discret** est réellement généré par IA, puis ajusté à l’ouverture existante. La photo, le châssis clair, le décor et tous les anciens assets restent identiques octet pour octet. Le maître généré et la provenance sont conservés dans `assets/crt-overlays/pvmwood-black-mask/` ; seul le PNG optimisé `mask-16x9.png` est chargé à l’activation.
 
-Dans **Packs écran → Sony PVM — photo sur table en bois → Image · B**, **MASQUE · OFF / ON** remplace TV INFO. Le PVM conserve ses **quatre molettes** : Phase, Chroma, Luminosité et Contraste. Aperture et Volume restent propres au Sony 21 pouces. Le masque est optionnel, mémorisé séparément, remis sur OFF par RESET et caché temporairement par le guide. Fermer seulement le pupitre le conserve. L’interrupteur ne change ni chaîne, flux, source, POWER, mute ou volume.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f22f30334f7656dffae48840fb5946aa1ca0d00bbdc6fa54c6074dc341ed563 -->
+
+Dans **Packs écran → Sony PVM — photo sur table en bois → Image · B**, **MASQUE · OFF / ON** remplace TV INFO. Le PVM conserve ses **quatre molettes** : Phase, Chroma, Luminosité et Contraste. Sur le PVM bois, Aperture et Volume ne sont pas proposés. Le masque est optionnel, mémorisé séparément, remis sur OFF par RESET et caché temporairement par le guide. Fermer seulement le pupitre le conserve. L’interrupteur ne change ni chaîne, flux, source, POWER, mute ou volume.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Le masque RGBA a la même toile 1920×1080 que la photo et ne dépasse pas son ouverture [483,78,948,711]. Sa fenêtre **[507,180.375,900,506.25]** est un 16:9 exact, avec rayon de coin 8 px. Vidéo et effets suivent le même contour de 68 points ; le 4:3 garde des bandes latérales, et underscan conserve le biseau en place. OFF rend l’ancien cadrage du PVM. Pour une chaîne HD 16:9, choisir **FORMAT · 16:9**.
 
@@ -204,9 +216,75 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:a49a1b2f035d293d31264f4388b2a75662e6b37397e8037f1bd37ae1ed5c366e -->
 
-**BVM rgb rack color** est un choix supplémentaire avec les mêmes commandes et des préférences distinctes. Le HTML fourni pour ce choix étant identique au précédent, les deux façades ont la même apparence initiale.
+<!-- coderabbit-ai-generated:v1 -->
 
-**Micro** demande l’autorisation du navigateur et anime le bandeau selon le son ambiant. Il fonctionne sur un appareil compatible, en HTTPS ou sur localhost. La capture est locale, activée uniquement par ce bouton, et s’arrête en changeant de mode ou de cadre, en fermant le lecteur, en ouvrant le guide ou en quittant l’onglet. Le micro ne se réactive pas automatiquement. La vidéo conserve son format et ses réglages ; les 14 touches, quatre molettes et l’afficheur pilotent les fonctions simulées du lecteur.
+<!-- coderabbit-ai-generated-section:v1:761d4efec2ebf1018db2983da17450b092785e72b1b40232e5c603976e1cbff9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b9b7083bc853e6355af8b40bc576f5a0fb61ddc6b81b990121e5a60ad423b058 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe720dc5db0eab62cab3e7906edb689ff49d969d161c514632362a002b7ffa38 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c166aa8b13e7a5165f3fb1a7a00494978ee0178a821fe3b022d75b50f32c123 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f1d7b03948a6ed3554687626a405f3f9f4461cae8d366bbfd6d0d307be8aabf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:185556a0bdae18be82f20832fa20e4f930c66832ccf6f173887f1a9e8e5b2efe -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:109116b1f895b099eb29a2a8b26d8291373d64591a8859c9047cdbc6c12d772b -->
+
+**BVM RGB rack salon** associe une façade noire à un meuble rack, avec le témoin central élargi, une prise casque dessinée à gauche et le pupitre BKM. La prise est décorative : elle ne modifie pas la sortie audio de l’appareil. Les 14 touches, cinq molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent leurs rôles. Les aérations du haut et du bas sont éclairées par deux bandeaux synchronisés. Dans **Image · B**, choisir RGB, pulsation, stroboscope, cycle, micro, extinction ou une couleur fixe (rouge, orange, jaune, vert, cyan, bleu, violet, blanc), et régler la vitesse. La molette **Aperture** applique une accentuation numérique des contours ; sa valeur est mémorisée pour ce cadre. Le salon 1920 × 1080 est composé à partir de la référence 1376 × 768, avec des ombres autour du meuble. Le verre a une diagonale apparente de 32 pouces sur une dalle 55 pouces au format 16:9, si le navigateur occupe toute la dalle et sans surbalayage. Sur d’autres formats ou tailles physiques, cette mesure ne peut pas être garantie.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6564318c976bafd230f332f4a6e8bc867ce2239cb58aad6a1f39ca80e20ab4ba -->
+
+**Micro** demande l’autorisation du navigateur et anime le bandeau selon le son ambiant. Il fonctionne sur un appareil compatible, en HTTPS ou sur localhost. La capture est locale, activée uniquement par ce bouton, et s’arrête en changeant de mode ou de cadre, en fermant le lecteur, en ouvrant le guide ou en quittant l’onglet. Le micro ne se réactive pas automatiquement. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75b6ba271932037d9e36963234ef0295e462b72a5364f5efd0b83e043debb44d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f31e3ece300d3ba39c8f8dcdce15d0fc5a42f49ab92a48cc3087abf5f1c68c6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09f67a805ae8d0f845e02a1ac6c4845a5effdb46b07488ba40388e35e323def9 -->
+
+Le choix **BVM rgb rack color** conserve la façade et les réglages existants. Le nouveau **BVM RGB rack salon** dispose de préférences RGB et de réglages d’image séparés, accessibles par les molettes du BKM, son afficheur et **Image · B**.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

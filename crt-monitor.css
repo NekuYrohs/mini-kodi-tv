@@ -6,7 +6,7 @@
   position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;
 }
 /* Définitions SVG présentes dans le DOM (pas display:none) : filtre de
-   convolution utilisé exclusivement par broadcast21 via le filter du host. */
+   convolution utilisé par les packs équipés d'Aperture via le filter du host. */
 #crtmonitorfx,
 #crtmonitorcontrols,
 #crtmonitorhotspots,
@@ -128,6 +128,13 @@
 #crtmonitorcontrols .crt-monitor-value { grid-column:2; grid-row:2; align-self:center; font:600 17px/1.2 ui-monospace,Consolas,monospace; color:#c8e9ff; white-space:nowrap; }
 #crtmonitorcontrols .crt-monitor-range { grid-column:1 / -1; grid-row:3; align-self:end; width:100%; min-width:0; height:30px; margin:0; padding:4px 0; background:transparent; accent-color:#c1e7fa; cursor:ew-resize; pointer-events:auto; }
 #crtmonitorcontrols .crt-monitor-unit:focus-within { border-color:#d3edfd; box-shadow:0 0 0 2px #59b9f433; }
+#crtmonitorcontrols .crt-monitor-rgb { margin:12px 0; padding:12px; border:1px solid #77899388; border-radius:5px; background:#17263088; }
+#crtmonitorcontrols .crt-monitor-rgb[hidden] { display:none; }
+#crtmonitorcontrols .crt-monitor-rgb-title { display:block; color:#d5e9f5; font-size:13px; letter-spacing:.06em; }
+#crtmonitorcontrols .crt-monitor-rgb-row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:9px; }
+#crtmonitorcontrols .crt-monitor-rgb-label { min-width:105px; color:#c8dce7; font-size:12px; font-weight:700; }
+#crtmonitorcontrols .crt-monitor-rgb-row .crt-monitor-button { min-width:76px; min-height:38px; padding:7px 9px; }
+#crtmonitorcontrols .crt-monitor-rgb-speed, #crtmonitorcontrols .crt-monitor-rgb-status { display:inline-block; color:#d3e9f8; font-size:12px; margin:8px 10px 0 0; }
 #crtmonitorcontrols .crt-monitor-status { display:block; min-height:1.5em; margin-top:14px; color:#d3e9f8; font:500 12px/1.5 ui-monospace,Consolas,monospace; }
 #crtmonitorcontrols .crt-monitor-note { color:#b7c9d5; font-size:11px; margin:5px 0 0; }
 #crtmonitorcontrols button:focus,

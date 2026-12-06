@@ -3311,7 +3311,7 @@ function studioOutput(f, key) {
 
 test('CRT Studio : HTML expose vingt-trois choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 25); assert.equal(new Set(choices).size, 25);
+  assert.equal(choices.length, 26); assert.equal(new Set(choices).size, 26);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3657,11 +3657,11 @@ function realPhotoChoiceMarkup() {
 test('CRT Catalogue 23 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
   const buttons = realPhotoChoiceMarkup();
   const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
-    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21', 'sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor'];
-  assert.equal(buttons.length, 25);
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21', 'sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon'];
+  assert.equal(buttons.length, 26);
   assert.deepEqual(buttons.map(item => item.pack), expected, '22 anciens choix préservés, ajout Sony rack seulement à la fin');
   assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
-  const rack = buttons[buttons.length - 3];
+  const rack = buttons[buttons.length - 4];
   assert.equal(rack.attributes.id, 'crt-pack-sonyrack', 'bouton rack identifiable sans modifier les anciens IDs');
   assert.equal(rack.label.split('<small>')[0].trim(), 'Sony BVM — rack fourni');
   const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);

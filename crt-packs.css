@@ -975,18 +975,34 @@
 #crtphototally[data-signal="standby"]{background:#b83235}
 
 /* Bandeau derrière les fentes du seul cadre RGB, sans agir sur la vidéo. */
-#crtrgblight{display:none;position:absolute;left:7.569%;top:1.294%;width:85.007%;height:3.142%;pointer-events:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);background-size:300% 100%;animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite}
+#crtrgblight,#crtrgblightbottom{display:none;position:absolute;left:7.569%;top:1.294%;width:85.007%;height:3.142%;pointer-events:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);background-size:300% 100%;animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite}
 #crtframe.crt-pack-sonyrackrgb #crtrgblight,
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight{display:block}
+#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight,
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight{display:block}
 #crtphotoimg{position:relative}
 #crtphototally{z-index:2}
-#crtrgblight[data-mode="off"]{visibility:hidden}
-#crtrgblight[data-mode="pulse"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-pulse 1.6s ease-in-out infinite}
-#crtrgblight[data-mode="strobe"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-strobe .5s steps(1) infinite}
-#crtrgblight[data-mode="hue"]{background:linear-gradient(90deg,magenta,blue,cyan);background-size:100% 100%;animation:crt-rgb-hue var(--rgb-speed,6s) linear infinite}
-#crtrgblight[data-mode="solid"]{background:var(--rgb-color,#fff);animation:none}
+#crtrgblight[data-mode="off"],#crtrgblightbottom[data-mode="off"]{visibility:hidden}
+#crtrgblight[data-mode="pulse"],#crtrgblightbottom[data-mode="pulse"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-pulse 1.6s ease-in-out infinite}
+#crtrgblight[data-mode="strobe"],#crtrgblightbottom[data-mode="strobe"]{animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite,crt-rgb-strobe .5s steps(1) infinite}
+#crtrgblight[data-mode="hue"],#crtrgblightbottom[data-mode="hue"]{background:linear-gradient(90deg,magenta,blue,cyan);background-size:100% 100%;animation:crt-rgb-hue var(--rgb-speed,6s) linear infinite}
+#crtrgblight[data-mode="solid"],#crtrgblightbottom[data-mode="solid"]{background:var(--rgb-color,#fff);animation:none}
 @keyframes crt-rgb-slide{to{background-position:300% 0}}
 @keyframes crt-rgb-pulse{0%,100%{opacity:.15}50%{opacity:1}}
 @keyframes crt-rgb-strobe{0%,49%{opacity:1}50%,100%{opacity:.05}}
 @keyframes crt-rgb-hue{to{filter:hue-rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#crtrgblight{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#crtrgblight,#crtrgblightbottom{animation:none!important}}
+
+/* Le verre noir reste derrière la vidéo et masque le décor autour du signal. */
+#crtroomglass{position:absolute;background:#000;pointer-events:none}
+#crtroomglass[hidden]{display:none}
+/* Salon adapté de la photo fournie, derrière le rack et le tube. */
+.pl[data-crt-view="sonyrackrgbsalon"]:not(.guide-active){background:#57554f url('assets/crt-overlays/bvm-rgb-salon/salon-photo-v2.jpg') center / cover no-repeat}
+/* Lumière RGB derrière les aérations et ombres du meuble sur le salon. */
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight{top:1.425662%;height:3.462322%}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware{box-shadow:0 14px 24px rgba(0,0,0,.50),18px 24px 46px rgba(0,0,0,.42)}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware::after{content:"";position:absolute;left:-2%;right:-4%;top:100%;height:1.8%;background:rgba(0,0,0,.42);filter:blur(12px);transform:skewX(-12deg);pointer-events:none}
+
+/* Le bandeau inférieur partage les mêmes modes et couleurs que le supérieur. */
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblightbottom{display:block;top:97.148676%;height:2.566192%}
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight[data-mode="off"],
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblightbottom[data-mode="off"]{visibility:visible;background:#080809;animation:none}
