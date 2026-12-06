@@ -88,7 +88,7 @@ test('PVM bois : clipping du masque projeté y compris underscan ; OFF retrouve 
 
 test('PVM bois : 23 cadres et sept clés du profil restent inchangés ; deux packs seulement ont un insert', () => {
   const c = library();
-  assert.equal(c.catalog.length, 24); assert.equal(c.normalize(null).pack, 'legacy');
+  assert.equal(c.catalog.length, 25); assert.equal(c.normalize(null).pack, 'legacy');
   assert.deepEqual(Object.keys(c.normalize({pack:'pvmwood', bezelMask:true})).sort(), ['input','intensity','mask','mode','pack','pitch','tone']);
   for (const p of c.catalog.filter(p => !['broadcast21','pvmwood'].includes(p.id)))
     assert.equal(c.photoMaskRect(p.id, 'wide', 1920, 1080), null, p.id);

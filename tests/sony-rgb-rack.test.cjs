@@ -12,6 +12,8 @@ const packs = window.CrtPacks;
 test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni', () => {
   const info = packs.photoInfo('sonyrackrgb');
   const original = packs.photoInfo('sonyrack');
+  assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbcolor').name, 'BVM rgb rack color');
+  assert.equal(packs.photoInfo('sonyrackrgbcolor').src, info.src);
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgb').name, 'Sony BVM RGB rack');
   assert.match(original.src, /rack\.png$/);
   assert.notEqual(info.src, original.src);

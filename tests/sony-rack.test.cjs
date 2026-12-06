@@ -110,10 +110,10 @@ test('Sony rack : 16 boutons, quatre molettes et afficheur de réglages, actions
 
 test('Sony rack : les treize photos gardent leur ratio natif en contain maximal centré sur cinq tailles', () => {
   const c = library(), photos = Array.from(c.catalog).filter(item => c.photoPack(item.id));
-  assert.equal(photos.length, 14); assert.equal(photos[photos.length - 2].id, 'sonyrack'); assert.equal(photos[photos.length - 1].id, 'sonyrackrgb');
+  assert.equal(photos.length, 15); assert.equal(photos[photos.length - 3].id, 'sonyrack'); assert.equal(photos[photos.length - 2].id, 'sonyrackrgb'); assert.equal(photos[photos.length - 1].id, 'sonyrackrgbcolor');
   for (const pack of photos) {
     const info = c.photoInfo(pack.id), bytes = fs.readFileSync(path.join(root, info.src));
-    if (pack.id === 'sonyrackrgb') {
+    if (pack.id === 'sonyrackrgb' || pack.id === 'sonyrackrgbcolor') {
       assert.match(bytes.toString(), /viewBox="0 240 687 541"/);
     } else {
       assert.equal(bytes.readUInt32BE(16), info.width, pack.id + ' largeur native du fichier');

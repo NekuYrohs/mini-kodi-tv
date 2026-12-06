@@ -14,7 +14,8 @@ function fixture(options = {}) {
   const handlers = {};
   const doc = {hidden:false, getElementById:id=>nodes[id]||null, querySelectorAll:()=>[],
     addEventListener:(name,fn)=>{handlers[name]=fn}};
-  let available = true, saved = null, stopped = 0, closed = 0, requests = 0, raf;
+  let available = true, saved = null, stopped = 0, closed = 0, requests = 0, raf, pack = 'sonyrackrgb';
+  const storage = {'mkt.rgbRack': options.saved || {}};
   const track = {stop(){stopped++}};
   const stream = {getTracks:()=>[track],getAudioTracks:()=>[track]};
   let resolveMic, rejectMic;
@@ -28,10 +29,10 @@ function fixture(options = {}) {
   const window = {navigator:{mediaDevices:{getUserMedia:()=>{requests++;return request}}}, AudioContext:Audio,
     requestAnimationFrame:fn=>{raf=fn;return 1}, cancelAnimationFrame(){},addEventListener(){}};
   vm.runInNewContext(script,{window,Promise,Uint8Array});
-  const api = window.CrtRgb.create({doc, load:()=>options.saved||{},save:(key,value)=>{saved={key,value}},
-    selected:()=>true,available:()=>available});
+  const api = window.CrtRgb.create({doc, load:key=>storage[key]||{},save:(key,value)=>{storage[key]=value;saved={key,value}},
+    pack:()=>pack,selected:()=>true,available:()=>available});
   return {api,nodes,doc,handlers,track,stream,resolveMic,rejectMic,
-    setAvailable(v){available=v},stats:()=>({stopped,closed,saved,requests}),tick(){raf(100)}};
+    setAvailable(v){available=v},setPack(v){pack=v},stats:()=>({stopped,closed,saved,requests}),tick(){raf(100)}};
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -80,4 +81,20 @@ test('RGB micro : passage en arrière-plan arrête la capture', async () => {
   const f=fixture();f.api.select('mode','mic');f.resolveMic(f.stream);await flush();
   f.doc.hidden=true;f.handlers.visibilitychange();
   assert.equal(f.stats().stopped,1);
+});
+
+test('RGB : préférences distinctes entre les deux cadres et arrêt du micro au changement', async () => {
+  const f=fixture();
+  f.api.select('color','red');
+  f.setPack('sonyrackrgbcolor');f.api.sync();
+  assert.equal(f.nodes.crtrgblight.attrs['data-mode'],'slide');
+  f.api.select('color','blue');
+  assert.equal(f.stats().saved.key,'mkt.rgbRackColor');
+  f.api.select('mode','mic');f.resolveMic(f.stream);await flush();
+  f.setPack('sonyrackrgb');f.api.sync();
+  assert.equal(f.stats().stopped,1);
+  assert.equal(f.nodes.crtrgblight.attrs['data-mode'],'solid');
+  assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#ff3030');
+  f.setPack('sonyrackrgbcolor');f.api.sync();
+  assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#3988ff');
 });

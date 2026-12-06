@@ -4,14 +4,19 @@
   var modes = ['off','slide','pulse','strobe','hue','solid'];
   var colors = {red:'#ff3030',green:'#28ef72',blue:'#3988ff',purple:'#c550ff',white:'#ffffff'};
   function create(host) {
-    var doc=host.doc, saved=host.load('mkt.rgbRack',{})||{};
-    var config={mode:modes.indexOf(saved.mode)>=0?saved.mode:'slide',
-      color:Object.prototype.hasOwnProperty.call(colors,saved.color)?saved.color:'white',
-      speed:Math.max(1,Math.min(20,Math.round(Number(saved.speed)||6)))};
+    var doc=host.doc, currentPack=host.pack&&host.pack()||'sonyrackrgb';
+    function key(){return currentPack==='sonyrackrgbcolor'?'mkt.rgbRackColor':'mkt.rgbRack'}
+    function readConfig(){
+      var saved=host.load(key(),{})||{};
+      return {mode:modes.indexOf(saved.mode)>=0?saved.mode:'slide',
+        color:Object.prototype.hasOwnProperty.call(colors,saved.color)?saved.color:'white',
+        speed:Math.max(1,Math.min(20,Math.round(Number(saved.speed)||6)))};
+    }
+    var config=readConfig();
     var mode=config.mode, status='', stream=null, context=null, source=null, analyser=null, frame=null, ticket=0, pending=false;
     function node(id){return doc.getElementById(id)}
     function all(selector){return Array.prototype.slice.call(doc.querySelectorAll(selector))}
-    function save(){host.save('mkt.rgbRack',{mode:config.mode,color:config.color,speed:config.speed})}
+    function save(){host.save(key(),{mode:config.mode,color:config.color,speed:config.speed})}
     function render(){
       var light=node('crtrgblight'),group=node('crtrgbcontrols'),out=node('crtrgbstatus'),speed=node('crtrgbspeed');
       if(group)group.hidden=!host.selected();
@@ -32,6 +37,8 @@
       if(mode==='mic')mode=config.mode;
     }
     function sync(){
+      var next=host.pack&&host.pack();
+      if(next&&next!==currentPack){stop();currentPack=next;config=readConfig();mode=config.mode;status=''}
       if((!host.available()||doc.hidden)&& (mode==='mic'||pending)){stop();status='Micro arrêté.'}
       render();
     }

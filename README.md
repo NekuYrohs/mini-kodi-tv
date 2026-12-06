@@ -88,7 +88,13 @@ Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome or
 
 <!-- coderabbit-ai-generated-section:v1:1aaabe9ab2454e1bc4382d82965530019acb70e9725d055e5b5c30ae20a0d80b -->
 
-Le menu **Packs écran** propose 24 choix, dont 14 cadres image, notamment **Sony BVM — rack fourni** et **Sony BVM RGB rack**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7cad9314e99408683d61a5c4e38f3428c806d489b4fcee3b9008af05744cf96f -->
+
+Le menu **Packs écran** propose 25 choix, dont 15 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** et **BVM rgb rack color**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -194,7 +200,15 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 **Sony BVM RGB rack** reprend la façade de `monitor_rgb (1).html`, avec une bande inférieure agrandie et un logo SONY vectoriel. Dans **Packs écran → Bandeau RGB**, choisir éteint, défilement, pulsation, stroboscope, cycle de teinte ou couleur fixe ; les boutons de vitesse règlent le cycle de 1 à 20 secondes. Les préférences du bandeau sont indépendantes des réglages d’image.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a49a1b2f035d293d31264f4388b2a75662e6b37397e8037f1bd37ae1ed5c366e -->
+
+**BVM rgb rack color** est un choix supplémentaire avec les mêmes commandes et des préférences distinctes. Le HTML fourni pour ce choix étant identique au précédent, les deux façades ont la même apparence initiale.
+
 **Micro** demande l’autorisation du navigateur et anime le bandeau selon le son ambiant. Il fonctionne sur un appareil compatible, en HTTPS ou sur localhost. La capture est locale, activée uniquement par ce bouton, et s’arrête en changeant de mode ou de cadre, en fermant le lecteur, en ouvrant le guide ou en quittant l’onglet. Le micro ne se réactive pas automatiquement. La vidéo conserve son format et ses réglages ; les 14 touches, quatre molettes et l’afficheur pilotent les fonctions simulées du lecteur.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
