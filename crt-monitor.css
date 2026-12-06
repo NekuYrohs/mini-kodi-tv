@@ -240,3 +240,25 @@
 #crtmonitormask { position:absolute; z-index:6; pointer-events:none; overflow:hidden; }
 #crtmonitormask[hidden] { display:none!important; }
 #crtmonitormask img { display:block; width:100%; height:100%; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+#crtmonitormask > [hidden] { display:none!important; }
+/* The spread covers the glass outside the 16:9 aperture. The photo's
+   original glass polygon clips it so no graphite covers the chassis. */
+#crtmonitormask .crt-monitor-mask-aperture { display:none; }
+@supports (clip-path:inset(0)) or (-webkit-clip-path:inset(0)) {
+  #crtmonitormask .crt-monitor-mask-aperture {
+    display:block;
+    position:absolute;
+    box-shadow:0 0 0 1px var(--mask-edge,#60646a), 0 0 0 4px var(--mask-bevel,#363a40), 0 0 0 100vmax var(--mask-fill,#24272b);
+  }
+}
+
+/* Charcoal for broadcast housings, neutral greys for the studio and lounge. */
+#crtmonitormask[data-mask-pack="pvmwood"],
+#crtmonitormask[data-mask-pack="pvmwooddark"] { --mask-fill:#191917; --mask-bevel:#292824; --mask-edge:#48463f; }
+#crtmonitormask[data-mask-pack="pvm20"],
+#crtmonitormask[data-mask-pack="pvmphoto20"] { --mask-fill:#323537; --mask-bevel:#42474a; --mask-edge:#656c70; }
+#crtmonitormask[data-mask-pack="pvm2950"],
+#crtmonitormask[data-mask-pack="pvm2950ears"] { --mask-fill:#232628; --mask-bevel:#313638; --mask-edge:#52585a; }
+#crtmonitormask[data-mask-pack="bvm20"],
+#crtmonitormask[data-mask-pack="bvm20f1"] { --mask-fill:#202325; --mask-bevel:#2d3033; --mask-edge:#50565b; }
+#crtmonitormask[data-mask-pack="kv29"] { --mask-fill:#252728; --mask-bevel:#343637; --mask-edge:#555858; }

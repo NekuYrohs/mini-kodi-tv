@@ -3311,7 +3311,7 @@ function studioOutput(f, key) {
 
 test('CRT Studio : HTML expose vingt-trois choix et trois ranges/outputs/knobs ; les anciennes fixtures restent à sept', () => {
   const choices = Array.from(html.matchAll(/<button\b[^>]*data-crt-pack="([^"]+)"/g), m => m[1]);
-  assert.equal(choices.length, 26); assert.equal(new Set(choices).size, 26);
+  assert.equal(choices.length, 25); assert.equal(new Set(choices).size, 25);
   for (const pack of ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29'])
     assert.ok(choices.includes(pack), pack);
   assert.equal((html.match(/\bid="crtstudiopanel"/g) || []).length, 1);
@@ -3338,7 +3338,7 @@ test('CRT Studio : sélectionner les nouveaux modèles charge les défauts 4:3 s
     chooseCrt(f, pack);
     assert.deepEqual(plain(f.app.CRT.state()), { pack, mode: 'classic', intensity, pitch, mask: 'aperture', input: 'SDI 1', tone: true });
     assert.equal(f.nodes.crtmodelabel.textContent, '4:3'); assert.match(f.nodes.crtstatus.textContent, /4:3/);
-    assert.match(f.nodes.crtstatus.textContent, /authenti|origine|original/i);
+    assert.match(f.nodes.crtstatus.textContent, pack === 'kv29' ? /inspiration KV-29X5/ : /authenti|origine|original/i);
     assert.equal(crtButton(f, 'mode', 'wide').disabled, false); assert.equal(crtButton(f, 'mode', 'classic').disabled, false);
     assertSamePlayback(f, before, pack);
   }
@@ -3375,7 +3375,7 @@ test('CRT Studio : KV simule une fenêtre arrondie sans warp et restaure exactem
   const f = studioFixture({ bvm: false }), native = { ...CRT_NATIVE, borderRadius: '11px 17px / 7px 9px' };
   Object.assign(f.video.style, native); f.app.play('b', true); const before = playbackSnapshot(f);
   f.app.CRT.set('pack', 'kv29'); const curvedRadius = f.video.style.borderRadius;
-  assert.notEqual(curvedRadius, native.borderRadius); assert.notEqual(curvedRadius, '3px');
+  assert.equal(curvedRadius, '0'); assert.match(f.video.style.clipPath, /^polygon\(/);
   assert.equal(f.video.style.transform, native.transform); assert.equal(f.video.style.objectFit, 'contain');
   for (const target of ['off', 'legacy']) {
     f.app.CRT.set('pack', target); assertNativeCrt(f, native, target);
@@ -3657,11 +3657,11 @@ function realPhotoChoiceMarkup() {
 test('CRT Catalogue 23 : vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
   const buttons = realPhotoChoiceMarkup();
   const expected = ['legacy', 'off', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
-    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21', 'sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon'];
-  assert.equal(buttons.length, 26);
+    'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', ...CRT_NEW_PHOTO_CHOICES, 'broadcast21', 'sonyrack', 'sonyrackrgbcolor', 'sonyrackrgbsalon'];
+  assert.equal(buttons.length, 25);
   assert.deepEqual(buttons.map(item => item.pack), expected, '22 anciens choix préservés, ajout Sony rack seulement à la fin');
   assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
-  const rack = buttons[buttons.length - 4];
+  const rack = buttons.find(item => item.pack === 'sonyrack');
   assert.equal(rack.attributes.id, 'crt-pack-sonyrack', 'bouton rack identifiable sans modifier les anciens IDs');
   assert.equal(rack.label.split('<small>')[0].trim(), 'Sony BVM — rack fourni');
   const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);

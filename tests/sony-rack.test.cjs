@@ -108,17 +108,20 @@ test('Sony rack : 16 boutons, quatre molettes et afficheur de réglages, actions
   assert.ok(!hotspots.some(h => ['aperture', 'volume'].includes(h.key) || h.action === 'mask'));
 });
 
-test('Sony rack : les treize photos gardent leur ratio natif en contain maximal centré sur cinq tailles', () => {
+test('Sony rack : les photos gardent leur ratio natif en contain centré sur cinq tailles', () => {
   const c = library(), photos = Array.from(c.catalog).filter(item => c.photoPack(item.id));
-  assert.equal(photos.length, 16); assert.deepEqual(photos.slice(-4).map(p => p.id), ['sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon']);
+  assert.equal(photos.length, 16); assert.deepEqual(photos.slice(-3).map(p => p.id), ['sonyrack', 'sonyrackrgbcolor', 'sonyrackrgbsalon']);
   for (const pack of photos) {
     const info = c.photoInfo(pack.id), bytes = fs.readFileSync(path.join(root, info.src));
-    if (['sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon'].includes(pack.id)) {
+    if (pack.id === 'kv29') {
+      assert.match(bytes.toString(), /viewBox="0 0 1280 1000"/);
+    } else if (['sonyrackrgbcolor', 'sonyrackrgbsalon'].includes(pack.id)) {
       assert.match(bytes.toString(), pack.id === 'sonyrackrgbsalon' ? /viewBox="0 265 687 491"/ : /viewBox="0 240 687 541"/);
     } else {
       assert.equal(bytes.readUInt32BE(16), info.width, pack.id + ' largeur native du fichier');
       assert.equal(bytes.readUInt32BE(20), info.height, pack.id + ' hauteur native du fichier');
     }
+    if (pack.id === 'broadcast21') continue; // Le calage du studio est couvert dans broadcast21.test.cjs.
     for (const [width, height] of VIEWPORTS) {
       const actual = c.photoRect(pack.id, width, height), expected = nativeCanvas(info, width, height);
       if (pack.id === 'sonyrackrgbsalon') {

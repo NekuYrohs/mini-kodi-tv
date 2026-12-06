@@ -1,6 +1,12 @@
 # Insert noir 16:9 — Sony PVM sur table en bois
 
-Ce masque complète le pack `pvmwood`, sans modifier la photographie Sony, son décor en bois ou son pupitre. Le PNG de lecture `mask-16x9.png` est un calque RGBA local de 1920×1080, chargé seulement lorsque son interrupteur **MASQUE · ON** est actif. Le maître IA `generated-master.png` est archivé à l’identique et n’est pas chargé par le lecteur.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d57c773a57a0fa0b48c47eb4374f531e3225eeb280052dfbc188914f3de2706 -->
+
+Le PNG RGBA `mask-16x9.png` (1920×1080) et le maître `generated-master.png` documentent la première livraison de l’insert. Le rendu actuel dessine le biseau en CSS, à partir du même trou 16:9. La photo Sony, son décor en bois et son pupitre sont conservés.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Création et ajustement
 

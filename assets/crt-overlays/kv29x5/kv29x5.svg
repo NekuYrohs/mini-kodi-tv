@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1000" viewBox="0 0 1280 1000">
+  <title>Façade originale inspirée du Sony Trinitron KV-29X5</title>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#6a6b6b"/><stop offset=".12" stop-color="#464849"/>
+      <stop offset=".54" stop-color="#333638"/><stop offset=".9" stop-color="#292b2c"/><stop offset="1" stop-color="#141618"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0.16" y2="1">
+      <stop stop-color="#474b4d"/><stop offset=".14" stop-color="#252729"/>
+      <stop offset=".87" stop-color="#202224"/><stop offset="1" stop-color="#505354"/>
+    </linearGradient>
+    <linearGradient id="flap" x2="0" y2="1">
+      <stop stop-color="#393b3c"/><stop offset="1" stop-color="#212325"/>
+    </linearGradient>
+    <linearGradient id="trim">
+      <stop stop-color="#17191a"/><stop offset=".46" stop-color="#111314"/><stop offset="1" stop-color="#343638"/>
+    </linearGradient>
+    <pattern id="perforation" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#282b2d"/>
+      <circle cx="1.5" cy="1.5" r="1.05" fill="#0b0d0f"/>
+      <circle cx="4.5" cy="4.5" r=".93" fill="#0b0d0f"/>
+      <path d="M.5 2.9h1.8m1.4 3h1.8" stroke="#454748" stroke-width=".55"/>
+    </pattern>
+    <radialGradient id="shadow">
+      <stop stop-color="#070809" stop-opacity=".87"/><stop offset="1" stop-color="#070809" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="640" cy="909" rx="572" ry="61" fill="url(#shadow)"/>
+  <path d="M241 876h797l-24 32H270z" fill="#131517" stroke="#323333" stroke-width="3"/>
+  <!-- A single even-odd cutout leaves the curved glass transparent. -->
+  <path fill="url(#shell)" fill-rule="evenodd" stroke="#1c1e20" stroke-width="4"
+    d="M151 74Q640 37 1129 74Q1180 77 1184 130L1181 806Q1178 850 1138 861Q640 890 142 861Q102 850 99 806L96 130Q100 77 151 74Z
+       M640 142L886 144 1019 152 1041 159 1049 169 1053 199 1054 310 1054 600 1051 718 1045 741 1034 749 989 755 823 761 640 763 457 761 291 755 246 749 235 741 229 718 226 600 226 310 227 199 231 169 239 159 261 152 394 144Z"/>
+  <path d="M132 106Q640 67 1148 106" fill="none" stroke="#999a98" stroke-opacity=".43" stroke-width="2"/>
+  <path d="M142 847Q640 878 1138 847" fill="none" stroke="#6c6e6c" stroke-opacity=".68" stroke-width="2"/>
+  <path d="M133 133Q159 119 189 119L187 820Q155 819 136 801Z" fill="url(#perforation)" stroke="#242627" stroke-width="3"/>
+  <path d="M1091 119Q1121 119 1147 133L1144 801Q1125 819 1093 820Z" fill="url(#perforation)" stroke="#242627" stroke-width="3"/>
+  <path fill="url(#rim)" fill-rule="evenodd"
+    d="M204 129Q640 86 1076 129Q1090 134 1089 156L1088 762Q1088 782 1065 787Q640 818 215 787Q192 782 192 762L191 156Q190 134 204 129Z
+       M640 142L886 144 1019 152 1041 159 1049 169 1053 199 1054 310 1054 600 1051 718 1045 741 1034 749 989 755 823 761 640 763 457 761 291 755 246 749 235 741 229 718 226 600 226 310 227 199 231 169 239 159 261 152 394 144Z"/>
+  <path d="M209 143Q640 103 1071 143" fill="none" stroke="#454748" stroke-width="2"/>
+  <text x="210" y="121" fill="#b7b9b7" font-family="sans-serif" font-size="10" letter-spacing="1.4">TRINITRON</text>
+  <text x="640" y="798" fill="#d2d4d2" font-family="Georgia,serif" font-size="19" font-weight="bold" text-anchor="middle" letter-spacing="2">SONY</text>
+  <rect x="481" y="815" width="318" height="36" rx="8" fill="url(#flap)" stroke="#151719" stroke-width="2"/>
+  <path d="M499 820h282" stroke="#545657" stroke-width="1.2"/>
+  <circle cx="527" cy="834" r="7" fill="url(#trim)" stroke="#535557"/>
+  <circle cx="551" cy="833" r="2.6" fill="#4b9c68"/>
+  <path d="M588 828h37v10h-37zm47 0h37v10h-37zm47 0h37v10h-37zm47 0h37v10h-37z" fill="#282b2c" stroke="#505253" stroke-width=".8"/>
+  <g fill="#a4a6a5" font-family="sans-serif" text-anchor="middle" font-size="5.5" letter-spacing=".35">
+    <text x="606" y="846">FORMAT</text><text x="653" y="846">MASQUE</text><text x="700" y="846">IMAGE</text><text x="747" y="846">ENTRÉE</text>
+  </g>
+</svg>

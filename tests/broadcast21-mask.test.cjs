@@ -31,6 +31,7 @@ test('Masque 21 : métadonnées embarquées correspondant au fichier de géomét
   const c = library(), info = c.photoInfo('broadcast21').bezelMask;
   const g = JSON.parse(read('mask-geometry.json'));
   assert.equal(info.src, 'assets/crt-overlays/sony-broadcast21-user/mask-16x9.png');
+  assert.equal(info.render, 'css');
   assert.deepEqual(plain(info.aperturePixels), g.aperturePixels);
   assert.deepEqual(plain(info.aperturePathPixels), g.aperturePathPixels);
   const [x,y,w,h] = info.aperturePixels;
@@ -52,7 +53,7 @@ test('Masque 21 : contient 4:3 ou 16:9 dans le trou, sur sept tailles et sans to
       assert.ok(r.left>=0 && r.top>=0 && r.left+r.width<=w+.001 && r.top+r.height<=h+.001);
     }
   }
-  for (const p of c.catalog.filter(p => !['broadcast21','pvmwood'].includes(p.id))) assert.equal(c.photoMaskRect(p.id,'wide',1920,1080),null,p.id);
+  for (const p of c.catalog.filter(p => !c.bezelInfo(p.id))) assert.equal(c.photoMaskRect(p.id,'wide',1920,1080),null,p.id);
 });
 test('Masque 21 : clipping projeté au trou y compris underscan, OFF retrouve le verre original', () => {
   const c = library(), info = c.photoInfo('broadcast21');

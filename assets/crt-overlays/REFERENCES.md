@@ -11,7 +11,13 @@ Aucune illustration, logo, preset ou shader de ces dépôts n’a été copié o
 
 Le [dépôt Sony-Trinitron-PVM-BVM-Shader-Presets de Michael Prince Sharpe](https://github.com/Michael-Prince-Sharpe/Sony-Trinitron-PVM-BVM-Shader-Presets), fourni par l’utilisateur, a été consulté. Son README décrit des presets RetroArch et indique avoir retiré certaines courbures et irrégularités de grille. Le [preset PVM/BVM générique](https://raw.githubusercontent.com/Michael-Prince-Sharpe/Sony-Trinitron-PVM-BVM-Shader-Presets/main/crt-guest-advanced-trinitron%28PVM-BVM%29.slangp) référence `crt-guest-advanced-hd.slangp` avec deux paramètres. Aucun fichier `.slangp`, shader, illustration ou code de ce projet n’est importé dans Mini Kodi TV.
 
-Les nouveaux BVM-20F1E, PVM-20L5 et KV-29 sont des châssis originaux CSS/SVG inspirés des descriptions de l’utilisateur et du premier cadre du portail. Les photographies consultées par recherche sont conservées uniquement comme références de travail hors dépôt ; aucune photo n’est publiée. Les poignées SVG sont dessinées pour ce portail. Le panneau à trois potentiomètres du PVM et la forme du KV-29 sont des interprétations stylisées, pas des répliques documentées d’un modèle ou d’une variante exacte.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2e1d4937dc306a2a3dd126a5c536b5f9ce541a225242a3027d29e86693ba18a9 -->
+
+Les châssis BVM-20F1E et PVM-20L5 sont des dessins CSS/SVG adaptés au portail. La version actuelle du KV-29 prend le [manuel Sony KV-29X5 (FE-1)](https://archive.org/details/kv-29-x-5x-fe-1), couverture et vue des commandes, comme référence visuelle. La façade du portail est un nouveau SVG ; aucun scan ni photo du manuel n’est incorporé.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Les mentions 800–1000 TVL décrivent l’inspiration souhaitée, pas une résolution ou une mesure obtenue. Les lignes sont espacées en pixels CSS. Le rendu de verre convexe du KV-29 repose sur la silhouette arrondie, le vignettage et les reflets : il ne déforme pas géométriquement la vidéo et n’utilise pas de shader de courbure.
 
