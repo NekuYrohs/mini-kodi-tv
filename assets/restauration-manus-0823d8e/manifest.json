@@ -1,0 +1,362 @@
+{
+  "sourceArchive": "mini-kodi-tv-packs-broadcast.zip",
+  "sourceArchiveSha256": "aeac10941861dd0c8957227e133a064bbd044e157842ccebecf22b73bd5be53f",
+  "sourceCommit": "0823d8e58804d82e61d91e0718623b3b36ea7089",
+  "baseCommit": "127ae11ca447e9deae055fb0412819920e53aec5",
+  "scope": "assets/ uniquement ; aucun changement HTML/CSS/JS runtime ni suppression",
+  "assetCount": 55,
+  "byteCount": 29671982,
+  "unchangedCount": 54,
+  "restoredCount": 1,
+  "addedCount": 0,
+  "files": [
+    {
+      "path": "assets/crt-overlays/README.md",
+      "bytes": 1965,
+      "sha256": "3b0764d40b460d4108e7ffd2c175ce932b3cafc9b4888ddd7617c8edede4f9e1",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/REFERENCES.md",
+      "bytes": 7495,
+      "sha256": "d412621bded1c5b67dabacfdfbb0594ef378d2e615b4578ceae31f4cfd9fdc73",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/build-textures.py",
+      "bytes": 2320,
+      "sha256": "cf0fb8b084dd9ca257911a22b2251b6f5950f449b8f461b915425deb34e20faa",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/bvm20f1-generated/README.md",
+      "bytes": 1772,
+      "sha256": "c120d5d02443f43ddf0c62a012a7d56ad38bea8f1451beb834afae93a050bdbd",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/bvm20f1-generated/bvm20f1.png",
+      "bytes": 1650573,
+      "sha256": "d6d7202d494d33ddf078714414ba8ac603cd2132b08798df5447cdadda665594",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/bvm20f1-generated/geometry.json",
+      "bytes": 3054,
+      "sha256": "178f4b7a07fcaef9bfd1c4a67ceb27c354249ad443c081913c580b9599c3e86c",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/bvm24-metal.png",
+      "bytes": 1563,
+      "sha256": "a98f3502e37c09b3136a1d4715f6e1c0913d1e0168db500b34b4fe8551261390",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/bvm32-metal.png",
+      "bytes": 1504,
+      "sha256": "d18dfecf1cf10ed8ebed7908d571415c9a56d16f9ac48085cdeb9608cef8c9fe",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/megaview-metal.png",
+      "bytes": 1603,
+      "sha256": "dab196d324b05aba7f0c1ca6ba828e8f948b92f3e788a1010329bdfc1601f31f",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/pvmwood-black-mask/README.md",
+      "bytes": 2796,
+      "sha256": "3793c875c813a268443e60ac79a4e2af7b85a46c858150673625299ac0a3774b",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/pvmwood-black-mask/generated-master.png",
+      "bytes": 2373301,
+      "sha256": "2588d58db64fd2629ff8e9e22026553cb95da768b15bbe402fc373ca1455df56",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/pvmwood-black-mask/geometry.json",
+      "bytes": 35480,
+      "sha256": "37cc5837d8ea120d4279603aaa2b8e9c6174d58a139298d6c4cc79019bcbd20a",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/pvmwood-black-mask/mask-16x9.png",
+      "bytes": 310515,
+      "sha256": "943412e8aabe8bc5c8424aff51168a74958acf197b8b1eef0a9570fd89ac457d",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/regie-metal.png",
+      "bytes": 1663,
+      "sha256": "efb0871a050957372b8adb81526f6406a8b40dc83642fde7903389f54cd76387",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/README.md",
+      "bytes": 9152,
+      "sha256": "9e56cc17d35a3ccb35675924f90e4eb91e5655e23d01dd452fb345445733b5e0",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/broadcast21.png",
+      "bytes": 1277464,
+      "sha256": "11ebc42004de2558ca0b5cfa8cf2de3516746c4220e4b5b5b06283dbb9833e3f",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/geometry.json",
+      "bytes": 18263,
+      "sha256": "42da5dfc62e29f746f139da1394bb16f545a419eb84016ed426a9c94eacf290d",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/mask-16x9.png",
+      "bytes": 88281,
+      "sha256": "d5df1ed3a573bc037440f42f9cf033d7c549fb356cd49623882a0fec98c912ee",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/mask-geometry.json",
+      "bytes": 11259,
+      "sha256": "4e2deea32359c8b3fd5c44fef2494f5015c0ac608a8be31f042e51e5101b26cc",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/original.png",
+      "bytes": 1427756,
+      "sha256": "23ac9673f01917c576e5c5e990bc5fd9025e7ffd7d9e93c03db6fa8d656d87a8",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-broadcast21-user/validation.json",
+      "bytes": 3536,
+      "sha256": "0b9c0fd3cd6e10fefd1154d17bf8420b6f3e35799da62528d30bc22e17fefe8d",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/README.md",
+      "bytes": 2792,
+      "sha256": "dd4bb7b973b777f722a02cc0f62e7cd164672fe2035229e6a8b317293143fbb9",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Slimframe.cfg",
+      "bytes": 118,
+      "sha256": "a6bbd12f494132d0e6f5d4fe1ea8ce7f2274b0121d7e8a7254dc86b4378565aa",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Slimframe.png",
+      "bytes": 800559,
+      "sha256": "d45f2d5cd09d0b99edec6c726aa0994d5a4e3ea22729170f839d27755aa27aea",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Standard.cfg",
+      "bytes": 117,
+      "sha256": "0f0ac1a974c63860dc5bde0081171a26ddee63c0a3b83e24705bc81247bf2d33",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_Overlay_Standard.png",
+      "bytes": 843343,
+      "sha256": "f05c0d7b57fc50d10495b8ce928d7c2acf97da3d2e5fae67bf893e2ff0dc86d3",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/Sony-BVM-1310_RetroArch_Overlay_Reloaded_v11.zip",
+      "bytes": 3041146,
+      "sha256": "720136260ecc6493e47a9cfa0dfed6c3ed527c2335e38adba104640d9c895d0a",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-bvm1310/crt-guest-advanced-trinitron.PVM-BVM.slangp",
+      "bytes": 101,
+      "sha256": "f67f70d0f5c30082f95cfbb66b1d782f50eb237de2e99472fca1295a98b374a6",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/README.md",
+      "bytes": 3381,
+      "sha256": "28d5185226f6ff88de1826b1a3e1625b5884d9061fcea8b44ee15ce0d2e77272",
+      "action": "restaure"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/geometry.json",
+      "bytes": 16111,
+      "sha256": "a8ccaff8cf1364bf97b35edd9a42fcacc98999e7ce797453e26e4a61852016c2",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/original.jpg",
+      "bytes": 197620,
+      "sha256": "9f4d6133f83adfdde7c4730e0545b809e50467eeae20a7115111d733ca4828c7",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/rack.png",
+      "bytes": 601865,
+      "sha256": "35098e6a371e1d872f97ea159c51ce3c4251c1b053cb69e524813a74fc575298",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/validation.json",
+      "bytes": 15991,
+      "sha256": "741a57b941efc5cad6690acf6d2783ccd7fd680af5d5419d1c97fffe8dde902b",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/README.md",
+      "bytes": 5045,
+      "sha256": "00f9cad4bef28ac4531928213772fe18ab692d6272eeb7e33545fb8b2e232318",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/bvm20mask.png",
+      "bytes": 218634,
+      "sha256": "e63322f9ef83502c4f5d9786830d7717422d9f68c4440051bfd4c1dcbdd596a0",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/manifest.json",
+      "bytes": 29662,
+      "sha256": "7fe863b6524101cf4d9d34e18eced5f6cb4f60ccf3c9d29096f9c4ed4d73abbd",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/nesretro.png",
+      "bytes": 3127090,
+      "sha256": "6ec82331badd200900bec644f039ea9579c81ca8cfb6150f08df0ac6bb2b6244",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/BVM20MASKF.png",
+      "bytes": 218634,
+      "sha256": "e63322f9ef83502c4f5d9786830d7717422d9f68c4440051bfd4c1dcbdd596a0",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/Nintendo_Entertainment_System_v1.2(1).jpg",
+      "bytes": 980824,
+      "sha256": "52b86e530081e9732e897d8d9ab527532813742fa5139626de3aa2dd3e87861c",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/Nintendo_Entertainment_System_v1.2.jpg",
+      "bytes": 980824,
+      "sha256": "52b86e530081e9732e897d8d9ab527532813742fa5139626de3aa2dd3e87861c",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/SonyPVM-2950QM_Front-1920x1613.jpg",
+      "bytes": 418330,
+      "sha256": "852b17053cb032e64909db08855656320642ccf1b800268c9637ca9798af6eef",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/SonyPVM-2950QM_Front_Ears_B-1920x1198.jpg",
+      "bytes": 354546,
+      "sha256": "7da6fc4fc05d89519ccde24d75a5ee5821f0fad17a2e46320012a4030053b699",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/Sony_PVM20_front-1920x1867.jpg",
+      "bytes": 415661,
+      "sha256": "4f44cc1581514a8214819e1eac8a35270275f5b2452ce84ae5e241cb9bbb346a",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/a03f70c4605193460dcac0e8e9cb24be9f208b70-308001.jpeg",
+      "bytes": 20622,
+      "sha256": "94987a627c5a5e41969f81110a03b1b19e2f0af37e4e431ebb133fb3d06135f2",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/fd99ecf62844fb9fe9de506a4052b07e38c4432b-99187474sony-bvm-a20f1u-20-hd-broadcast-video-monitor-ebay.jpg",
+      "bytes": 39162,
+      "sha256": "5b6733b871e8a962fcf670d52d28e60c5ced58a01e88ea815c324b98ed259615",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/image.jpg",
+      "bytes": 387422,
+      "sha256": "e2e183f2c14334c5629fd66a40ab46ef2b51774c5e80dafc113d3641842942b4",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/o223c_sonycrt.jpg",
+      "bytes": 411767,
+      "sha256": "8ee0bc9fc74d98140a755ef4f4ef3830c2c52034040c440cf269f2fbdfdf3dee",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/originals/undefined-Imgur.jpg",
+      "bytes": 318062,
+      "sha256": "62829f3596a1b74bd81af0f6f40caf9a55f65a2ac6682429e2f2ed3896d73b18",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvm2950.png",
+      "bytes": 1538846,
+      "sha256": "579c419f4363cf9eb73400080c5b6397796f5f1abaee8dbd0a5e0fad8a085806",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvm2950ears.png",
+      "bytes": 1394237,
+      "sha256": "c78489ba435e63f4d0136bce4601d86ab804bbadb3e352f2f320801d5ba852a3",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvmneutral.png",
+      "bytes": 2128550,
+      "sha256": "2563ab3e1de693d5811b047547434680717e61dddaac647a2900ce9279551605",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvmphoto20.png",
+      "bytes": 1325081,
+      "sha256": "f856a632ceaf957554926c9d42fe46ee77696304817b0cd01706c15297bc5be5",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvmwood.png",
+      "bytes": 1455136,
+      "sha256": "3d6230e40e7b7887295aa1b957be787cd0cb50b561f2a4b81677002693766dd7",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/pvmwooddark.png",
+      "bytes": 1143502,
+      "sha256": "556d13bb4459d3382965abff69d5262417364867fa4adc3f57d4de2c736c88d1",
+      "action": "identique"
+    },
+    {
+      "path": "assets/crt-overlays/sony-user-20261204/validation.json",
+      "bytes": 5886,
+      "sha256": "f469362dc9c4ccb12f747d250fc8a5ceab9eeb15d213af7c702c14ebcf068fbe",
+      "action": "identique"
+    }
+  ],
+  "preservedAdditionalAssets": [
+    {
+      "path": "assets/crt-overlays/bvm-rgb-salon/reference-salon.jpg",
+      "sha256": "d785c10796abf6bf11f45fae850a4a7c4ca264b0fd99e6a905ae15f34e8d74a8"
+    },
+    {
+      "path": "assets/crt-overlays/bvm-rgb-salon/salon-photo-v2.jpg",
+      "sha256": "20af46ee195329dd19e836580c2ff900dfdcabe7800d9227145e9775bf923a54"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/monitor-rgb-controls.svg",
+      "sha256": "c4a9d715e2aedecc30afe80736231ccfbe4ada7defcddcb5982de6ad85832a23"
+    },
+    {
+      "path": "assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg",
+      "sha256": "5e26f462680cb779a06d6b0b4e140c2a1b6b5ecd45fd8a280ab944e1d1aaf7dc"
+    }
+  ]
+}

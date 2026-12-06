@@ -2,35 +2,7 @@
 
 Ce cadre correspond au JPEG `1796444295039.jpg` fourni par l’utilisateur. Il est ajouté au catalogue sous `sonyrack`, sans remplacer les 22 choix antérieurs. Le modèle exact n’est pas certifié d’après l’inscription de faible résolution ; le nom du catalogue reste **Sony BVM — rack fourni**.
 
-`original.jpg` est une copie identique du fichier fourni. `rack.png` est un dérivé RGBA de mêmes dimensions **1376×768**. Les pixels RGB du JPEG décodé sont tous conservés ; seule la couche alpha est ajoutée. Le damier imprimé est retiré dans l’ouverture vidéo, autour du rack et dans huit évents, par segmentation de régions bornées.
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:a93353e7eef82cc0c99851868eb4417c68692a24d922278f3365109ee7cbb576 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:1ee0f7e89c0c4bd7865d6c0a98df4279b4061d6f103397c63c1008a44bb45059 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d1bb4e266f338d0f0029adaea3f00afc1ee4e47e9740ed598962cbea975ebd1b -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:e0e96657c3a6320b89d688e6d74ce90bf6d0f513776bdd0ff7a8bc0908e9223b -->
-
-Le pack distinct **Sony BVM RGB rack** utilise `monitor-rgb-controls.svg`, adapté du HTML fourni, et un bandeau RGB commandé séparément. Le pack `sonyrack` décrit ici continue d’utiliser le PNG.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-`geometry.json` documente le contour de 35 points et les commandes ; `validation.json` consigne les empreintes, la conservation des RGB et l’absence de damier résiduel dans les régions extraites.
+`original.jpg` est une copie identique du fichier fourni. `rack.png` est un dérivé RGBA de mêmes dimensions **1376×768**. Les pixels RGB du JPEG décodé sont tous conservés ; seule la couche alpha est ajoutée. Le damier imprimé est retiré dans l’ouverture vidéo, autour du rack et dans huit évents, par segmentation de régions bornées. Le cadre, les vis, les inscriptions, les commandes et la couleur de la photo ne sont ni redessinés ni générés. `geometry.json` documente le contour de 35 points et les commandes ; `validation.json` consigne les empreintes, la conservation des RGB et l’absence de damier résiduel dans les régions extraites.
 
 ## Affichage et réglages
 
