@@ -41,8 +41,8 @@ test('le module expose vingt-trois packs distincts et conserve legacy comme pré
     ? crt.catalog.map(item => typeof item === 'string' ? item : item.id)
     : Object.keys(crt.catalog || {});
   assert.deepEqual(Array.from(catalogIds).slice(0, 22), expected, 'les 22 choix historiques restent exactement dans leur ordre');
-  assert.deepEqual(Array.from(catalogIds).slice(22), ['sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor'], 'Sony rack est ajouté seulement à la fin');
-  assert.equal(catalogIds.length, 25, 'les 22 choix antérieurs et le rack fourni');
+  assert.deepEqual(Array.from(catalogIds).slice(22), ['sonyrack', 'sonyrackrgb', 'sonyrackrgbcolor', 'sonyrackrgbsalon'], 'Sony rack est ajouté seulement à la fin');
+  assert.equal(catalogIds.length, 26, 'les 22 choix antérieurs et le rack fourni');
   assert.equal(new Set(catalogIds).size, catalogIds.length, 'identifiants uniques');
   assert.equal(crt.normalize(null).pack, 'legacy', 'le pack historique reste le défaut');
 });
@@ -119,7 +119,7 @@ test('le catalogue de styles CRT ne dépend pas de WebGL et évite les filtres e
 test('les trois moniteurs 4:3 complètent le catalogue et studio ne pollue jamais normalize', () => {
   const crt = loadCrtPacks();
   const ids = crt.catalog.map(item => typeof item === 'string' ? item : item.id);
-  assert.equal(ids.length, 25);
+  assert.equal(ids.length, 26);
   for (const pack of ['bvm20', 'pvm20', 'kv29']) {
     assert.ok(ids.includes(pack), pack);
     for (const mode of ['wide', 'classic']) {
@@ -307,7 +307,7 @@ test('extension photo : neuf identifiants historiques uniques, treize photos au 
   assert.deepEqual(ids.slice(0, 12), [...ORIGINAL_CRT_PACKS, ...PHOTO_PACKS], 'ordre et présence des douze anciens choix');
   assert.deepEqual(ids.slice(12, 21).sort(), [...NEW_PHOTO_PACKS].sort());
   assert.equal(new Set(NEW_PHOTO_PACKS).size, 9);
-  assert.equal(crt.catalog.filter(item => crt.photoPack(item.id)).length, 15);
+  assert.equal(crt.catalog.filter(item => crt.photoPack(item.id)).length, 16);
   for (const pack of NEW_PHOTO_PACKS) {
     assert.equal(crt.photoPack(pack), true, pack);
     assert.equal(ids.filter(id => id === pack).length, 1, pack + ' unique');

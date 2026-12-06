@@ -5,7 +5,7 @@
   var colors = {red:'#ff3030',orange:'#ff8a24',yellow:'#ffed36',green:'#28ef72',cyan:'#22e7ed',blue:'#3988ff',purple:'#c550ff',white:'#ffffff'};
   function create(host) {
     var doc=host.doc, currentPack=host.pack&&host.pack()||'sonyrackrgb';
-    function key(){return currentPack==='sonyrackrgbcolor'?'mkt.rgbRackColor':'mkt.rgbRack'}
+    function key(){return currentPack==='sonyrackrgbsalon'?'mkt.rgbRackSalon':currentPack==='sonyrackrgbcolor'?'mkt.rgbRackColor':'mkt.rgbRack'}
     function readConfig(){
       var saved=host.load(key(),{})||{};
       return {mode:modes.indexOf(saved.mode)>=0?saved.mode:'slide',

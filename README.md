@@ -92,7 +92,13 @@ Le fichier `sony-bvm-overlay.html` conserve séparément l’aperçu autonome or
 
 <!-- coderabbit-ai-generated-section:v1:7cad9314e99408683d61a5c4e38f3428c806d489b4fcee3b9008af05744cf96f -->
 
-Le menu **Packs écran** propose 25 choix, dont 15 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** et **BVM rgb rack color**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c908cec12271b4a05d3966b2ba5c1a022b382e949678b548a408658170ee9963 -->
+
+Le menu **Packs écran** propose 26 choix, dont 16 cadres image, notamment **Sony BVM — rack fourni**, **Sony BVM RGB rack** **BVM rgb rack color** et **BVM RGB rack salon**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -234,7 +240,13 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:185556a0bdae18be82f20832fa20e4f930c66832ccf6f173887f1a9e8e5b2efe -->
 
-**BVM rgb rack color** associe une façade noire à un meuble rack, avec le témoin central élargi, une prise casque dessinée à gauche et le pupitre BKM. La prise est décorative : elle ne modifie pas la sortie audio de l’appareil. Les 14 touches, cinq molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent leurs rôles. Les aérations du haut et du bas sont éclairées par deux bandeaux synchronisés. Dans **Image · B**, choisir RGB, pulsation, stroboscope, cycle, micro, extinction ou une couleur fixe (rouge, orange, jaune, vert, cyan, bleu, violet, blanc), et régler la vitesse. La molette **Aperture** applique une accentuation numérique des contours ; sa valeur est mémorisée pour ce cadre. Le salon 1920 × 1080 est composé à partir de la référence 1376 × 768, avec des ombres autour du meuble. Le verre a une diagonale apparente de 32 pouces sur une dalle 55 pouces au format 16:9, si le navigateur occupe toute la dalle et sans surbalayage. Sur d’autres formats ou tailles physiques, cette mesure ne peut pas être garantie.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:109116b1f895b099eb29a2a8b26d8291373d64591a8859c9047cdbc6c12d772b -->
+
+**BVM RGB rack salon** associe une façade noire à un meuble rack, avec le témoin central élargi, une prise casque dessinée à gauche et le pupitre BKM. La prise est décorative : elle ne modifie pas la sortie audio de l’appareil. Les 14 touches, cinq molettes et l’afficheur pilotent les fonctions simulées du lecteur ; leurs infobulles indiquent leurs rôles. Les aérations du haut et du bas sont éclairées par deux bandeaux synchronisés. Dans **Image · B**, choisir RGB, pulsation, stroboscope, cycle, micro, extinction ou une couleur fixe (rouge, orange, jaune, vert, cyan, bleu, violet, blanc), et régler la vitesse. La molette **Aperture** applique une accentuation numérique des contours ; sa valeur est mémorisée pour ce cadre. Le salon 1920 × 1080 est composé à partir de la référence 1376 × 768, avec des ombres autour du meuble. Le verre a une diagonale apparente de 32 pouces sur une dalle 55 pouces au format 16:9, si le navigateur occupe toute la dalle et sans surbalayage. Sur d’autres formats ou tailles physiques, cette mesure ne peut pas être garantie.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -260,7 +272,13 @@ Le contrôle `controle-pvmwood-masque-chromium.json` inclus dans le ZIP a réuss
 
 <!-- coderabbit-ai-generated-section:v1:4f31e3ece300d3ba39c8f8dcdce15d0fc5a42f49ab92a48cc3087abf5f1c68c6 -->
 
-Sur ce rack, les réglages d’image sont accessibles par les molettes du BKM, son afficheur et **Image · B**.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09f67a805ae8d0f845e02a1ac6c4845a5effdb46b07488ba40388e35e323def9 -->
+
+Le choix **BVM rgb rack color** conserve la façade et les réglages existants. Le nouveau **BVM RGB rack salon** dispose de préférences RGB et de réglages d’image séparés, accessibles par les molettes du BKM, son afficheur et **Image · B**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

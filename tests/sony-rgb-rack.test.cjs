@@ -13,7 +13,10 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
   const info = packs.photoInfo('sonyrackrgb');
   const original = packs.photoInfo('sonyrack');
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbcolor').name, 'BVM rgb rack color');
-  assert.notEqual(packs.photoInfo('sonyrackrgbcolor').src, info.src);
+  assert.equal(packs.photoInfo('sonyrackrgbcolor').src, info.src);
+  assert.deepEqual(packs.photoInfo('sonyrackrgbcolor'), info);
+  assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbsalon').name, 'BVM RGB rack salon');
+  assert.notEqual(packs.photoInfo('sonyrackrgbsalon').src, info.src);
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgb').name, 'Sony BVM RGB rack');
   assert.match(original.src, /rack\.png$/);
   assert.notEqual(info.src, original.src);
@@ -39,16 +42,16 @@ test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni',
 });
 
 test('BVM salon : diagonale du tube égale à 32 pouces sur une TV 55 pouces en 16:9', () => {
-  const info = packs.photoInfo('sonyrackrgbcolor');
+  const info = packs.photoInfo('sonyrackrgbsalon');
   const [x,y,w,h] = info.opening;
   for (const [width,height] of [[1920,1080],[3840,2160],[1280,720]]) {
-    const canvas = packs.photoRect('sonyrackrgbcolor',width,height);
+    const canvas = packs.photoRect('sonyrackrgbsalon',width,height);
     const scale = canvas.width / info.width;
     const ratio = Math.hypot(w*scale,h*scale) / Math.hypot(width,height);
     assert.ok(Math.abs(ratio-32/55)<1e-10);
     assert.ok(canvas.left >= 0 && canvas.top >= 0);
     assert.ok(canvas.left+canvas.width <= width && canvas.top+canvas.height <= height);
-    const rect = packs.frameRect('sonyrackrgbcolor','wide',width,height);
+    const rect = packs.frameRect('sonyrackrgbsalon','wide',width,height);
     assert.ok(rect.left >= canvas.left+x*scale-0.001);
     assert.ok(rect.top >= canvas.top+y*scale-0.001);
   }

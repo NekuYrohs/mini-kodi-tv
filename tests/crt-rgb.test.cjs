@@ -103,3 +103,18 @@ test('RGB : préférences distinctes entre les deux cadres et arrêt du micro au
   f.setPack('sonyrackrgbcolor');f.api.sync();
   assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#3988ff');
 });
+
+test('RGB salon : ses préférences restent indépendantes du rack color existant', () => {
+  const f=fixture();
+  f.setPack('sonyrackrgbcolor'); f.api.sync(); f.api.select('color','blue');
+  assert.equal(f.stats().saved.key,'mkt.rgbRackColor');
+  f.setPack('sonyrackrgbsalon'); f.api.sync();
+  assert.equal(f.nodes.crtrgblight.attrs['data-mode'],'slide');
+  f.api.select('color','cyan');
+  assert.equal(f.stats().saved.key,'mkt.rgbRackSalon');
+  assert.equal(f.nodes.crtrgblightbottom.style['--rgb-color'],'#22e7ed');
+  f.setPack('sonyrackrgbcolor'); f.api.sync();
+  assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#3988ff');
+  f.setPack('sonyrackrgbsalon'); f.api.sync();
+  assert.equal(f.nodes.crtrgblight.style['--rgb-color'],'#22e7ed');
+});

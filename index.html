@@ -5,8 +5,8 @@
 <title>Mini Kodi TV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="crt-packs.css?v=20261206-dual-rgb">
-<link rel="stylesheet" href="crt-monitor.css?v=20261206-dual-rgb">
+<link rel="stylesheet" href="crt-packs.css?v=20261206-rgb-salon">
+<link rel="stylesheet" href="crt-monitor.css?v=20261206-rgb-salon">
 <style>
 /* Concept : une télécommande, une grille. Tuiles teintées par chaîne, le focus soulève la tuile (échelle + halo).
    Palette : encre bleutée, panneaux ardoise, un seul accent ciel ; rouge réservé au direct.
@@ -522,7 +522,8 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
 <button type="button" class="crt-choice" data-f data-crt-pack="broadcast21" aria-pressed="false">Sony Broadcast · 21″ HR Trinitron<small>PNG fourni · écran courbe · 6 molettes actives</small></button>
 <button type="button" id="crt-pack-sonyrack" class="crt-choice" data-f data-crt-pack="sonyrack" aria-pressed="false">Sony BVM — rack fourni<small>Cadre fourni · Trinitron · 4 molettes actives</small></button>
 <button type="button" id="crt-pack-sonyrackrgb" class="crt-choice" data-f data-crt-pack="sonyrackrgb" aria-pressed="false">Sony BVM RGB rack<small>Façade RGB · Trinitron · 4 molettes actives</small></button>
-<button type="button" id="crt-pack-sonyrackrgbcolor" class="crt-choice" data-f data-crt-pack="sonyrackrgbcolor" aria-pressed="false">BVM rgb rack color<small>Meuble rack · BKM · RGB</small></button>
+<button type="button" id="crt-pack-sonyrackrgbcolor" class="crt-choice" data-f data-crt-pack="sonyrackrgbcolor" aria-pressed="false">BVM rgb rack color<small>Façade RGB · couleurs et micro · 4 molettes actives</small></button>
+<button type="button" id="crt-pack-sonyrackrgbsalon" class="crt-choice" data-f data-crt-pack="sonyrackrgbsalon" aria-pressed="false">BVM RGB rack salon<small>Salon · meuble rack · BKM · deux bandeaux RGB</small></button>
 </div>
   <div class="crt-menu-group"><span class="crt-menu-label">Cadrage</span><button class="crt-control" data-f data-crt-mode="wide" aria-pressed="true">16:9 Plein Écran</button><button class="crt-control" data-f data-crt-mode="classic" aria-pressed="false">4:3 Centré · Bezel complet</button></div>
   <div class="crt-menu-group" id="crtrgbcontrols" hidden>
@@ -536,10 +537,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
     <button class="crt-control" type="button" data-f data-crt-rgb-mode="mic">Micro</button>
     <span class="crt-menu-label">Couleur fixe</span>
     <button class="crt-control" type="button" data-f data-crt-rgb-color="red">Rouge</button>
-    <button class="crt-control" type="button" data-f data-crt-rgb-color="orange">Orange</button>
-    <button class="crt-control" type="button" data-f data-crt-rgb-color="yellow">Jaune</button>
     <button class="crt-control" type="button" data-f data-crt-rgb-color="green">Vert</button>
-    <button class="crt-control" type="button" data-f data-crt-rgb-color="cyan">Cyan</button>
     <button class="crt-control" type="button" data-f data-crt-rgb-color="blue">Bleu</button>
     <button class="crt-control" type="button" data-f data-crt-rgb-color="purple">Violet</button>
     <button class="crt-control" type="button" data-f data-crt-rgb-color="white">Blanc</button>
@@ -2672,9 +2670,9 @@ https://live.streamtvt.pl/LiveAppStreamTVT/streams/853271271313930867905724.m3u8
 https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/trwamtv-live-ch1.mpd
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
-<script src="crt-rgb.js?v=20261206-dual-rgb"></script>
-<script src="crt-packs.js?v=20261206-dual-rgb"></script>
-<script src="crt-monitor.js?v=20261206-dual-rgb"></script>
+<script src="crt-rgb.js?v=20261206-rgb-salon"></script>
+<script src="crt-packs.js?v=20261206-rgb-salon"></script>
+<script src="crt-monitor.js?v=20261206-rgb-salon"></script>
 <script>
 (function(){
 'use strict';

@@ -15,7 +15,7 @@
  * power/source sont transitoires : ON / live au démarrage et à chaque pack.
  * broadcast21 ajoute aperture/volume : normalize(value, true), 11 réglages
  * persistés avec bezelMask. pvmwood ajoute seulement bezelMask (9 persistés),
- * via normalize(value, false, true). Le rack RGB color ajoute aperture seul.
+ * via normalize(value, false, true). Le rack RGB salon ajoute aperture seul.
  * Le masque n'est jamais une source média.
  * normalize(value) et filter(value) gardent leur contrat historique.
  * Aperture : convolution SVG locale légère, neutre à 0, sans boucle de rendu.
@@ -44,7 +44,7 @@
   }
   function clamp(value, min, max, fallback) { return Math.max(min, Math.min(max, finite(value, fallback))); }
   function extendedPack(p) { return p === 'broadcast21'; }
-  function apertureOnlyPack(p) { return p === 'sonyrackrgbcolor'; }
+  function apertureOnlyPack(p) { return p === 'sonyrackrgbsalon'; }
   function aperturePack(p) { return extendedPack(p) || apertureOnlyPack(p); }
   function maskedPack(p) { return p === 'broadcast21' || p === 'pvmwood'; }
   function numberKey(k, extended, apertureOnly) { return own(NUMBERS, k) && (extended || (apertureOnly && k === 'aperture') || EXTRAS.indexOf(k) < 0); }
@@ -315,7 +315,7 @@
     }
     function updateUI(enabled) {
       var controls = ownControls(), i, el, key, a, on, label, n;
-      rgbControls.hidden = currentPack !== 'sonyrackrgbcolor';
+      rgbControls.hidden = currentPack !== 'sonyrackrgbsalon';
       if (host.syncRgb) host.syncRgb();
       for (i = 0; i < controls.length; i++) {
         el = controls[i]; el.disabled = !enabled;
@@ -483,7 +483,7 @@
       if (!el) return false;
       if (el.hasAttribute('data-crt-rgb-mode') || el.hasAttribute('data-crt-rgb-color') || el.hasAttribute('data-crt-rgb-speed')) {
         var kind = el.hasAttribute('data-crt-rgb-mode') ? 'mode' : el.hasAttribute('data-crt-rgb-color') ? 'color' : 'speed';
-        if (!el.disabled && interactive() && opened && currentPack === 'sonyrackrgbcolor' && host.setRgb) host.setRgb(kind, el.getAttribute('data-crt-rgb-' + kind));
+        if (!el.disabled && interactive() && opened && currentPack === 'sonyrackrgbsalon' && host.setRgb) host.setRgb(kind, el.getAttribute('data-crt-rgb-' + kind));
         return true;
       }
       if (!el.hasAttribute('data-crt-monitor-action')) return false;

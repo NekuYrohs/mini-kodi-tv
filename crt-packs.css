@@ -977,7 +977,8 @@
 /* Bandeau derrière les fentes du seul cadre RGB, sans agir sur la vidéo. */
 #crtrgblight,#crtrgblightbottom{display:none;position:absolute;left:7.569%;top:1.294%;width:85.007%;height:3.142%;pointer-events:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);background-size:300% 100%;animation:crt-rgb-slide var(--rgb-speed,6s) linear infinite}
 #crtframe.crt-pack-sonyrackrgb #crtrgblight,
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight{display:block}
+#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight,
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight{display:block}
 #crtphotoimg{position:relative}
 #crtphototally{z-index:2}
 #crtrgblight[data-mode="off"],#crtrgblightbottom[data-mode="off"]{visibility:hidden}
@@ -995,13 +996,13 @@
 #crtroomglass{position:absolute;background:#000;pointer-events:none}
 #crtroomglass[hidden]{display:none}
 /* Salon adapté de la photo fournie, derrière le rack et le tube. */
-.pl[data-crt-view="sonyrackrgbcolor"]:not(.guide-active){background:#57554f url('assets/crt-overlays/bvm-rgb-salon/salon-photo-v2.jpg') center / cover no-repeat}
+.pl[data-crt-view="sonyrackrgbsalon"]:not(.guide-active){background:#57554f url('assets/crt-overlays/bvm-rgb-salon/salon-photo-v2.jpg') center / cover no-repeat}
 /* Lumière RGB derrière les aérations et ombres du meuble sur le salon. */
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight{top:1.425662%;height:3.462322%}
-#crtframe.crt-pack-sonyrackrgbcolor #crtphotohardware{box-shadow:0 14px 24px rgba(0,0,0,.50),18px 24px 46px rgba(0,0,0,.42)}
-#crtframe.crt-pack-sonyrackrgbcolor #crtphotohardware::after{content:"";position:absolute;left:-2%;right:-4%;top:100%;height:1.8%;background:rgba(0,0,0,.42);filter:blur(12px);transform:skewX(-12deg);pointer-events:none}
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight{top:1.425662%;height:3.462322%}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware{box-shadow:0 14px 24px rgba(0,0,0,.50),18px 24px 46px rgba(0,0,0,.42)}
+#crtframe.crt-pack-sonyrackrgbsalon #crtphotohardware::after{content:"";position:absolute;left:-2%;right:-4%;top:100%;height:1.8%;background:rgba(0,0,0,.42);filter:blur(12px);transform:skewX(-12deg);pointer-events:none}
 
 /* Le bandeau inférieur partage les mêmes modes et couleurs que le supérieur. */
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblightbottom{display:block;top:97.148676%;height:2.566192%}
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblight[data-mode="off"],
-#crtframe.crt-pack-sonyrackrgbcolor #crtrgblightbottom[data-mode="off"]{visibility:visible;background:#080809;animation:none}
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblightbottom{display:block;top:97.148676%;height:2.566192%}
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblight[data-mode="off"],
+#crtframe.crt-pack-sonyrackrgbsalon #crtrgblightbottom[data-mode="off"]{visibility:visible;background:#080809;animation:none}
