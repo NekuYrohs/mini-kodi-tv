@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var CORES = {nestopia: 'NES · Nestopia', mgba: 'Game Boy / Color / Advance · mGBA'};
+  var GAMES = {
+    nova: {core: 'nestopia', file: 'nova.nes', label: 'Nova the Squirrel · plateforme · NES'},
+    thwaite: {core: 'nestopia', file: 'thwaite.nes', label: 'Thwaite · défense anti-missiles · NES'},
+    ucity: {core: 'mgba', file: 'ucity.gbc', label: 'µCity · construis ta ville · Game Boy Color'}
+  };
   function create(host) {
     var doc = host.doc || root.document, menu, toolbar, stage, frame = null;
     var opened = false, ownedPlayer = false, snapshot = null, previousFocus = null, timer = null;
@@ -36,6 +41,11 @@
       make('h2', '', title, 'RetroArch Web').id = 'retrotitle';
       button(head, 'close', 'Retour · Vert');
       make('p', 'retro-intro', card, 'Choisis une console, puis importe ton fichier de jeu. Le moteur RetroArch et son core sont téléchargés uniquement à ce moment-là.');
+      make('h3', '', card, 'Mes jeux · sans clé USB');
+      var shelf = make('div', 'retro-choices', card);
+      Object.keys(GAMES).forEach(function (id) { button(shelf, 'game-' + id, GAMES[id].label); });
+      var credits = make('a', '', card, 'Auteurs et licences des jeux');
+      credits.href = 'jeux/LICENCES.md'; credits.target = '_blank'; credits.rel = 'noopener';
       var choices = make('div', 'retro-choices', card);
       button(choices, 'core-nestopia', 'NES · fichier .nes');
       button(choices, 'core-mgba', 'Game Boy / Color / Advance · .gb / .gbc / .gba');
@@ -95,7 +105,7 @@
       var d = child(); if (d && !d.body.classList.contains('paused')) childClick('pause');
       return true;
     }
-    function start(core, demo) {
+    function start(core, demo, rom) {
       if (!Object.prototype.hasOwnProperty.call(CORES, core)) return false;
       if (!root.WebAssembly || !root.FileReader || !root.fetch) {
         var note = menu.querySelector('.retro-warning'); note.textContent = 'Ce navigateur ne fournit pas WebAssembly, FileReader ou fetch. RetroArch Web ne peut pas démarrer ici. Utilise un navigateur récent sur PC/Android ou un boîtier externe.'; return false;
@@ -122,11 +132,12 @@
           else if (e.key === 'Tab' || e.keyCode === 9) { consume(e); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); focus(toolbar.querySelector('[data-retro-action="play"]')); }
         }, true);
         frame.contentWindow.addEventListener('error', function () { message('Erreur du moteur. Vérifie la ROM et la compatibilité du navigateur, puis quitte si nécessaire.'); });
-        message('Importe un fichier local / USB, puis choisis Jouer. Menu : sauvegardes et états.');
+        message(rom ? 'Appuie sur Démarrer dans l’écran. Menu : sauvegardes et états.' : 'Importe un fichier local / USB, puis choisis Jouer. Menu : sauvegardes et états.');
         focus(frame);
       };
       var url = 'vendor/webretro/index.html?core=' + core + '&noautorefocus&nobundle';
-      if (demo) url += '&forcestartbutton&rom=' + encodeURIComponent(new URL('assets/retro-demo/mkt-mire.nes', root.location.href).href);
+      if (demo) rom = 'assets/retro-demo/mkt-mire.nes';
+      if (rom) url += '&forcestartbutton&rom=' + encodeURIComponent(new URL(rom, root.location.href).href);
       frame.src = url;
       timer = root.setTimeout(function () { message('Chargement lent ou navigateur incompatible. Quitter · Vert reste disponible.'); }, 30000);
       layout(); focus(toolbar.querySelector('[data-retro-action="play"]')); return true;
@@ -157,6 +168,8 @@
       if (a === 'core-nestopia') return start('nestopia');
       if (a === 'core-mgba') return start('mgba');
       if (a === 'demo') return start('nestopia', true);
+      var game = a.indexOf('game-') === 0 && GAMES[a.slice(5)];
+      if (game) return start(game.core, false, 'jeux/' + game.file);
       if (a === 'consoles') return open();
       if (!frame) return false;
       if (a === 'upload') {
