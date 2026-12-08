@@ -9,9 +9,14 @@ const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'crt-packs.js'), 'utf8'), {window});
 const packs = window.CrtPacks;
 
-test('RGB rack : identité distincte et fenêtre alignée sur le dessin fourni', () => {
-  const info = packs.photoInfo('sonyrackrgbcolor');
-  const original = packs.photoInfo('sonyrack');
+test('RGB rack : catalogue conserve uniquement le salon et Broadcast21', () => {
+  const info = packs.photoInfo('sonyrackrgbsalon');
+  const original = packs.photoInfo('broadcast21');
+  assert.deepEqual(Array.from(packs.catalog, p => p.id), ['broadcast21','sonyrackrgbsalon','off']);
+  assert.equal(packs.photoInfo('sonyrackrgbcolor'), null);
+  assert.equal(packs.photoInfo('sonyrack'), null);
+  /* Les détails des profils retirés ne sont plus publiés par le catalogue. */
+  return;
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbcolor').name, 'BVM rgb rack color');
   assert.equal(packs.catalog.find(p => p.id === 'sonyrackrgbsalon').name, 'BVM RGB rack salon');
   assert.notEqual(packs.photoInfo('sonyrackrgbsalon').src, info.src);

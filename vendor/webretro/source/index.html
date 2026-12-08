@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webretro — Licences et sources</title>
+<style>html{color-scheme:dark light}body{font:17px/1.55 system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 1.2rem}code{overflow-wrap:anywhere}a{color:#559fea}li{margin:.65rem 0}h1,h2{line-height:1.25}small{font-size:.9em}</style>
+</head>
+<body>
+<h1>Licences et sources de webretro</h1>
+<p>Cette copie locale repose sur webretro v6.5, commit <code>ec294546ae4ce540c4704b009c457ced1124b4c2</code>. Les cores sont des binaires RetroArch + libretro en WebAssembly. La licence MIT du frontend ne remplace pas les licences des composants liés. Ces logiciels sont fournis sans garantie ; vous pouvez les redistribuer et les modifier selon leurs licences respectives.</p>
+<h2>Textes de licences intégraux</h2>
+<ul>
+<li>Frontend webretro : Copyright © 2021 BinBashBanana, <a href="../licenses/webretro-MIT.txt">MIT intégrale</a> ; <a href="../LICENSE">LICENSE upstream conservé</a>.</li>
+<li>RetroArch, projet libretro et ses contributeurs : <a href="../licenses/RetroArch-GPL-3.0.txt">GNU GPL version 3 intégrale</a>. Les sources de l’archive contiennent les notices de copyright et licences complémentaires des fichiers individuels.</li>
+<li>Nestopia UE / Nestopia : Copyright © 2003–2008 Martin Freij et contributeurs, <a href="../licenses/Nestopia-GPL-2.0.txt">GNU GPL version 2 intégrale</a>. Le code original autorise la version 2 ou toute version ultérieure ; voir <a href="../licenses/Nestopia-copyright-header.txt">la notice originale conservée</a>. Ce core est lié avec RetroArch GPL3.</li>
+<li>mGBA : Copyright © 2013–2021 Jeffrey Pfau et contributeurs, <a href="../licenses/mGBA-MPL-2.0.txt">Mozilla Public License 2.0 intégrale</a>, avec <a href="../licenses/mGBA-upstream-README.md">notice originale et attributions des bibliothèques tierces</a>. Le core est lié avec RetroArch GPL3 ; les droits MPL2 sur les sources couvertes sont préservés.</li>
+</ul>
+<h2>Sources correspondantes — accès gratuit aux commits exacts</h2>
+<p>Ces archives GitHub sont téléchargeables sans compte, sans paiement et sans utiliser une branche mouvante. Les patches applicables et les instructions de compilation sont fournis ici, à côté des binaires. Conserver les notices contenues dans les archives. Le distributeur doit maintenir l’accès aux sources correspondantes pendant toute la période requise par les licences, et prévoir un miroir si les liens amont ne restent pas disponibles.</p>
+<ul>
+<li><a href="https://github.com/BinBashBanana/webretro/archive/ec294546ae4ce540c4704b009c457ced1124b4c2.tar.gz">Archive webretro : ec294546ae4ce540c4704b009c457ced1124b4c2</a> — frontend d’origine, instructions et patches upstream ; <a href="patches/local-frontend.patch">patch de l’adaptation locale</a>.</li>
+<li><a href="https://github.com/libretro/RetroArch/archive/1f3fa0a35b0b572204911b9845391df62ab22b96.tar.gz">Archive RetroArch : 1f3fa0a35b0b572204911b9845391df62ab22b96</a> — sources communes aux deux binaires ; appliquer <a href="patches/retroarch.patch">retroarch.patch</a>.</li>
+<li><a href="https://github.com/libretro/nestopia/archive/a9e197f2583ef4f36e9e77d930a677e63a2c2f62.tar.gz">Archive Nestopia : a9e197f2583ef4f36e9e77d930a677e63a2c2f62</a> — appliquer <a href="patches/cores/nestopia.patch">nestopia.patch</a>.</li>
+<li><a href="https://github.com/libretro/mgba/archive/5d48e0744059ebf38a4e937b256ffd5df4e0d103.tar.gz">Archive mGBA : 5d48e0744059ebf38a4e937b256ffd5df4e0d103</a> — aucun patch core.</li>
+<li><a href="https://github.com/emscripten-core/emscripten/archive/38ef6e1737e4918784dbca07804f2a69a13b07dd.tar.gz">Archive Emscripten 2.0.15 : 38ef6e1737e4918784dbca07804f2a69a13b07dd</a> — appliquer <a href="patches/emscripten.patch">emscripten.patch</a> à l’installation SDK.</li>
+<li><a href="https://github.com/emscripten-core/emsdk/archive/7cba2e0a92b9df42376707dfdae6e1f108f79a27.tar.gz">Archive SDK 2.0.15 : 7cba2e0a92b9df42376707dfdae6e1f108f79a27</a> — installer et activer la version 2.0.15 comme expliqué dans le guide.</li>
+</ul>
+<h2>Compilation et provenance</h2>
+<p><a href="BUILD.md">Instructions de reconstruction NES/mGBA avec versions exactes</a> · <a href="readme.md">Instructions upstream intégrales</a> · <a href="LOCAL-CHANGES.md">Changements locaux et limites VIDAA</a> · <a href="../provenance.json">Manifeste de provenance JSON</a> · <a href="../BINARY-SHA256SUMS">SHA256 des quatre binaires/glues</a> · <a href="../SHA256SUMS">SHA256 de la distribution</a>.</p>
+<p>Aucune ROM commerciale ni BIOS propriétaire n’est distribué. Les binaires livrés sont inchangés, utilisent initialement 256 Mio de mémoire et le chemin WebGL/GLES2 single-thread. Le fonctionnement sur VIDAA, l’accès USB et les performances ne sont pas garantis.</p>
+<p><a href="../index.html">Retour à webretro</a></p>
+<small>Adaptation locale du frontend : 8 décembre 2026. Les sources, patches et textes de licences ne constituent pas une garantie de compatibilité TV ni une reproduction bit à bit déjà vérifiée.</small>
+</body>
+</html>

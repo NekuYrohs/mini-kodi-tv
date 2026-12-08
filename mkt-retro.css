@@ -1,0 +1,26 @@
+/* Interface TV ; aucun canvas, Wasm ou animation chargé par ces styles. */
+.retro-menu[hidden],.retro-toolbar[hidden],.retro-stage[hidden]{display:none!important}
+.retro-menu{position:fixed;inset:0;z-index:90;background:rgba(4,8,14,.96);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;color:#ecf2fa;font-family:Arial,sans-serif}
+.retro-card{width:min(980px,94vw);max-height:92vh;overflow:auto;padding:clamp(18px,3vw,34px);border:1px solid #465b70;border-radius:14px;background:#121b27;box-shadow:0 20px 60px #0008}
+.retro-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.retro-eyebrow{color:#84dcd0;letter-spacing:.16em;font-size:12px}
+.retro-head h2{font-size:clamp(26px,3vw,40px);margin:8px 0 14px}
+.retro-intro,.retro-help p{font-size:clamp(15px,1.4vw,20px);line-height:1.5}
+.retro-choices{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.retro-button{border:1px solid #5e7488;border-radius:7px;background:#25374b;color:#fff;padding:13px 17px;font:inherit;font-size:clamp(14px,1.3vw,19px);cursor:pointer}
+.retro-button:hover{background:#354e68}
+.retro-button:focus,.retro-help a:focus{outline:3px solid #84ead8;outline-offset:3px;background:#365b72}
+.retro-help h3{font-size:22px;margin:20px 0 10px}
+.retro-help a{color:#97dce8;font-size:15px}
+.retro-warning{border-left:3px solid #d7ae67;padding-left:14px;color:#ead6ac}
+.retro-toolbar{position:fixed;left:2vw;right:2vw;top:14px;z-index:80;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border:1px solid #506178;border-radius:10px;background:rgba(10,17,26,.96);color:#fff;font-family:Arial,sans-serif}
+.retro-toolbar .retro-button{font-size:14px;padding:9px 12px}
+.retro-core{margin-right:12px;font-size:15px}
+.retro-status{flex-basis:100%;text-align:center;font-size:13px;color:#bccee0;line-height:1.4}
+.retro-stage{position:absolute;z-index:0;overflow:hidden;background:#080a0c;pointer-events:auto}
+.retro-frame{display:block;border:0;width:100%;height:100%;background:#080a0c}
+body.retro-running #vid{visibility:hidden!important}
+body.retro-running #plactions,body.retro-running #plinfo,body.retro-running #bvmosd,body.retro-running #plerr,body.retro-running #plloading,body.retro-running #crtmonitorbadge,body.retro-running #crtmonitorhotspots,body.retro-running #crtmonitorcontrols{display:none!important}
+@media(max-width:700px){.retro-menu{padding:12px}.retro-card{width:100%;padding:18px}.retro-toolbar{top:6px;padding:7px;gap:5px}.retro-toolbar .retro-button{font-size:12px;padding:7px}.retro-core{flex-basis:100%;text-align:center}.retro-help h3{font-size:19px}}
+
+body.retro-running .crt-monitor-fx{display:none!important}

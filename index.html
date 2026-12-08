@@ -5,8 +5,9 @@
 <title>Mini Kodi TV</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="crt-packs.css?v=20261206-table-nette-v1">
-<link rel="stylesheet" href="crt-monitor.css?v=20261206-masque-broadcast-v1">
+<link rel="stylesheet" href="crt-packs.css?v=20261208-deux-ecrans-v1">
+<link rel="stylesheet" href="crt-monitor.css?v=20261208-retro-v1">
+<link rel="stylesheet" href="mkt-retro.css?v=20261208-retro-v1">
 <style>
 /* Concept : une télécommande, une grille. Tuiles teintées par chaîne, le focus soulève la tuile (échelle + halo).
    Palette : encre bleutée, panneaux ardoise, un seul accent ciel ; rouge réservé au direct.
@@ -288,7 +289,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
       <button class="tab on" data-f data-go="home">Accueil</button>
       <button class="tab" data-f data-go="guide">Guide</button>
       <button class="tab" data-f data-go="settings">Réglages</button>
-      <button class="tab crt-open" data-f data-crt-open>Packs écran</button><button class="tab" data-f data-act="fs">Plein écran</button>
+      <button class="tab crt-open" data-f data-crt-open>Écrans</button><button class="tab" data-f data-retro-action="open">RetroArch · Jeux</button><button class="tab" data-f data-act="fs">Plein écran</button>
     </nav>
     <div class="clock" id="clock"></div>
   </header>
@@ -475,7 +476,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
     </aside>
   </div>
   <div class="bvm-osd" id="bvmosd" role="status" aria-live="polite" hidden><b id="bvmnumber"></b><span id="bvmchannel"></span><span class="quality-badge" id="bvmquality"></span><small id="bvmscanstate"></small></div>
-  <div class="pl-actions" id="plactions" aria-label="Commandes du lecteur" aria-hidden="true" hidden><button class="pg-btn" data-f data-player-action="guide">Guide · G</button><button class="pg-btn" data-f data-player-action="fav">Favori ★</button><button class="pg-btn" data-f data-player-action="recall">Rappel A↔B · R</button><button class="pg-btn" data-f data-bvm="enabled">BVM · ON</button><button class="pg-btn" data-f data-player-action="controls">Image · B</button><button class="pg-btn crt-open" data-f data-crt-open>Packs écran · P</button><button class="pg-btn" data-f data-player-action="back">Retour · Vert</button></div>
+  <div class="pl-actions" id="plactions" aria-label="Commandes du lecteur" aria-hidden="true" hidden><button class="pg-btn" data-f data-player-action="guide">Guide · G</button><button class="pg-btn" data-f data-player-action="fav">Favori ★</button><button class="pg-btn" data-f data-player-action="recall">Rappel A↔B · R</button><button class="pg-btn" data-f data-retro-action="open">RetroArch · Jeux / USB</button><button class="pg-btn" data-f data-player-action="controls">Image · B</button><button class="pg-btn crt-open" data-f data-crt-open>Écrans · P</button><button class="pg-btn" data-f data-player-action="back">Retour · Vert</button></div>
 
   <div class="pl-loading" id="plloading" role="status" aria-live="polite" hidden></div>
   <div class="pl-err" id="plerr" hidden>
@@ -493,7 +494,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
   <section class="pl-guide" id="plguide" data-player-menu role="dialog" aria-modal="true" aria-labelledby="pgtitle" aria-hidden="true" tabindex="-1" hidden>
     <div class="pg-head"><h2 id="pgtitle">Guide TV <small>Ta télévision, à ton rythme</small></h2><button class="pg-btn" data-f data-pg="close">Fermer · G / Vert</button></div>
     <div class="screen-controls pg-screens" id="pgscreens" role="group" aria-label="Profil d’écran du guide"><button class="screen-choice" data-f data-screen="desktop" aria-pressed="false">Ordinateur</button><button class="screen-choice" data-f data-screen="tablet" aria-pressed="false">Tablette</button><button class="screen-choice" data-f data-screen="phone" aria-pressed="false">Téléphone</button><button class="screen-choice" data-f data-screen="smarttv" aria-pressed="false">Smart TV</button></div>
-    <div class="pg-bvm-tools"><button class="pg-btn crt-open" data-f data-crt-open>Packs écran · P</button><button class="pg-btn" data-f data-bvm="enabled" aria-pressed="true">BVM · ON</button><button class="pg-btn" data-f data-bvm="scan" aria-pressed="false">SCANLINES · Auto SD</button><small>Qualité ? = non renseignée · N° = numéro télécommande</small></div>
+    <div class="pg-bvm-tools"><button class="pg-btn crt-open" data-f data-crt-open>Écrans · P</button><button class="pg-btn" data-f data-retro-action="open">RetroArch · Jeux / USB</button><button class="pg-btn" data-f data-bvm="scan" aria-pressed="false">SCANLINES · Auto SD</button><small>Qualité ? = non renseignée · N° = numéro télécommande</small></div>
     <div class="pg-body" id="plguidebody"></div>
     <div class="pg-footer"><p class="pg-help">Chaîne : regarder · Programme : détails · Classement sauvegardé</p><div><button class="pg-btn" data-f data-pg="pageup">Page précédente</button><button class="pg-btn" data-f data-pg="pagedown">Page suivante</button></div></div>
   </section>
@@ -501,27 +502,12 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
 <div class="toast" id="toast" hidden></div>
 <section class="crt-menu" id="crtmenu" role="dialog" data-player-menu aria-modal="true" aria-labelledby="crttitle" aria-hidden="true" tabindex="-1" hidden>
  <div class="crt-menu-card">
-  <div class="crt-menu-head"><h2 id="crttitle">Packs écran · Broadcast & Régie</h2><button class="crt-control" data-f data-crt-action="close">Fermer · Vert / Retour</button></div>
+  <div class="crt-menu-head"><h2 id="crttitle">Écrans · Broadcast & Régie</h2><button class="crt-control" data-f data-crt-action="close">Fermer · Vert / Retour</button></div>
   <p class="crt-current" id="crtcurrent"></p>
   <div class="crt-choices" id="crtchoices">
-   <button class="crt-choice" data-f data-crt-pack="legacy" aria-pressed="true">BVM original<small>Ton premier cadre et ses potentiomètres, conservés</small></button>
+   <button class="crt-choice" data-f data-crt-pack="broadcast21" aria-pressed="true">Sony Broadcast · 21″ HR Trinitron<small>Studio rétro · tube calibré 20″ sur 55″ · 6 molettes</small></button>
+   <button class="crt-choice" data-f data-crt-pack="sonyrackrgbsalon" aria-pressed="false">BVM RGB rack salon<small>Salon · meuble rack · BKM · cinq molettes · écran 687×491</small></button>
    <button class="crt-choice" data-f data-crt-pack="off" aria-pressed="false">OFF (Natif)<small>Sans cadre ni filtre CRT</small></button>
-   <button class="crt-choice" data-f data-crt-pack="bvm32" aria-pressed="false">Sony BVM-D32E1WE<small>32″ Master HD · HR Trinitron · BKM-10R</small></button>
-   <button class="crt-choice" data-f data-crt-pack="bvm24" aria-pressed="false">Sony BVM-D24E1WE<small>24″ Broadcast · HD/SD-SDI · Aperture Grille</small></button>
-   <button class="crt-choice" data-f data-crt-pack="regie" aria-pressed="false">Trimaster / JVC DT-V24G1<small>Régie 16:9 · entrées simulées · Shadow Mask</small></button>
-   <button class="crt-choice" data-f data-crt-pack="megaview" aria-pressed="false">Mitsubishi Megaview AM-4201R<small>42″ Présentation / Régie · Diamondtron</small></button>
-   <button class="crt-choice" data-f data-crt-pack="clean" aria-pressed="false">Clean Scanlines 55″ Pro<small>Sans cadre · 100 % dalle en mode 16:9</small></button>
-   <button class="crt-choice" data-f data-crt-pack="bvm20" aria-pressed="false">Sony BVM-20F1E<small>Broadcast Master · châssis rack · 25 % / 2 px</small></button>
-   <button class="crt-choice" data-f data-crt-pack="pvm20" aria-pressed="false">Sony PVM-20L5<small>Studio RGB · panneau et potentiomètres · 30 %</small></button>
-   <button class="crt-choice" data-f data-crt-pack="kv29" aria-pressed="false">Sony Trinitron KV-29<small>Salon 90s · inspiration KV-29X5 · façade interactive</small></button>
-   <button class="crt-choice" data-f data-crt-pack="bvm1310" aria-pressed="false">Sony BVM-1310 · Standard<small>Ton PNG original · Loony555 · 1920×1080</small></button>
-   <button class="crt-choice" data-f data-crt-pack="bvm1310slim" aria-pressed="false">Sony BVM-1310 · Slimframe<small>Ton PNG original · bordures haut/bas réduites</small></button>
-
-<button type="button" class="crt-choice" data-f data-crt-pack="bvm20f1" aria-pressed="false">Sony BVM-20F1E · Réalisme interactif<small>Généré · boutons et 4 molettes actifs</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvm2950" aria-pressed="false">Sony PVM-2950QM — face studio<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvm2950ears" aria-pressed="false">Sony PVM-2950QM — oreilles de rack<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmphoto20" aria-pressed="false">Sony PVM 20 — face studio<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmwooddark" aria-pressed="false">Sony PVM — photo sombre, décor conservé<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmwood" aria-pressed="false">Sony PVM — photo sur table en bois<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="nesretro" aria-pressed="false">Sony CRT — photo avec Nintendo NES<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="pvmneutral" aria-pressed="false">Sony PVM — photo neutre<small>Photo fournie · fenêtre vidéo transparente</small></button><button type="button" class="crt-choice" data-f data-crt-pack="bvm20mask" aria-pressed="false">BVM20MASKF — masque fourni<small>Masque fourni · fenêtre 16:9 · pupitre Image</small></button>
-<button type="button" class="crt-choice" data-f data-crt-pack="broadcast21" aria-pressed="false">Sony Broadcast · 21″ HR Trinitron<small>Studio rétro · tube calibré 20″ sur 55″ · 6 molettes</small></button>
-<button type="button" id="crt-pack-sonyrack" class="crt-choice" data-f data-crt-pack="sonyrack" aria-pressed="false">Sony BVM — rack fourni<small>Cadre fourni · Trinitron · 4 molettes actives</small></button>
-<button type="button" id="crt-pack-sonyrackrgbcolor" class="crt-choice" data-f data-crt-pack="sonyrackrgbcolor" aria-pressed="false">BVM rgb rack color<small>Façade RGB · couleurs et micro · 4 molettes actives</small></button>
-<button type="button" id="crt-pack-sonyrackrgbsalon" class="crt-choice" data-f data-crt-pack="sonyrackrgbsalon" aria-pressed="false">BVM RGB rack salon<small>Salon · meuble rack · BKM · deux bandeaux RGB</small></button>
 </div>
   <div class="crt-menu-group"><span class="crt-menu-label">Cadrage</span><button class="crt-control" data-f data-crt-mode="wide" aria-pressed="true">16:9 Plein Écran</button><button class="crt-control" data-f data-crt-mode="classic" aria-pressed="false">4:3 Centré · Bezel complet</button></div>
   <div class="crt-menu-group"><button type="button" class="crt-control" data-f data-crt-action="bezel" aria-pressed="false" hidden>Masque 16:9 · OFF</button></div>
@@ -545,7 +531,7 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
     <button class="crt-control" type="button" data-f data-crt-rgb-speed="1" aria-label="Ralentir le bandeau RGB">Vitesse −</button>
     <p class="crt-note" id="crtrgbstatus" role="status" aria-live="polite"></p>
   </div>
-  <div class="crt-menu-group" data-crt-photo-group hidden><span class="crt-menu-label">Commandes photo</span><p class="crt-note">Les boutons et molettes du cadre pilotent les effets du portail. Image · B ouvre le pupitre complet : POWER, mire SMPTE, Blue Only, Mono et quatre potentiomètres. Aucun changement de flux. Les inscriptions matérielles non reliées ne simulent pas des entrées vidéo réelles.</p></div>
+  <div class="crt-menu-group" data-crt-photo-group hidden><span class="crt-menu-label">Commandes photo</span><p class="crt-note">Image · B ouvre les deux pupitres : six molettes sur le Broadcast, cinq sur le salon, POWER, mire SMPTE et RetroArch · Jeux / USB. Les effets CRT restent en CSS/SVG ; les jeux utilisent un véritable moteur WebAssembly/WebGL séparé. Les inscriptions matérielles non reliées ne simulent pas des entrées vidéo réelles.</p></div>
   <div class="crt-menu-group" data-crt-bkm-group hidden><span class="crt-menu-label">Bandeau BVM-20</span><button class="crt-control" data-f data-crt-bkm-model="bkm10">Inspiration BKM-10R</button><button class="crt-control" data-f data-crt-bkm-model="bkm15">Inspiration BKM-15R</button><button class="crt-control" data-f data-crt-bkm-model="off">Sans panneau</button><p class="crt-note">Dessin original CSS/SVG. Voyants TV / radio identifiée / attente. Entrées simulées, sans changer le flux.</p></div>
   <div class="crt-menu-group"><span class="crt-menu-label">Intensité</span><button class="crt-control" data-f data-crt-action="less" aria-label="Réduire l’opacité des scanlines">− 1 %</button><output class="crt-intensity" id="crtintensity" aria-live="polite">22 %</output><button class="crt-control" data-f data-crt-action="more" aria-label="Augmenter l’opacité des scanlines">+ 1 %</button><button class="crt-control" data-f data-crt-action="pitch2" aria-pressed="false">Pas 2 px</button><button class="crt-control" data-f data-crt-action="pitch3" aria-pressed="true">Pas 3 px</button><button class="crt-control" data-f data-crt-action="mask">Grille : Trinitron</button><button class="crt-control" data-f data-crt-action="tone" aria-pressed="true">Profil couleur : ON</button></div>
   <div class="crt-menu-group" data-crt-studio-group hidden><span class="crt-menu-label">PVM Phase</span><button class="crt-control" data-f data-crt-studio-step="phase:-5" aria-label="Réduire Phase de 5 degrés">− 5°</button><output class="crt-intensity" data-crt-studio-value="phase">0°</output><button class="crt-control" data-f data-crt-studio-step="phase:5" aria-label="Augmenter Phase de 5 degrés">+ 5°</button><span class="crt-menu-label">Chroma</span><button class="crt-control" data-f data-crt-studio-step="chroma:-5" aria-label="Réduire Chroma de 5 pour cent">− 5 %</button><output class="crt-intensity" data-crt-studio-value="chroma">100 %</output><button class="crt-control" data-f data-crt-studio-step="chroma:5" aria-label="Augmenter Chroma de 5 pour cent">+ 5 %</button></div>
@@ -2670,8 +2656,9 @@ https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/tr
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script src="crt-rgb.js?v=20261206-rgb-salon"></script>
-<script src="crt-packs.js?v=20261206-rack-origine-v1"></script>
-<script src="crt-monitor.js?v=20261206-kv29-mask"></script>
+<script src="crt-packs.js?v=20261208-deux-ecrans-v1"></script>
+<script src="crt-monitor.js?v=20261208-retro-v1"></script>
+<script src="mkt-retro.js?v=20261208-retro-v1"></script>
 <script>
 (function(){
 'use strict';
@@ -2713,7 +2700,7 @@ var S={channels:[],epg:{},view:'home',cat:'Toutes',fav:load('mkt.fav',[]),cfg:lo
   guideOpen:false,guideFilter:'all',guideGroup:'',guideSearch:'',guideSort:false,guideFocus:null,guideDetailId:null,guideProgramStart:null,guideEpgMap:null,guideVideoStyle:null,screenMode:load('mkt.screen',defaultScreenMode()),channelOrder:load('mkt.order',{}),
   zapQueue:[],zapIndex:-1,zapSource:null,zapLoop:load('mkt.zapLoop',true),playbackState:'idle',streamTimer:null};
 if(!S.channelOrder||typeof S.channelOrder!=='object'||Array.isArray(S.channelOrder))S.channelOrder={};
-var CRT=null,MON=null;
+var CRT=null,MON=null,RETRO=null;
 
 function buildDemo(){
   cancelNumber();if(playerOpen())closePlayer();
@@ -2887,7 +2874,7 @@ function renderSettings(){
     +'<label for="in-xml">Guide XMLTV (facultatif)</label><input class="in" data-f id="in-xml" type="url" placeholder="https://…/guide.xml" value="'+esc(S.cfg.xml)+'">'
     +'<label for="in-px">Proxy CORS (facultatif)</label><input class="in" data-f id="in-px" type="url" placeholder="https://mon-worker.workers.dev/?url=" value="'+esc(S.cfg.proxy)+'">'
     +'<div class="btns"><button class="btn pri" data-f data-act="load">Charger les chaînes</button><button class="btn" data-f data-act="region" data-r="fr">France</button><button class="btn" data-f data-act="region" data-r="us">États-Unis</button><button class="btn" data-f data-act="region" data-r="ca">Canada</button><button class="btn" data-f data-act="region" data-r="pl">Pologne</button><button class="btn" data-f data-act="demo">Revenir à la démo</button><button class="btn" data-f data-act="unhide">Restaurer les chaînes masquées ('+S.hidden.length+')</button><button class="btn" data-f data-act="fsauto">Plein écran au lancement : '+(S.fsAuto?'oui':'non')+'</button><button class="btn" data-f data-act="zaploop">Zapping en boucle : '+(S.zapLoop?'oui':'non')+'</button></div>'
-    +'<button class="btn" data-f data-crt-open>Packs écran · Broadcast & Régie</button><button class="btn" data-f data-act="numeric">Touches numériques : '+(S.numeric?'numéro de chaîne':'anciens raccourcis 0/1/2')+'</button><p>Numéros : composer sur 750 ms, ou valider avec OK. Guide : bouton à l’écran ou G ; rappel : bouton ou R. Les numéros de la playlist ne changent pas avec le classement.</p>'
+    +'<button class="btn" data-f data-crt-open>Écrans · Broadcast & Régie</button><button class="btn" data-f data-act="numeric">Touches numériques : '+(S.numeric?'numéro de chaîne':'anciens raccourcis 0/1/2')+'</button><p>Numéros : composer sur 750 ms, ou valider avec OK. Guide : bouton à l’écran ou G ; rappel : bouton ou R. Les numéros de la playlist ne changent pas avec le classement.</p>'
     +'<p class="status'+(S.statusErr?' err':'')+'" id="st">'+esc(S.status)+'</p></section>';
 }
 function render(){
@@ -3076,6 +3063,7 @@ function attach(url){
   }else{v.src=url;go()}
 }
 function play(id,newContext){
+  if(RETRO&&RETRO.isOpen())return;
   cancelNumber();var c=byId(id);if(!c)return;
   if(S.lastChannel!==c){
     S.previousChannel=S.lastChannel&&byId(S.lastChannel.id)===S.lastChannel?S.lastChannel:null;
@@ -3090,6 +3078,7 @@ function play(id,newContext){
   S.cur=c;save('mkt.last',c.id);showPlayerActions();attach(c.url);
 }
 function closePlayer(){
+  if(RETRO)RETRO.close(false);
   if(CRT&&CRT.isOpen())CRT.close();
   hidePlayerActions(true);
   cancelNumber();closePlayerGuide(false);
@@ -3100,6 +3089,7 @@ function closePlayer(){
   if(S.dirty){S.dirty=false;if(S.view==='guide')softRender();else if(S.view==='home')render()}
 }
 function zap(d){
+  if(RETRO&&RETRO.isOpen())return;
   cancelNumber();S.zapQueue=S.zapQueue.filter(function(id){return !!byId(id)});
   var n=S.zapQueue.length;if(!n){closePlayer();return}
   var i=S.cur?S.zapQueue.indexOf(S.cur.id):-1;S.zapIndex=i;
@@ -3179,7 +3169,7 @@ function syncBvmRect(){
 function layoutBvm(){
   if(CRT&&!CRT.legacy()){
     if(!S.guideOpen&&S.bvmVideoStyle){var v=$('#vid');Object.keys(S.bvmVideoStyle).forEach(function(k){v.style[k]=S.bvmVideoStyle[k]});S.bvmVideoStyle=null}
-    syncBvmRect();if(S.guideOpen)layoutGuideVideo();else CRT.layout();return;
+    syncBvmRect();if(S.guideOpen)layoutGuideVideo();else CRT.layout();if(RETRO)RETRO.layout();return;
   }
   if(CRT)CRT.restoreGeometry();
   if(!playerOpen()){
@@ -3233,7 +3223,7 @@ function setBvmOption(key,value){
 }
 function bvmAction(action){
   if(!playerOpen())return;cancelNumber();
-  if(CRT&&!CRT.legacy()){if(action==='enabled')CRT.set('pack','legacy');else CRT.open();return}
+  if(CRT&&!CRT.legacy()){CRT.open();return}
   if(action==='enabled'){setBvmOption('enabled',!S.bvm.enabled);if(!S.bvm.enabled){S.bvmPower=true;S.bvmSource='live';applyBvm();if($('#bvmpanel').contains(document.activeElement))$('#pl').focus({preventScroll:true})}}
   else if(action==='scan'){var modes=['auto','on','off'];setBvmOption('scan',modes[(modes.indexOf(S.bvm.scan)+1)%3])}
   else if(action==='format')setBvmOption('format',S.bvm.format==='16:9'?'4:3':'16:9');
@@ -3572,6 +3562,7 @@ function playerMenu(){
 function consumeKey(e){e.preventDefault();e.stopPropagation()}
 
 document.addEventListener('keydown',function(e){
+  if(RETRO&&RETRO.handleKey(e))return;
   if(CRT&&CRT.handleKey(e))return;
   if(MON&&MON.handleKey(e)){if(playerOpen()&&!S.guideOpen&&(keyName(e)==='Tab'||/^Arrow(Left|Right|Up|Down)$/.test(keyName(e))))showPlayerActions();return}
   var k=e.keyCode,key=keyName(e),ae=document.activeElement,inField=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
@@ -3637,6 +3628,7 @@ document.addEventListener('keydown',function(e){
   if(dir){if(inField&&(dir==='left'||dir==='right'))return;e.preventDefault();move(dir)}
 },true);
 document.addEventListener('click',function(e){
+  if(RETRO&&RETRO.click(e.target))return;
   if(MON&&MON.click(e.target))return;
   if(CRT&&CRT.click(e.target))return;if(CRT&&CRT.isOpen())return;
   if($('#pl').contains(e.target))showPlayerActions();
@@ -3708,7 +3700,9 @@ window.addEventListener('pointermove',showPlayerActions);
 window.addEventListener('mouseup',function(){bvmDrag=null});
 
 if(window.CrtPacks){CRT=window.CrtPacks.create({doc:document,load:load,save:save,playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},refresh:applyBvm,cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,move:move,isBack:isBack,isGreen:isGreen,monitor:function(){return MON}})}
-if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},hasMask:function(pack){return !!window.CrtPacks.bezelInfo(pack)},getMaskInfo:function(){return window.CrtPacks.bezelInfo(CRT.state().pack)},getMaskCanvasRect:function(){return window.CrtPacks.maskCanvasRect(CRT.state().pack,window.innerWidth,window.innerHeight)},getMaskClip:function(canvas){return window.CrtPacks.maskOuterClip(CRT.state().pack,canvas,window.innerWidth,window.innerHeight)},getMaskRect:function(mode){return window.CrtPacks.photoMaskRect(CRT.state().pack,mode||CRT.state().mode,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},setRgb:function(kind,value){return CRT.rgbSet(kind,value)},syncRgb:function(){CRT.rgbSync()},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
+if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},hasMask:function(pack){return !!window.CrtPacks.bezelInfo(pack)},getMaskInfo:function(){return window.CrtPacks.bezelInfo(CRT.state().pack)},getMaskCanvasRect:function(){return window.CrtPacks.maskCanvasRect(CRT.state().pack,window.innerWidth,window.innerHeight)},getMaskClip:function(canvas){return window.CrtPacks.maskOuterClip(CRT.state().pack,canvas,window.innerWidth,window.innerHeight)},getMaskRect:function(mode){return window.CrtPacks.photoMaskRect(CRT.state().pack,mode||CRT.state().mode,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},setRgb:function(kind,value){return CRT.rgbSet(kind,value)},syncRgb:function(){CRT.rgbSync()},openRetro:function(){if(RETRO)RETRO.open()},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
+
+if(window.MktRetro){RETRO=window.MktRetro.create({doc:document,load:load,save:save,getPlayer:function(){return $('#pl')},getVideo:function(){return $('#vid')},playerOpen:playerOpen,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move,notify:toast,prepareMenu:function(){cancelNumber();hidePlayerActions(true);if(S.guideOpen)closePlayerGuide(false);if(CRT&&CRT.isOpen())CRT.close();if(MON)MON.close()},begin:function(owned){if(owned)$('#pl').hidden=false;hidePlayerActions(true);applyBvm()},end:function(owned){if(owned)$('#pl').hidden=true;applyBvm();if(!owned)showPlayerActions()}})}
 
 /* ---------- démarrage ---------- */
 applyScreenMode();

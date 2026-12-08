@@ -64,19 +64,17 @@ test('classification radio : groupe ou métadonnée, jamais une chaîne musicale
   for (const c of [null, {}, {group: 'Musique'}, {name: 'Music TV'}, {group: 'Radiotélévision'}])
     assert.equal(context.channelMediaKind(c), 'tv');
 });
-test('BKM : visibilité, un seul voyant actif et masquage dans guide/autres packs', () => {
-  const f = fixture(); f.crt.set('pack', 'bvm20');
-  assert.equal(f.nodes.crtbkmpanel.hidden, false);
-  assert.ok(f.nodes['bkm-tv-led'].classList.contains('is-on'));
-  f.set({kind: 'radio'});
-  assert.ok(f.nodes['bkm-radio-led'].classList.contains('is-on'));
-  assert.ok(!f.nodes['bkm-tv-led'].classList.contains('is-on'));
-  f.set({playback: 'error'});
-  assert.ok(f.nodes['bkm-standby-led'].classList.contains('is-on'));
-  assert.equal(f.nodes['bkm-signal-label'].textContent, 'ERREUR SIGNAL');
-  f.set({guide: true}); assert.equal(f.nodes.crtbkmpanel.hidden, true);
-  f.set({guide: false}); f.crt.set('pack', 'pvm20'); assert.equal(f.nodes.crtbkmpanel.hidden, true);
-  f.crt.set('pack', 'bvm20'); f.set({opened: false}); assert.equal(f.nodes.crtbkmpanel.hidden, true);
+test('BKM retiré : les deux écrans actifs refusent le retour aux modèles historiques', () => {
+  const f = fixture();
+  for (const pack of ['broadcast21', 'sonyrackrgbsalon']) {
+    f.crt.set('pack', pack);
+    for (const removed of ['bvm20', 'pvm20', 'legacy']) {
+      f.crt.set('pack', removed);
+      assert.equal(f.crt.state().pack, pack);
+      assert.equal(f.nodes.crtbkmpanel.hidden, true);
+      assert.equal(f.nodes.crtbkmpanel.getAttribute('data-bkm-model'), 'bkm10');
+    }
+  }
 });
 test('BKM : changements persistés sans toucher au premier BVM ni au média', () => {
   const f = fixture(); f.crt.set('pack', 'bvm20'); f.crt.setBkm('bkm15');
@@ -87,18 +85,16 @@ test('BKM : changements persistés sans toucher au premier BVM ni au média', ()
   f.crt.setBkm('off'); assert.equal(f.nodes.crtbkmpanel.hidden, true);
   assert.equal(f.saved['mkt.bvm'], undefined); assert.equal(f.video.src, 'media://unchanged');
 });
-test('BKM : actions CRT et entrée simulée sans activation cachée ou derrière le menu', () => {
-  const f = fixture(); f.crt.set('pack', 'bvm20');
+test('BKM retiré : les anciennes commandes ne modifient ni le pack ni la source', () => {
+  const f = fixture();
   const click = a => f.crt.click(f.actions.find(x => x.attrs['data-crt-bkm-action'] === a));
-  click('more'); assert.equal(f.crt.state().intensity, 26);
-  click('scan'); assert.equal(f.crt.state().intensity, 0);
-  click('scan'); assert.equal(f.crt.state().intensity, 25);
-  click('wide'); assert.equal(f.crt.state().mode, 'wide');
-  click('input-rgb'); assert.equal(f.crt.state().input, 'RGB');
-  assert.equal(f.video.src, 'media://unchanged');
-  f.crt.open(); click('more'); assert.equal(f.crt.state().intensity, 25);
-  f.crt.click(f.models[1]); assert.equal(f.crt.bkmState().model, 'bkm15');
-  f.crt.close(); f.crt.setBkm('off'); click('more'); assert.equal(f.crt.state().intensity, 25);
+  for (const pack of ['broadcast21', 'sonyrackrgbsalon', 'off']) {
+    f.crt.set('pack', pack);
+    const before = JSON.stringify(f.crt.state());
+    for (const a of ['more', 'scan', 'wide', 'classic', 'input-rgb', 'input-sdi1']) click(a);
+    assert.equal(JSON.stringify(f.crt.state()), before);
+    assert.equal(f.video.src, 'media://unchanged');
+  }
 });
 
 test('M3U : radio explicite reconnue sans ajouter de faux champ aux chaînes normales', () => {

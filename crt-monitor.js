@@ -34,8 +34,8 @@
   var KEYS = ['phase', 'chroma', 'bright', 'contrast', 'underscan', 'hv', 'blue', 'mono'];
   var EXTRAS = ['aperture', 'volume'], serial = 0;
   var NAMES = {phase: 'Phase', chroma: 'Chroma', bright: 'Luminosité', contrast: 'Contraste', aperture: 'Aperture', volume: 'Volume'};
-  var ACTIONS = ['settings', 'close', 'format', 'wide', 'classic', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-smpte', 'source-info', 'source-live', 'mask', 'reset'];
-  var LABELS = {format: 'FORMAT', wide: '16:9', classic: '4:3', scan: 'SCANLINES', underscan: 'UNDERSCAN', hv: 'H/V DELAY', blue: 'BLUE ONLY', mono: 'MONO', power: 'POWER', 'source-smpte': 'MIRE SMPTE', 'source-info': 'TV INFO · DÉMO', 'source-live': 'DIRECT', reset: 'RESET POTARS', settings: 'IMAGE · B', close: 'FERMER · VERT', mask: 'MASQUE'};
+  var ACTIONS = ['settings', 'close', 'format', 'wide', 'classic', 'scan', 'underscan', 'hv', 'blue', 'mono', 'power', 'source-smpte', 'source-info', 'source-live', 'mask', 'retro', 'reset'];
+  var LABELS = {format: 'FORMAT', wide: '16:9', classic: '4:3', scan: 'SCANLINES', underscan: 'UNDERSCAN', hv: 'H/V DELAY', blue: 'BLUE ONLY', mono: 'MONO', power: 'POWER', 'source-smpte': 'MIRE SMPTE', 'source-info': 'TV INFO · DÉMO', 'source-live': 'DIRECT', reset: 'RESET POTARS', settings: 'IMAGE · B', close: 'FERMER · VERT', mask: 'MASQUE', retro: 'RETROARCH · JEUX / USB'};
   function own(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }
   function finite(value, fallback) {
     if ((typeof value !== 'number' && typeof value !== 'string') || (typeof value === 'string' && !value.replace(/\s/g, ''))) return fallback;
@@ -264,7 +264,7 @@
       var rgbSpeed = make('output', 'crt-monitor-rgb-speed', rgbControls); attr(rgbSpeed, 'data-crt-rgb-speed-display', '');
       var rgbStatus = make('output', 'crt-monitor-rgb-status', rgbControls); attr(rgbStatus, 'data-crt-rgb-status', ''); attr(rgbStatus, 'aria-live', 'polite');
       var sources = make('div', 'crt-monitor-keyrow crt-monitor-sources', dock);
-      ['source-live', 'source-smpte', 'source-info', 'reset'].forEach(function (a) {
+      ['source-live', 'source-smpte', 'source-info', 'retro', 'reset'].forEach(function (a) {
         var el = button(a, sources); if (a === 'source-info') sourceButton = el;
       });
       status = make('output', 'crt-monitor-status', dock, 'Flèches : naviguer · ← / → : régler · Vert / Retour : fermer');
@@ -330,7 +330,7 @@
           if (contains(hotspots, el) && el.parentNode.lastChild) el.parentNode.lastChild.textContent = label;
         } else if (a) {
           on = a === 'mask' ? cfg.bezelMask === true : a === 'format' || a === 'wide' ? host.getMode() === 'wide' : a === 'classic' ? host.getMode() === 'classic' : a === 'scan' ? host.getIntensity() > 0 : a === 'settings' ? opened : a === 'power' ? cfg.power : a.indexOf('source-') === 0 ? cfg.source === a.substring(7) : FLAGS.indexOf(a) >= 0 ? cfg[a] : false;
-          if (a !== 'reset' && a !== 'close' && a !== 'settings') attr(el, 'aria-pressed', on);
+          if (a !== 'reset' && a !== 'close' && a !== 'settings' && a !== 'retro') attr(el, 'aria-pressed', on);
           el.classList.toggle('is-on', on);
           if (a === 'settings') { attr(el, 'aria-expanded', opened); attr(el, 'aria-controls', dock.id); }
           label = a === 'mask' ? 'MASQUE · ' + (cfg.bezelMask ? 'ON' : 'OFF') : a === 'power' ? 'POWER · ' + (cfg.power ? 'ON' : 'OFF') : a === 'format' ? 'FORMAT · ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : LABELS[a];
@@ -456,6 +456,7 @@
     }
     function action(a) {
       if (ACTIONS.indexOf(a) < 0 || !interactive()) return false;
+      if (a === 'retro') { if (!host.openRetro) return false; close(); host.openRetro(); return true; }
       if (a === 'mask') return maskedPack(currentPack) ? set('bezelMask', !cfg.bezelMask) : false;
       if (a === 'settings') return focus();
       if (a === 'close') { close(); return true; }

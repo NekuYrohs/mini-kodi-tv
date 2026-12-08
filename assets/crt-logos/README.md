@@ -1,0 +1,11 @@
+# Marques de l’overlay Sony BVM
+
+`sony-wordmark-commons.svg` est le fichier original non retouché téléchargé depuis [Wikimedia Commons — Sony logo.svg](https://commons.wikimedia.org/wiki/File:Sony_logo.svg), via [le SVG original](https://upload.wikimedia.org/wikipedia/commons/c/ca/Sony_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original), consultés le 8 décembre 2026. Le document source est en coordonnées `0 0 1280 225.27997`. La page attribue le wordmark à Yasuo Kuroki / Sony et la source à Sony Group Corporation. Elle indique **PD-textlogo** : domaine public au titre du droit d’auteur pour ce logo typographique, tout en signalant les **droits de marque**, qui restent applicables. L’utilisation ici sert uniquement à identifier le matériel représenté ; aucune affiliation ni approbation de Sony n’est revendiquée.
+
+Le chemin du wordmark est intégré directement dans `../crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg` : aucune dépendance réseau, image raster ou police n’est nécessaire pour SONY. Seule sa taille uniforme et sa couleur d’encre gris clair sont adaptées ; le tracé n’est pas redessiné.
+
+[Sunthar — Sony BVM-D32E1WE](https://sunthar.com/crts/sony/sony-bvm-d32e1we) confirme la famille HR Trinitron. [CRT Database — Sony BVM-D32E1WU](https://crtdatabase.com/crts/sony/sony-bvm-d32e1wu) donne les télécommandes BKM-10R / BKM-11R et des photos de référence. Ce sont des références de famille, pas une authentification du modèle de la photo fournie par l’utilisateur.
+
+Le [manuel Sony BVM-D32E1WA / D32E1WE / D32E1WU](https://archive.org/download/SonyBVMD32E1WUOperationAndMaintenanceManual/Sony%20BVM-D32E1WU---%20Operation%20and%20Maintenance%20Manual.pdf), section Operation Manual, chapitre 1, page imprimée 4, documente « Multiformat », « HR Trinitron » et le pupitre optionnel BKM-10R/11R. La page imprimée 15 identifie explicitement « BKM-10R Monitor Control Unit ». Le terme BKM-10R qualifie donc le pupitre de référence, jamais un numéro de modèle du tube. Aucun numéro BVM-D32 n’est ajouté à l’overlay, dont le modèle exact reste non certifié.
+
+SONY et Trinitron sont des marques Sony ; le statut PD-textlogo du SVG SONY ne signifie pas que ces marques sont libres de droits.

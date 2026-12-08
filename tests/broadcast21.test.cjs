@@ -18,15 +18,13 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < .0001, actual + ' != ' + expected);
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
-test('Broadcast21 : ajout unique après les 21 choix précédents, sans changement du défaut', () => {
+test('Broadcast21 : catalogue fermé, défaut Broadcast21 et OFF non-modèle', () => {
   const c = crt(), ids = Array.from(c.catalog, x => x.id);
-  assert.equal(ids.length, 25);
+  assert.deepEqual(ids, ['broadcast21','sonyrackrgbsalon','off']);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids[21], 'broadcast21');
-  assert.deepEqual(ids.slice(0, 12), ['legacy','off','bvm32','bvm24','regie','megaview','clean','bvm20','pvm20','kv29','bvm1310','bvm1310slim']);
-  assert.equal(c.normalize(null).pack, 'legacy');
+  assert.equal(c.normalize(null).pack, 'broadcast21');
   assert.equal(c.photoPack('broadcast21'), true);
-  assert.equal(c.catalog[21].defaultMode, 'classic');
+  assert.equal(c.catalog[0].defaultMode, 'classic');
   assert.deepEqual(Object.keys(c.normalize({pack:'broadcast21',aperture:42,volume:6})).sort(), ['input','intensity','mask','mode','pack','pitch','tone']);
 });
 
@@ -118,5 +116,7 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
+  assert.deepEqual(Array.from(html.matchAll(/data-crt-pack="([^"]+)"/g),m=>m[1]),['broadcast21','sonyrackrgbsalon','off']);
+  assert.match(html,/data-crt-open[^>]*>Écrans/);
   for(const f of ['crt-monitor.js','crt-monitor.css','crt-packs.js','crt-packs.css','crt-rgb.js'])assert.match(html,new RegExp(f.replace('.', '\\.')+'\\?v=[^"\\s]+'),f);
 });

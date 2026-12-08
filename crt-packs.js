@@ -1,32 +1,10 @@
-/* Mini Kodi TV — Packs additionnels, sans remplacement du BVM historique. */
+/* Mini Kodi TV — deux écrans actifs : Broadcast21 et BVM RGB rack salon, plus OFF. */
 (function (root) {
   'use strict';
   var catalog = [
-    {id:'legacy',name:'BVM original · cadre et potentiomètres',label:'Cadre BVM original',mask:'aperture',filter:''},
-    {id:'off',name:'OFF (Natif)',label:'Affichage natif',mask:'off',filter:''},
-    {id:'bvm32',name:'Sony BVM-D32E1WE · 32″ Master HD',label:'BVM-D32E1WE / HR TRINITRON',mask:'aperture',filter:'contrast(1.03) saturate(1.02)'},
-    {id:'bvm24',name:'Sony BVM-D24E1WE · 24″ Broadcast',label:'BVM-D24E1WE / HD · SD-SDI',mask:'aperture',filter:'contrast(1.02) saturate(.98)'},
-    {id:'regie',name:'Sony Trimaster / JVC DT-V24G1 · Régie',label:'TRIMASTER / DT-V24G1 · BROADCAST',mask:'shadow',filter:'contrast(1.02) saturate(1.01)'},
-    {id:'megaview',name:'Mitsubishi Megaview AM-4201R · 42″',label:'MEGAVIEW AM-4201R / DIAMONDTRON',mask:'aperture',filter:'brightness(1.04) contrast(1.04) saturate(1.04)'},
-    {id:'clean',name:'Clean Scanlines 55″ Pro · sans cadre',label:'CLEAN SCANLINES 55″ PRO',mask:'aperture',filter:''},
-    {id:'bvm20',name:'Sony BVM-20F1E · Broadcast Master',label:'SONY BVM-20F1E / HR TRINITRON',mask:'aperture',filter:'contrast(1.04) saturate(1.02)',intensity:25,pitch:2},
-    {id:'pvm20',name:'Sony PVM-20L5 · Studio RGB',label:'SONY PVM-20L5 / STUDIO RGB',mask:'aperture',filter:'contrast(1.02)',intensity:30,pitch:3},
-    {id:'kv29',name:'Sony Trinitron KV-29 · Salon 90s',label:'SONY TRINITRON / INSPIRATION KV-29X5',mask:'aperture',filter:'contrast(1.03) saturate(1.03)',intensity:25,pitch:3},
-    {id:'bvm1310',name:'Sony BVM-1310 · PNG Standard fourni',label:'SONY BVM-1310 / LOONY555 · STANDARD',mask:'aperture',filter:'',intensity:25,pitch:2},
-    {id:'bvm1310slim',name:'Sony BVM-1310 · PNG Slimframe fourni',label:'SONY BVM-1310 / LOONY555 · SLIMFRAME',mask:'aperture',filter:'',intensity:25,pitch:2},
-    {"id":"bvm20f1","name":"Sony BVM-20F1E · Réalisme interactif","label":"BVM-20F1E / HR TRINITRON · ADAPTATION","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"wide"},
-    {"id":"pvm2950","name":"Sony PVM-2950QM — face studio","label":"Sony PVM-2950QM — face studio","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"pvm2950ears","name":"Sony PVM-2950QM — oreilles de rack","label":"Sony PVM-2950QM — oreilles de rack","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"pvmphoto20","name":"Sony PVM 20 — face studio","label":"Sony PVM 20 — face studio","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"pvmwooddark","name":"Sony PVM — photo sombre, décor conservé","label":"Sony PVM — photo sombre, décor conservé","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"pvmwood","name":"Sony PVM — photo sur table en bois","label":"Sony PVM — photo sur table en bois","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"nesretro","name":"Sony CRT — photo avec Nintendo NES","label":"Sony CRT — photo avec Nintendo NES","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"pvmneutral","name":"Sony PVM — photo neutre","label":"Sony PVM — photo neutre","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"},
-    {"id":"bvm20mask","name":"BVM20MASKF — masque fourni","label":"BVM20MASKF — masque fourni","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"wide"}
-    ,{"id":"broadcast21","name":"Sony Broadcast · 21″ HR Trinitron","label":"SONY HR TRINITRON · STUDIO RÉTRO","mask":"aperture","filter":"","intensity":25,"pitch":2,"defaultMode":"classic"}
-    ,{id:'sonyrack',name:'Sony BVM — rack fourni',label:'SONY HR TRINITRON · RACK FOURNI',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'wide'}
-    ,{id:'sonyrackrgbcolor',name:'BVM rgb rack color',label:'BVM RGB RACK COLOR',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'wide'}
-    ,{id:'sonyrackrgbsalon',name:'BVM RGB rack salon',label:'BVM RGB RACK SALON',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'wide'}
+    {id:'broadcast21',name:'Sony Broadcast · 21″ HR Trinitron',label:'SONY HR TRINITRON · STUDIO RÉTRO',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'classic'},
+    {id:'sonyrackrgbsalon',name:'BVM RGB rack salon',label:'BVM RGB RACK SALON',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'wide'},
+    {id:'off',name:'OFF (Natif)',label:'Affichage natif',mask:'off',filter:''}
   ];
   function preset(id){for(var i=0;i<catalog.length;i++)if(catalog[i].id===id)return catalog[i];return catalog[0]}
   function classicPack(id){return id==='bvm20'||id==='pvm20'}
@@ -65,7 +43,7 @@
     ]}
   /* Meuble rack, prise casque décorative et pupitre BKM du HTML fourni. */
   photos.sonyrackrgbsalon={width:687,height:491,opening:[84,83,519,302],
-    src:'assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg',assetVersion:'rack-origine-v1',
+    src:'assets/crt-overlays/sony-rack-user/monitor-rgb-dual-bkm.svg',assetVersion:'rack-logos-v2',
     screenPathPixels:[[84,83],[603,83],[603,385],[84,385]],screenRadius:'0',tallyPixels:[316,41,54,4],
     hotspots:photos.sonyrackrgbcolor.hotspots.filter(function(h){return !h.key}).map(function(h){
       var out={};Object.keys(h).forEach(function(k){out[k]=h[k]});
@@ -127,6 +105,8 @@
     var aw=opening[2]*scale,ah=opening[3]*scale,pw=Math.min(aw,ah*ratio),ph=pw/ratio;
     return {left:canvas.left+opening[0]*scale+(aw-pw)/2,top:canvas.top+opening[1]*scale+(ah-ph)/2,width:pw,height:ph,border:0};
   }
+  /* Catalogue fermé : ne publier que les deux façades demandées. */
+  photos={broadcast21:photos.broadcast21,sonyrackrgbsalon:photos.sonyrackrgbsalon};
   function photoPack(id){return Object.prototype.hasOwnProperty.call(photos,id)}
   function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),info=photoInfo(pack)||{width:1920,height:1080},scale=Math.min(w/info.width,h/info.height);
     if(pack==='broadcast21'){
@@ -152,8 +132,8 @@
   }
   function clamp(value,min,max,fallback){var n=Number(value);return value!==null&&value!==undefined&&value!==''&&isFinite(n)?Math.max(min,Math.min(max,n)):fallback}
   function normalize(value){
-    var x=value&&typeof value==='object'?value:{},pack=preset(x.pack).id,p=preset(pack);
-    return {pack:pack,mode:x.mode==='classic'?'classic':'wide',intensity:Math.round(clamp(x.intensity,0,35,p.intensity||22)),pitch:clamp(x.pitch,2,3,p.pitch||3),
+    var x=value&&typeof value==='object'?value:{},requested=x.pack,pack=(requested==='broadcast21'||requested==='sonyrackrgbsalon'||requested==='off')?requested:'broadcast21',p=preset(pack);
+    return {pack:pack,mode:x.mode==='classic'?'classic':x.mode==='wide'?'wide':(p.defaultMode||'wide'),intensity:Math.round(clamp(x.intensity,0,35,p.intensity||22)),pitch:clamp(x.pitch,2,3,p.pitch||3),
       mask:['aperture','shadow','off'].indexOf(x.mask)>=0?x.mask:p.mask,input:['SDI 1','SDI 2','HDMI','RGB'].indexOf(x.input)>=0?x.input:'SDI 1',tone:x.tone!==false};
   }
   function normalizeStudio(value){var x=value&&typeof value==='object'?value:{};return {phase:Math.round(clamp(x.phase,-45,45,0)),chroma:Math.round(clamp(x.chroma,0,200,100)),bright:Math.round(clamp(x.bright,40,160,100))}}
@@ -182,7 +162,7 @@
     return area;
   }
   function create(host){
-    var doc=host.doc||root.document,cfg=normalize(host.load('mkt.crtPacks',{})),studio=normalizeStudio(host.load('mkt.crtStudio',{})),bkm=normalizeBkm(host.load('mkt.bkmPanel',{})),geometry=null,image=null,menuOpen=false,previousFocus=null,studioDrag=null;
+    var doc=host.doc||root.document,storedPacks=host.load('mkt.crtPacks',{}),cfg=normalize(storedPacks),studio=normalizeStudio(host.load('mkt.crtStudio',{})),bkm=normalizeBkm(host.load('mkt.bkmPanel',{})),geometry=null,image=null,menuOpen=false,previousFocus=null,studioDrag=null;
     var geometryKeys=['position','left','top','width','height','borderRadius','clipPath','webkitClipPath'],imageKeys=['filter','transform','visibility','objectFit'];
     var rgb=root.CrtRgb?root.CrtRgb.create({doc:doc,load:host.load,save:host.save,
       pack:function(){return rgbPack(cfg.pack)?cfg.pack:null},
@@ -190,7 +170,7 @@
       available:function(){return rgbPack(cfg.pack)&&host.playerOpen()&&!host.guideOpen()}}):null;
     function node(id){return doc.getElementById(id)}
     function all(selector,scope){return Array.prototype.slice.call((scope||doc).querySelectorAll(selector))}
-    function legacy(){return cfg.pack==='legacy'}
+    function legacy(){return false}
     function monitor(){return host.monitor?host.monitor():null}
     function copy(value){var out={};Object.keys(value).forEach(function(k){out[k]=value[k]});return out}
     function state(){return copy(cfg)}
@@ -328,7 +308,7 @@
     }
     function set(key,value){
       if(!Object.prototype.hasOwnProperty.call(cfg,key))return;
-      if(key==='pack'&&preset(value).id!==value)return;
+      if(key==='pack'&&['broadcast21','sonyrackrgbsalon','off'].indexOf(value)<0)return;
       var out=state();out[key]=value;
       if(key==='pack'&&value!==cfg.pack){if(monitor())monitor().release();restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)||photoPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode=preset(value).defaultMode||'classic'}}
       cfg=normalize(out);if(key==='pack')ensureTrinitronProfile();host.save('mkt.crtPacks',state());host.cancelNumber();host.refresh();updateUI();
@@ -388,7 +368,7 @@
     }
     if(doc.addEventListener)doc.addEventListener('mousedown',function(e){var knob=e.target&&e.target.closest&&e.target.closest('[data-crt-knob]');if(!knob||cfg.pack!=='pvm20'||!host.playerOpen()||host.guideOpen()||menuOpen)return;e.preventDefault();host.cancelNumber();var key=knob.getAttribute('data-crt-knob');studioDrag={key:key,y:e.clientY,value:studio[key]}});
     if(root.addEventListener){root.addEventListener('mousemove',function(e){if(studioDrag&&cfg.pack==='pvm20'&&host.playerOpen()&&!host.guideOpen()&&!menuOpen)setStudio(studioDrag.key,studioDrag.value+(studioDrag.y-e.clientY)*.7)});root.addEventListener('mouseup',function(){studioDrag=null});root.addEventListener('blur',function(){studioDrag=null})}
-    ensureTrinitronProfile();
+    if(!storedPacks||storedPacks.pack!==cfg.pack)host.save('mkt.crtPacks',state());
     updateUI();
     return {legacy:legacy,state:state,studioState:studioState,setStudio:setStudio,bkmState:function(){return copy(bkm)},setBkm:setBkm,set:set,layout:layout,fit:fit,apply:apply,restoreGeometry:restoreGeometry,restoreImage:restoreImage,open:open,close:close,handleKey:handleKey,click:click,isOpen:function(){return menuOpen},sync:sync,rgbSet:function(kind,value){if(!rgb||cfg.pack!=='sonyrackrgbsalon'||!host.playerOpen()||host.guideOpen())return false;host.cancelNumber();rgb.select(kind,value);return true},rgbSync:function(){if(rgb)rgb.sync()}};
   }

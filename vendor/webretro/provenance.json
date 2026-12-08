@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "distribution": "mini-kodi-tv/vendor/webretro",
+  "adaptation_date": "2026-12-08",
+  "upstream_version": "webretro 6.5",
+  "upstream_commit": "ec294546ae4ce540c4704b009c457ced1124b4c2",
+  "binary_policy": "Unmodified upstream binary/glue pairs, only Nestopia and mGBA",
+  "source_commit_evidence": "https://github.com/BinBashBanana/webretro/blob/ec294546ae4ce540c4704b009c457ced1124b4c2/source/readme.md",
+  "source_availability": "Free exact-commit archives with local patches and BUILD.md; distributor must preserve availability. No bit-identical rebuild performed.",
+  "source_archive_head_verification": {
+    "date": "2026-12-08",
+    "result": "HTTP 200 from codeload for webretro, RetroArch, Nestopia and mGBA"
+  },
+  "components": [
+    {
+      "component": "webretro frontend",
+      "repository": "https://github.com/BinBashBanana/webretro",
+      "commit": "ec294546ae4ce540c4704b009c457ced1124b4c2",
+      "archive_url": "https://github.com/BinBashBanana/webretro/archive/ec294546ae4ce540c4704b009c457ced1124b4c2.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/BinBashBanana/webretro/tar.gz/ec294546ae4ce540c4704b009c457ced1124b4c2",
+      "license": "MIT",
+      "patches": [
+        "source/patches/local-frontend.patch"
+      ]
+    },
+    {
+      "component": "RetroArch linked into both cores",
+      "repository": "https://github.com/libretro/RetroArch",
+      "commit": "1f3fa0a35b0b572204911b9845391df62ab22b96",
+      "archive_url": "https://github.com/libretro/RetroArch/archive/1f3fa0a35b0b572204911b9845391df62ab22b96.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/libretro/RetroArch/tar.gz/1f3fa0a35b0b572204911b9845391df62ab22b96",
+      "license": "GPL-3.0",
+      "patches": [
+        "source/patches/retroarch.patch"
+      ]
+    },
+    {
+      "component": "Nestopia UE core",
+      "repository": "https://github.com/libretro/nestopia",
+      "commit": "a9e197f2583ef4f36e9e77d930a677e63a2c2f62",
+      "archive_url": "https://github.com/libretro/nestopia/archive/a9e197f2583ef4f36e9e77d930a677e63a2c2f62.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/libretro/nestopia/tar.gz/a9e197f2583ef4f36e9e77d930a677e63a2c2f62",
+      "license": "GPL-2.0-or-later",
+      "patches": [
+        "source/patches/cores/nestopia.patch"
+      ]
+    },
+    {
+      "component": "mGBA core",
+      "repository": "https://github.com/libretro/mgba",
+      "commit": "5d48e0744059ebf38a4e937b256ffd5df4e0d103",
+      "archive_url": "https://github.com/libretro/mgba/archive/5d48e0744059ebf38a4e937b256ffd5df4e0d103.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/libretro/mgba/tar.gz/5d48e0744059ebf38a4e937b256ffd5df4e0d103",
+      "license": "MPL-2.0",
+      "patches": []
+    },
+    {
+      "component": "Emscripten 2.0.15 toolchain",
+      "repository": "https://github.com/emscripten-core/emscripten",
+      "commit": "38ef6e1737e4918784dbca07804f2a69a13b07dd",
+      "archive_url": "https://github.com/emscripten-core/emscripten/archive/38ef6e1737e4918784dbca07804f2a69a13b07dd.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/38ef6e1737e4918784dbca07804f2a69a13b07dd",
+      "license": "See toolchain archive notices",
+      "patches": [
+        "source/patches/emscripten.patch"
+      ]
+    },
+    {
+      "component": "emsdk 2.0.15 toolchain installer",
+      "repository": "https://github.com/emscripten-core/emsdk",
+      "commit": "7cba2e0a92b9df42376707dfdae6e1f108f79a27",
+      "archive_url": "https://github.com/emscripten-core/emsdk/archive/7cba2e0a92b9df42376707dfdae6e1f108f79a27.tar.gz",
+      "direct_archive_url": "https://codeload.github.com/emscripten-core/emsdk/tar.gz/7cba2e0a92b9df42376707dfdae6e1f108f79a27",
+      "license": "See SDK archive notices",
+      "patches": []
+    }
+  ],
+  "runtime_configuration": {
+    "installedCores": [
+      "nestopia",
+      "mgba"
+    ],
+    "queryCoreAllowlist": [
+      "nestopia",
+      "mgba"
+    ],
+    "bundleCdn": "./",
+    "bundleCdnLatest": "./",
+    "infoJsonUrl": "assets/info.json",
+    "biosCdn": "",
+    "bioses": {},
+    "bundle_included": false,
+    "required_wrapper_query": "nobundle",
+    "recommended_wrapper_query": "noautorefocus",
+    "cloud_imports": "hidden and disabled; uauth archived but not loaded",
+    "pwa_serviceworker": "disabled; files inert; launch queue disabled",
+    "commercial_roms_included": false
+  },
+  "runtime_risks": [
+    "256 MiB initial linear memory per module; up to 2 GiB growth declared",
+    "Single-thread/GLES2 WebGL does not guarantee VIDAA support",
+    "USB input works only when the TV file picker exposes the USB volume",
+    "No browser/TV execution test by vendor subtask; parent owns runtime tests",
+    "No RetroArch asset bundle shipped; graphical menus/assets/shaders may be unavailable"
+  ],
+  "binaries": [
+    {
+      "path": "cores/mgba_libretro.js",
+      "bytes": 210232,
+      "sha256": "84379e2385f93b36be9617e51467cf2e908768e9bfc2c513c6e3e93414c4e714",
+      "upstream_url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/mgba_libretro.js",
+      "canonical_upstream_sha256": "84379e2385f93b36be9617e51467cf2e908768e9bfc2c513c6e3e93414c4e714",
+      "unchanged_from_upstream": true,
+      "linked_components": [
+        "RetroArch",
+        "mGBA"
+      ]
+    },
+    {
+      "path": "cores/mgba_libretro.wasm",
+      "bytes": 2716740,
+      "sha256": "0056acaf057cdf1ee9778a300152ba722d758f3675a6a394d55d5a6665238ba5",
+      "upstream_url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/mgba_libretro.wasm",
+      "canonical_upstream_sha256": "0056acaf057cdf1ee9778a300152ba722d758f3675a6a394d55d5a6665238ba5",
+      "unchanged_from_upstream": true,
+      "linked_components": [
+        "RetroArch",
+        "mGBA"
+      ],
+      "wasm_memory": {
+        "initial_bytes": 268435456,
+        "maximum_bytes": 2147483648,
+        "shared": false,
+        "threads": "single-thread; no pthread glue"
+      }
+    },
+    {
+      "path": "cores/nestopia_libretro.js",
+      "bytes": 210404,
+      "sha256": "7a4f6f0ff8d1cd183f75eaadf182a2fc198f2bc2b7378670a34de2bea3ec27e7",
+      "upstream_url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/nestopia_libretro.js",
+      "canonical_upstream_sha256": "7a4f6f0ff8d1cd183f75eaadf182a2fc198f2bc2b7378670a34de2bea3ec27e7",
+      "unchanged_from_upstream": true,
+      "linked_components": [
+        "RetroArch",
+        "Nestopia UE"
+      ]
+    },
+    {
+      "path": "cores/nestopia_libretro.wasm",
+      "bytes": 3817357,
+      "sha256": "db44f9d7209e0ada06280ed6ae4c808d0973d661674068007b077d02d396c28e",
+      "upstream_url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/nestopia_libretro.wasm",
+      "canonical_upstream_sha256": "db44f9d7209e0ada06280ed6ae4c808d0973d661674068007b077d02d396c28e",
+      "unchanged_from_upstream": true,
+      "linked_components": [
+        "RetroArch",
+        "Nestopia UE"
+      ],
+      "wasm_memory": {
+        "initial_bytes": 268435456,
+        "maximum_bytes": 2147483648,
+        "shared": false,
+        "threads": "single-thread; no pthread glue"
+      }
+    }
+  ],
+  "binary_total_bytes": 6954733,
+  "files": [
+    {
+      "path": "BINARY-SHA256SUMS",
+      "bytes": 368,
+      "sha256": "7fe64738c64ae0f199142137fe57f241eba69ff34750fce54dd487384cb0793b",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1070,
+      "sha256": "51497184189c3cbeeb327d728b3538afbfd5244429e475141f8343d55d50c196",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/LICENSE",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/bar.png",
+      "bytes": 1727,
+      "sha256": "1c2c0d630c5137bf0b4776895b6da52fd2ef6020a39875f5a2b7a7094ec058be",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/bar.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/base.css",
+      "bytes": 14682,
+      "sha256": "9239d59e1ce963adf2e231c54c85fafd59879c56b3f026b05a0fc8bb5b021b93",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/base.css",
+        "mode": "modified frontend; local-frontend.patch"
+      }
+    },
+    {
+      "path": "assets/base.js",
+      "bytes": 94278,
+      "sha256": "ba9b103d062082b4aa7602ec8bd32ba9239c8b4909cf493c36a4441f9d4df1a4",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/base.js",
+        "mode": "modified frontend; local-frontend.patch"
+      }
+    },
+    {
+      "path": "assets/charToCodeMap.js",
+      "bytes": 4899,
+      "sha256": "fa721193004b4b03191e5daa6b980a5ae2e397818eb4bf5ed164834876198a16",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/charToCodeMap.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/controller_layout.png",
+      "bytes": 294469,
+      "sha256": "981f234d9c64977e25a37c858c24b7de83c44e83ebdb743965f9d05ed2cf2862",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/controller_layout.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/controller_layout.xcf",
+      "bytes": 892184,
+      "sha256": "6a252f4bfb8ebf63e8da535171281b4399fcf260d533b728e4ac900c0e61e7a8",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/controller_layout.xcf",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/dropbox.png",
+      "bytes": 9126,
+      "sha256": "fb543725a895395f6db63f52f7542a46940d44a1906f64439547651e8d9e5788",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/dropbox.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/googledrive.png",
+      "bytes": 16998,
+      "sha256": "3e895b20a7de25301d86bfd0dae398968d4bac3382033696cccf258a4cfb69cc",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/googledrive.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/icon102.png",
+      "bytes": 2548,
+      "sha256": "b501d917b480f121a036ba4d912f570202514ab5169464e49262e3c627da38c8",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/icon102.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/icon204.png",
+      "bytes": 3069,
+      "sha256": "813ffd65fec40f6b0c336abd7d3415e19c48227b55c918b56b55ea4ee2617d6d",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/icon204.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/iconm128.png",
+      "bytes": 2453,
+      "sha256": "bedf74aaa89156819d40ac28eb9e91b3dccb175edcb885f65b23e5d8e7367a54",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/iconm128.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/iconm256.png",
+      "bytes": 4166,
+      "sha256": "86ebf8a17e03fbb816ed0b052a3772d4ddda3c0d361cf21d949a0a1ca31a391d",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/iconm256.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/iconm512upscaledm256.png",
+      "bytes": 13737,
+      "sha256": "9fd71bdd5525c65dd2a208ac8d90f3c95f335990d8cfb1521bb20d1696ef2733",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/iconm512upscaledm256.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/icont256.png",
+      "bytes": 4611,
+      "sha256": "8f872f643d4d127c3e0f0278d48bf54f29922063b7497666d902bb6af1eb28cd",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/icont256.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/icons/onedrive.png",
+      "bytes": 7701,
+      "sha256": "e0eff53df8d17850bf8cd22e276e15e04c18b82048844904a7480e7e4e29ead7",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/icons/onedrive.png",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/info.json",
+      "bytes": 1492,
+      "sha256": "a327975a2884f8206affe22763331a0e663476530a7186fef16147addf2e6e53",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/info.json",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/jswindow.css",
+      "bytes": 1186,
+      "sha256": "64cf7f5b53bca1de9486eccef091090270b62f03146ba65c3a387e6b5116d520",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/jswindow.css",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/jswindow.js",
+      "bytes": 5647,
+      "sha256": "d49052b3e81c316b421d9264e74e53ac133a5157f6ec3e33f3be5bae373ee7e1",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/jswindow.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/md5.min.js",
+      "bytes": 3735,
+      "sha256": "775b9f320bf76606ba23031cfb2ebe017a72cd0a8626274325ce347cb7597d4b",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/md5.min.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/terminal.svg",
+      "bytes": 7531,
+      "sha256": "f77b3632bb5409f6906de8b8a981e1295f70f2a869c136a310375f8afcea35cf",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/terminal.svg",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "assets/zip-2.4.7.min.js",
+      "bytes": 83922,
+      "sha256": "a432b9519d8068eb99ffaf20cefd809589a4bc2ce5a4e1fcbaf5d6514724bb1c",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/assets/zip-2.4.7.min.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "cores/mgba_libretro.js",
+      "bytes": 210232,
+      "sha256": "84379e2385f93b36be9617e51467cf2e908768e9bfc2c513c6e3e93414c4e714",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/mgba_libretro.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "cores/mgba_libretro.wasm",
+      "bytes": 2716740,
+      "sha256": "0056acaf057cdf1ee9778a300152ba722d758f3675a6a394d55d5a6665238ba5",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/mgba_libretro.wasm",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "cores/nestopia_libretro.js",
+      "bytes": 210404,
+      "sha256": "7a4f6f0ff8d1cd183f75eaadf182a2fc198f2bc2b7378670a34de2bea3ec27e7",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/nestopia_libretro.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "cores/nestopia_libretro.wasm",
+      "bytes": 3817357,
+      "sha256": "db44f9d7209e0ada06280ed6ae4c808d0973d661674068007b077d02d396c28e",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/cores/nestopia_libretro.wasm",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "embed/embed.js",
+      "bytes": 599,
+      "sha256": "667646bf5b2de13c7e3497c89b59f92b7de9f9f76d34626e9a203e70a4e930dc",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/embed/embed.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "index.html",
+      "bytes": 14436,
+      "sha256": "3a3a4b75fb25bcc8a343884732426d074feb1f34c209a221af2abb76f7c74617",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/index.html",
+        "mode": "modified frontend; local-frontend.patch"
+      }
+    },
+    {
+      "path": "info/changelog.html",
+      "bytes": 2363,
+      "sha256": "29dd36f75b0fa0ab3d99d03868b3ff7003d6dc8d3ff7b6ef1316e0f66164a103",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/info/changelog.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "info/cookiepolicy.html",
+      "bytes": 4292,
+      "sha256": "cb1f942a30ecf335b69e202b5d394615e46b523ca89dc08bddfe31abeb2d4d2f",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/info/cookiepolicy.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "info/index.html",
+      "bytes": 2566,
+      "sha256": "e1962ac0b7f1acbd8956c7658d782aa5267561862c4707af6c0a7f1dd616e597",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/info/index.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "info/privacy.html",
+      "bytes": 4766,
+      "sha256": "18ebbef4ceba122e8cc7da851a38f9a18cd882e9422671414a27805bb0fa6ba6",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/info/privacy.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "info/tos.html",
+      "bytes": 3842,
+      "sha256": "fa639c5e3bc5d74a550b9666d3ddbe0b5803c8c40243d675be964a3e3b2f8d60",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/info/tos.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "licenses/Nestopia-GPL-2.0.txt",
+      "bytes": 15122,
+      "sha256": "df84246204e3c54cd24aebbc23714235f5fc41d754d53b65444a2afbf070130f",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/libretro/nestopia/a9e197f2583ef4f36e9e77d930a677e63a2c2f62/COPYING",
+        "mode": "verbatim upstream text"
+      }
+    },
+    {
+      "path": "licenses/Nestopia-copyright-header.txt",
+      "bytes": 1041,
+      "sha256": "a8ce3eae6165b975cd77dcd6b236cea099cc6752a9a9fdcc8a3606454d350265",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/libretro/nestopia/a9e197f2583ef4f36e9e77d930a677e63a2c2f62/source/core/api/NstApiEmulator.cpp",
+        "mode": "first 23 original copyright header lines"
+      }
+    },
+    {
+      "path": "licenses/RetroArch-GPL-3.0.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/libretro/RetroArch/1f3fa0a35b0b572204911b9845391df62ab22b96/COPYING",
+        "mode": "verbatim upstream text"
+      }
+    },
+    {
+      "path": "licenses/mGBA-MPL-2.0.txt",
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/libretro/mgba/5d48e0744059ebf38a4e937b256ffd5df4e0d103/LICENSE",
+        "mode": "verbatim upstream text"
+      }
+    },
+    {
+      "path": "licenses/mGBA-upstream-README.md",
+      "bytes": 11985,
+      "sha256": "e47f7a973bc513a169ad09a9e69f461d4f2286da751343f7da47c224b6ca14c1",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/libretro/mgba/5d48e0744059ebf38a4e937b256ffd5df4e0d103/README.md",
+        "mode": "verbatim upstream text"
+      }
+    },
+    {
+      "path": "licenses/webretro-MIT.txt",
+      "bytes": 1070,
+      "sha256": "51497184189c3cbeeb327d728b3538afbfd5244429e475141f8343d55d50c196",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/LICENSE",
+        "mode": "verbatim upstream text"
+      }
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 2233,
+      "sha256": "47c60b0e740849451e59933652107c3b5328131dd689d222d0c69bd104fe04d6",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/manifest.json",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "pwa-sw.js",
+      "bytes": 84,
+      "sha256": "b72b5dbc9c5824a511076fbc6402301f13fc62b1c3335a9575fc45de536e19d1",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/pwa-sw.js",
+        "mode": "modified frontend; local-frontend.patch"
+      }
+    },
+    {
+      "path": "pwa.js",
+      "bytes": 88,
+      "sha256": "d4c2dc72a1968393ea7d2dbe2f1220f2fdaa1f9bf2111074321f8d4611bed42f",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/pwa.js",
+        "mode": "modified frontend; local-frontend.patch"
+      }
+    },
+    {
+      "path": "readme.md",
+      "bytes": 5314,
+      "sha256": "4f177c2ce37b624ba345e85e97d39861a8fee985da49c52d2fdb2b8c6fe30b25",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/readme.md",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/BUILD.md",
+      "bytes": 4743,
+      "sha256": "af20830e4c3014b2b7ed4b963c5a2e0b1bc4305f09d5a2be64b4311af7b50f29",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/LOCAL-CHANGES.md",
+      "bytes": 3686,
+      "sha256": "5b8c059a2d7268edf64e5582fa02e9a74c6265a4dfcdce661d1da07123b01b7f",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/adapt-frontend.py",
+      "bytes": 5697,
+      "sha256": "4061d5920a2b951d5adeb97cf4ca5ab4ca778fad6e370e8cc7d935748e9a8875",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/generate-manifest.py",
+      "bytes": 7448,
+      "sha256": "e8bc0dafb0c1bce03dda53adc0409501fa00e1cde79a5abc0cfce639470b11ca",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/index.html",
+      "bytes": 5214,
+      "sha256": "9b5f2c0530a9f8e2aeebbb6378bae83c7dfedda7e5c66adc64b5e027ecac3d69",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/patches/cores/a5200.patch",
+      "bytes": 420,
+      "sha256": "53671587a54b1db6d2114fdd6f49b41a15fd589716276026e9b3ff53916be2d5",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/a5200.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/freechaf.patch",
+      "bytes": 944,
+      "sha256": "279484cbdea8f5cc4269674425b7996ece662674d78fbbd1cb00e0b8a35cdb84",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/freechaf.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/freeintv.patch",
+      "bytes": 616,
+      "sha256": "5dc0269905e0d425efef371a75c39ebe518e1daa4c487aeb25855280ae7f22d9",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/freeintv.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/gearcoleco.patch",
+      "bytes": 657,
+      "sha256": "8b8e127c5c1cd2b5194836b7e1d881fb7c36a724ea5e0691a8bde7a344188579",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/gearcoleco.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/genesis_plus_gx.patch",
+      "bytes": 482,
+      "sha256": "40c4766d3728ecb1ef95b3672da90fa8960e825190350794c8ca3291314aa936",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/genesis_plus_gx.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/handy.patch",
+      "bytes": 378,
+      "sha256": "8a82b34cf91c02865cbb60f29f80038ff37664fc802a4bf7decc807c0c8386db",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/handy.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/mednafen_ngp.patch",
+      "bytes": 686,
+      "sha256": "32790ffcb6cfcc8ac8a755d9ce05e3a28f94b7135eb0570efc3639c22143d9a9",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/mednafen_ngp.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/mednafen_psx_hw.patch",
+      "bytes": 283,
+      "sha256": "48c7176e2f6e8584e2f5fca898eba50a42c73cb8892224d396f7916c430d5a5c",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/mednafen_psx_hw.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/mednafen_vb.patch",
+      "bytes": 635,
+      "sha256": "0c779ff34581a64d1321607119ddbd717d59f9e09f0843ddb4a32316b95e62b1",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/mednafen_vb.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/mednafen_wswan.patch",
+      "bytes": 644,
+      "sha256": "555127694fae80bbc950f2ad7fa97f0e5648fc8ef0c9dbb9e55020f962337ad7",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/mednafen_wswan.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/melonds.patch",
+      "bytes": 2264,
+      "sha256": "b52e67fc691e5da1a4b59854754ebc4dc236f7266148da1a07972508dadd3063",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/melonds.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/mupen64plus_next.patch",
+      "bytes": 11453,
+      "sha256": "f489a7e41e9caa6ec3e1b37922a1edbe0ad85fd7912d2cf590f812d35d8c4c72",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/mupen64plus_next.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/neocd.patch",
+      "bytes": 1584,
+      "sha256": "3a3a8af36a366bb6e6d0c0f77e399958eeb3d2cb68ddd0a024644705570c5c3a",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/neocd.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/nestopia.patch",
+      "bytes": 468,
+      "sha256": "7a0062828cf327d92e6c683b0dd912f0dfadbfde4d568d40e811d9c2b1e1632f",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/nestopia.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/o2em.patch",
+      "bytes": 420,
+      "sha256": "475394d67fbac264836a735685eb7a922f247dd549decd1ad6fc3af7cf1283f8",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/o2em.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/opera.patch",
+      "bytes": 2076,
+      "sha256": "46f4efa60d7ecc5d85b66b380c1dff89164154c3922e53a1c7526dac2b41b106",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/opera.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/parallel_n64.patch",
+      "bytes": 5945,
+      "sha256": "d624e2a4b0ed5b4b107062e8ed5cb0d5a0f24d2d6d32a0cd13f74d7c38e24b97",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/parallel_n64.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/prosystem.patch",
+      "bytes": 420,
+      "sha256": "01d92c252774d8a830ab3018e87feabdfbc0912bd5f2a56f4e7afe9742cc63ed",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/prosystem.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/snes9x.patch",
+      "bytes": 456,
+      "sha256": "517c7833965cb44b7869ba3dfe6c9aea05633138bbb49ddceaaa5a6c382a52d7",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/snes9x.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/stella2014.patch",
+      "bytes": 433,
+      "sha256": "ad15f325f4e470fe87a9bf83a2ec65103f1eecff24c6acffdba50a53f1c70683",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/stella2014.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/vecx.patch",
+      "bytes": 767,
+      "sha256": "f44bd55199d1e21e8c37e3e4e600fb4266f1812e6cb005ce69f2e4c476d76e65",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/vecx.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/virtualjaguar.patch",
+      "bytes": 680,
+      "sha256": "bf2551c3490aa0fc02fe3c4ad66d530a44360d6d09c5d1257e1e636c01eabb6e",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/virtualjaguar.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/cores/yabause.patch",
+      "bytes": 486,
+      "sha256": "c0450240f2f156bd7999279e76752ce7ab7e231fc73bfcdd2a1eeabb6af71f6f",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/cores/yabause.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/emscripten.patch",
+      "bytes": 1974,
+      "sha256": "7f8d70610890055435fa597204a9d21920e0d1170059ae968ff9e417cc0ba00e",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/emscripten.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/patches/local-frontend.patch",
+      "bytes": 24350,
+      "sha256": "e164da9c84bd7a7754bd407e6bea73fb094bc41b298ff7d47e04ce341c5bd54a",
+      "provenance": {
+        "mode": "local addition",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "path": "source/patches/retroarch.patch",
+      "bytes": 30283,
+      "sha256": "4ee7cd2897a932cd92b1ab18c5732b6a4b86c24937ca9cbf71bf5ce8942598bf",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/patches/retroarch.patch",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "source/readme.md",
+      "bytes": 17619,
+      "sha256": "054af2364f00c1eca7396b3d91be0116f65c97e3df75bb897101af4523e070f8",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/source/readme.md",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/demo.html",
+      "bytes": 1694,
+      "sha256": "cf09d5a139db7e4aaca41207a8c5b7e9c3a27cdff5b4c26fc1d1c8c0d7e4056b",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/demo.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/drive.html",
+      "bytes": 3622,
+      "sha256": "fd8c8871dee081efa391faf90c89a8fb651ccaea8c78a160d8cc4c30235bf40a",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/drive.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/index.html",
+      "bytes": 2800,
+      "sha256": "f96d273a0c576ed6da99bbf1652655c81fdf49a424a25f939804adfa705f373c",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/index.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/isolatedpicker.html",
+      "bytes": 4173,
+      "sha256": "1ca345290917f2c68cbca9a98d291503b74c4e3e3e89cd5907be70441f86be12",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/isolatedpicker.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/popuppicker.html",
+      "bytes": 3163,
+      "sha256": "a8327419c3b882a9e33afb91846202d677e168a30b7a152cbddb9b8f1c5ddd0b",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/popuppicker.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/receiver.html",
+      "bytes": 462,
+      "sha256": "5f0cbf128fd37dbbc461c134f40877f5bf932e9bb9c93ebebd98ae7f7fe47c4c",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/receiver.html",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/tokens.js",
+      "bytes": 411,
+      "sha256": "f5beb45a404317ae08d84521b0c85c608443cdd24fe990436c65e0a35b12ae50",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/tokens.js",
+        "mode": "copied upstream"
+      }
+    },
+    {
+      "path": "uauth/uauth.js",
+      "bytes": 2919,
+      "sha256": "a1fc4a5ebce6b2ac72d29fde219cf02b8541c52b75308dd00d94d96caf409e9c",
+      "provenance": {
+        "url": "https://raw.githubusercontent.com/BinBashBanana/webretro/ec294546ae4ce540c4704b009c457ced1124b4c2/uauth/uauth.js",
+        "mode": "copied upstream"
+      }
+    }
+  ],
+  "manifest_scope": "provenance.json does not hash itself or SHA256SUMS; SHA256SUMS hashes provenance.json and every other delivered file except itself"
+}
