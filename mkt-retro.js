@@ -31,20 +31,6 @@
       return (host.isGreen && host.isGreen(e)) || (host.isBack && host.isBack(e)) ||
         /^(Escape|BrowserBack|GoBack|ColorF1Green|Green)$/.test(e.key || '') || e.keyCode === 404;
     }
-    /* Manette lue par le jeu : la TV peut envoyer en plus des touches (flèches, OK, retour).
-       On les ignore pour éviter les doublons et les sorties involontaires. Vert quitte toujours. */
-    function padActive() {
-      try {
-        var nav = frame && frame.contentWindow.navigator, pads = nav && nav.getGamepads && nav.getGamepads(), i;
-        for (i = 0; pads && i < pads.length; i++) if (pads[i] && pads[i].connected !== false) return true;
-      } catch (e) {}
-      return false;
-    }
-    function isPadEcho(e) {
-      if ((host.isGreen && host.isGreen(e)) || e.keyCode === 404) return false;
-      return /^(Arrow(Up|Down|Left|Right)|Enter| |Escape|Backspace|BrowserBack|GoBack)$/.test(e.key || '') ||
-        [8, 13, 27, 32, 37, 38, 39, 40, 461, 10009].indexOf(e.keyCode) !== -1;
-    }
     function consume(e) { if (host.consumeKey) host.consumeKey(e); else { e.preventDefault(); e.stopPropagation(); } }
     function build() {
       menu = make('section', 'retro-menu', doc.body); menu.id = 'retromenu'; menu.hidden = true;
@@ -141,11 +127,6 @@
         if (timer !== null) { root.clearTimeout(timer); timer = null; }
         var css = make('style', '', d.head);
         css.textContent = 'html,body{background:#080a0c!important}#webretrotitle,#footer,#updatenotice{display:none!important}#uploadarea{font-size:16px}#uploadarea input,#startbutton{font-size:16px;padding:12px}#googledriveupload,#dropboxupload,#onedriveupload{display:none!important}#menubar{font-size:13px}#canvas{outline:none}';
-        ['keydown', 'keypress', 'keyup'].forEach(function (type) {
-          frame.contentWindow.addEventListener(type, function (e) {
-            if (isPadEcho(e) && padActive()) { consume(e); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
-          }, true);
-        });
         d.addEventListener('keydown', function (e) {
           if (isBack(e)) { consume(e); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); if (!e.repeat) close(); }
           else if (e.key === 'Tab' || e.keyCode === 9) { consume(e); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); focus(toolbar.querySelector('[data-retro-action="play"]')); }
@@ -219,7 +200,6 @@
     }
     function handleKey(e) {
       if (!opened && !frame) return false;
-      if (!opened && isPadEcho(e) && padActive()) { consume(e); return true; }
       var k = host.keyName ? host.keyName(e) : e.key;
       if (isBack(e)) { consume(e); if (!e.repeat) close(); return true; }
       /* L’iframe gère ses flèches. Ces événements ne sortent pas de son document.
