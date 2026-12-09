@@ -1,9 +1,10 @@
-/* Mini Kodi TV — deux écrans actifs : Broadcast21 et BVM RGB rack salon, plus OFF. */
+/* Mini Kodi TV — Broadcast21, BVM RGB rack salon, Sony HR Salle rétro, plus OFF. */
 (function (root) {
   'use strict';
   var catalog = [
     {id:'broadcast21',name:'Sony Broadcast · 21″ HR Trinitron',label:'SONY HR TRINITRON · STUDIO RÉTRO',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'classic'},
     {id:'sonyrackrgbsalon',name:'BVM RGB rack salon',label:'BVM RGB RACK SALON',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'wide'},
+    {id:'sonyroom',name:'Sony HR Trinitron · Salle rétro',label:'SONY HR TRINITRON · SALLE RÉTRO',mask:'aperture',filter:'',intensity:25,pitch:2,defaultMode:'classic'},
     {id:'off',name:'OFF (Natif)',label:'Affichage natif',mask:'off',filter:''}
   ];
   function preset(id){for(var i=0;i<catalog.length;i++)if(catalog[i].id===id)return catalog[i];return catalog[0]}
@@ -54,6 +55,7 @@
       return {id:'knob-'+key,kind:'knob',key:key,label:key.toUpperCase()+' · réglage simulé local',
         x:x/687*100,y:y/491*100,width:19/687*100,height:19/491*100,rectPixels:[x,y,19,19]};
     }))};
+  photos.sonyroom={"width":1920,"height":1080,"opening":[691.364,319.773,549.545,423.409],"src":"assets/crt-overlays/sony-room-user/sony-room-overlay-hd.png","assetVersion":"room-hq-v1","screenRadius":"0","screenPathPixels":[[1238.182,332.045],[1229.318,327.273],[1194.545,325.227],[980.455,319.773],[793.636,323.182],[705.0,327.273],[696.136,330.0],[693.409,334.773],[692.045,351.136],[691.364,522.273],[695.455,681.818],[698.864,727.5],[707.727,732.955],[759.545,736.364],[934.773,742.5],[1058.182,741.136],[1184.318,735.682],[1230.0,731.591],[1234.091,726.136],[1238.864,570.682],[1240.227,347.045]],"hotspots":[{"id":"controller-settings","rectPixels":[688.0,140.228,35.692,27.062],"x":35.833333333333336,"y":12.984074074074076,"width":1.8589583333333333,"height":2.505740740740741,"label":"Pupitre supérieur · Image (commande logicielle)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"settings"},{"id":"controller-jog","rectPixels":[1086.769,134.077,34.462,35.672],"x":56.602552083333336,"y":12.414537037037036,"width":1.7948958333333334,"height":3.302962962962962,"label":"Molette jog · ouvrir Image (simulation)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"settings"},{"id":"controller-top-1","rectPixels":[745.846,143.918,14.769,19.681],"x":38.84614583333333,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Direct · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"source-live"},{"id":"controller-top-2","rectPixels":[767.508,143.918,14.769,19.681],"x":39.974375,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Mire SMPTE · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"source-smpte"},{"id":"controller-top-3","rectPixels":[789.169,143.918,14.769,19.681],"x":41.102552083333336,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Format 16:9 · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"wide"},{"id":"controller-top-4","rectPixels":[810.831,143.918,14.769,19.681],"x":42.23078125,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Format 4:3 · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"classic"},{"id":"controller-top-5","rectPixels":[832.492,143.918,14.769,19.681],"x":43.358958333333334,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Scanlines · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"scan"},{"id":"controller-top-6","rectPixels":[854.154,143.918,14.769,19.681],"x":44.4871875,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Underscan · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"underscan"},{"id":"controller-top-7","rectPixels":[875.815,143.918,14.769,19.681],"x":45.61536458333333,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"H/V Delay · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"hv"},{"id":"controller-top-8","rectPixels":[897.477,143.918,14.769,19.681],"x":46.74359375,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Blue Only · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"blue"},{"id":"controller-top-9","rectPixels":[919.138,143.918,14.769,19.681],"x":47.87177083333333,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Mono · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"mono"},{"id":"controller-top-10","rectPixels":[940.8,143.918,14.769,19.681],"x":49.0,"y":13.325740740740741,"width":0.7692187500000001,"height":1.8223148148148147,"label":"RetroArch · Jeux / USB · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"retro"},{"id":"controller-bottom-1","rectPixels":[876.308,196.811,14.769,19.681],"x":45.641041666666666,"y":18.223240740740742,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Masque 16:9 · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"mask"},{"id":"controller-bottom-2","rectPixels":[897.969,196.811,14.769,19.681],"x":46.76921875,"y":18.223240740740742,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Réinitialiser · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"reset"},{"id":"controller-bottom-3","rectPixels":[919.631,196.811,14.769,19.681],"x":47.897447916666664,"y":18.223240740740742,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Image · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"settings"},{"id":"controller-bottom-4","rectPixels":[941.292,196.811,14.769,19.681],"x":49.025625,"y":18.223240740740742,"width":0.7692187500000001,"height":1.8223148148148147,"label":"Direct · simulation logicielle","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"source-live"},{"id":"controller-knob-chroma","rectPixels":[980.923,193.121,23.385,27.062],"x":51.08973958333334,"y":17.881574074074074,"width":1.21796875,"height":2.505740740740741,"label":"Molette 1 · Chroma (réglage logiciel)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"knob","key":"chroma"},{"id":"controller-knob-phase","rectPixels":[1018.338,193.121,23.385,27.062],"x":53.0384375,"y":17.881574074074074,"width":1.21796875,"height":2.505740740740741,"label":"Molette 2 · Phase (réglage logiciel)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"knob","key":"phase"},{"id":"controller-knob-bright","rectPixels":[1055.754,193.121,23.385,27.062],"x":54.98718749999999,"y":17.881574074074074,"width":1.21796875,"height":2.505740740740741,"label":"Molette 3 · Luminosité (réglage logiciel)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"knob","key":"bright"},{"id":"controller-knob-contrast","rectPixels":[1093.169,193.121,23.385,27.062],"x":56.93588541666668,"y":17.881574074074074,"width":1.21796875,"height":2.505740740740741,"label":"Molette 4 · Contraste (réglage logiciel)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"knob","key":"contrast"},{"id":"monitor-power","rectPixels":[1234.462,788.474,17.231,20.911],"x":64.29489583333333,"y":73.00685185185186,"width":0.8974479166666667,"height":1.9362037037037039,"label":"POWER · image et son (logiciel, flux conservé)","simulated":true,"positionMethod":"visible restored-scene coordinates","kind":"button","action":"power"}],"indicatorPixels":{"overload":[1169.231,795.854,7.385,7.38],"standby":[1203.692,795.854,7.385,7.38],"power":[1238.154,794.624,8.615,9.841]}};
   photos.kv29={width:1280,height:1000,opening:[226,142,828,621],screenRadius:'0',
     src:'assets/crt-overlays/kv29x5/kv29x5.svg',
     screenPathPixels:[[640,142],[886,144],[1019,152],[1041,159],[1049,169],[1053,199],[1054,310],[1054,600],[1051,718],[1045,741],[1034,749],[989,755],[823,761],[640,763],[457,761],[291,755],[246,749],[235,741],[229,718],[226,600],[226,310],[227,199],[231,169],[239,159],[261,152],[394,144]],
@@ -70,7 +72,7 @@
     var aw=Math.min(w*fraction,h*.9*16/9),ah=aw*9/16;
     return [x+(w-aw)/2,y+(h-ah)/2,aw,ah];
   }
-  ['bvm20f1','pvmphoto20','pvmwooddark','pvm2950','pvm2950ears','kv29','sonyrackrgbsalon'].forEach(function(id){
+  ['bvm20f1','pvmphoto20','pvmwooddark','pvm2950','pvm2950ears','kv29','sonyrackrgbsalon','sonyroom'].forEach(function(id){
     var op=photos[id].opening, r=apertureIn(op[0],op[1],op[2],op[3],.94);
     photos[id].bezelMask={render:'css',aperturePixels:r,apertureRadius:0,
       aperturePathPixels:[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0]+r[2],r[1]+r[3]],[r[0],r[1]+r[3]]]};
@@ -105,8 +107,8 @@
     var aw=opening[2]*scale,ah=opening[3]*scale,pw=Math.min(aw,ah*ratio),ph=pw/ratio;
     return {left:canvas.left+opening[0]*scale+(aw-pw)/2,top:canvas.top+opening[1]*scale+(ah-ph)/2,width:pw,height:ph,border:0};
   }
-  /* Catalogue fermé : ne publier que les deux façades demandées. */
-  photos={broadcast21:photos.broadcast21,sonyrackrgbsalon:photos.sonyrackrgbsalon};
+  /* Les deux façades historiques et la nouvelle scène demandée restent indépendantes. */
+  photos={broadcast21:photos.broadcast21,sonyrackrgbsalon:photos.sonyrackrgbsalon,sonyroom:photos.sonyroom};
   function photoPack(id){return Object.prototype.hasOwnProperty.call(photos,id)}
   function photoRect(pack,width,height){var w=Math.max(1,Number(width)||1280),h=Math.max(1,Number(height)||720),info=photoInfo(pack)||{width:1920,height:1080},scale=Math.min(w/info.width,h/info.height);
     if(pack==='broadcast21'){
@@ -132,7 +134,7 @@
   }
   function clamp(value,min,max,fallback){var n=Number(value);return value!==null&&value!==undefined&&value!==''&&isFinite(n)?Math.max(min,Math.min(max,n)):fallback}
   function normalize(value){
-    var x=value&&typeof value==='object'?value:{},requested=x.pack,pack=(requested==='broadcast21'||requested==='sonyrackrgbsalon'||requested==='off')?requested:'broadcast21',p=preset(pack);
+    var x=value&&typeof value==='object'?value:{},requested=x.pack,pack=(requested==='broadcast21'||requested==='sonyrackrgbsalon'||requested==='sonyroom'||requested==='off')?requested:'broadcast21',p=preset(pack);
     return {pack:pack,mode:x.mode==='classic'?'classic':x.mode==='wide'?'wide':(p.defaultMode||'wide'),intensity:Math.round(clamp(x.intensity,0,35,p.intensity||22)),pitch:clamp(x.pitch,2,3,p.pitch||3),
       mask:['aperture','shadow','off'].indexOf(x.mask)>=0?x.mask:p.mask,input:['SDI 1','SDI 2','HDMI','RGB'].indexOf(x.input)>=0?x.input:'SDI 1',tone:x.tone!==false};
   }
@@ -221,7 +223,7 @@
       if(photo){photo.hidden=!photoVisible;if(photoVisible){var photoBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight);Object.keys(photoBounds).forEach(function(k){photo.style[k]=photoBounds[k]+'px'});var photoImg=node('crtphotoimg'),photoAsset=photoInfo(cfg.pack),photoSrc=photoAsset.src+(photoAsset.assetVersion?'?v='+photoAsset.assetVersion:'');if(photoImg&&photoImg.getAttribute('src')!==photoSrc)photoImg.setAttribute('src',photoSrc)}}
       var roomGlass=node('crtroomglass');
       if(roomGlass){
-        roomGlass.hidden=!photoVisible||(cfg.pack!=='sonyrackrgbsalon'&&cfg.pack!=='broadcast21'&&cfg.pack!=='kv29');
+        roomGlass.hidden=!photoVisible||(cfg.pack!=='sonyrackrgbsalon'&&cfg.pack!=='broadcast21'&&cfg.pack!=='sonyroom'&&cfg.pack!=='kv29');
         if(!roomGlass.hidden){
           var roomBounds=photoRect(cfg.pack,root.innerWidth,root.innerHeight),roomInfo=photoInfo(cfg.pack),roomScale=roomBounds.width/roomInfo.width;
           var playerBounds=player.getBoundingClientRect(),opening=roomInfo.opening;
@@ -241,6 +243,19 @@
           var ps=signalState(host.getMediaKind?host.getMediaKind():'tv',host.getPlayback(),photoVisible&&(!mc||mc.power&&mc.source==='live'));
           photoTally.style.left=tp[0]/tallyInfo.width*100+'%';photoTally.style.top=tp[1]/tallyInfo.height*100+'%';photoTally.style.width=tp[2]/tallyInfo.width*100+'%';photoTally.style.height=tp[3]/tallyInfo.height*100+'%';
           photoTally.setAttribute('data-signal',ps);
+        }
+      }
+      /* Trois indicateurs du nouveau moniteur : uniquement les états du portail. */
+      var indicators=node('crtphotoindicators'),ip=tallyInfo&&tallyInfo.indicatorPixels;
+      if(indicators){
+        indicators.hidden=!photoVisible||!ip;
+        if(!indicators.hidden){
+          if(!indicators.firstChild)['overload','standby','power'].forEach(function(key){var led=doc.createElement('span');led.className='crt-room-led';led.setAttribute('data-room-led',key);led.setAttribute('aria-hidden','true');indicators.appendChild(led)});
+          var ms=monitor()&&monitor().state?monitor().state():{power:true,source:'live'},waiting=host.getPlayback()!=='playing';
+          all('[data-room-led]',indicators).forEach(function(led){var key=led.getAttribute('data-room-led'),r=ip[key];if(!r)return;
+            led.style.left=r[0]/tallyInfo.width*100+'%';led.style.top=r[1]/tallyInfo.height*100+'%';led.style.width=r[2]/tallyInfo.width*100+'%';led.style.height=r[3]/tallyInfo.height*100+'%';
+            led.setAttribute('data-on',String(key==='power'?ms.power:key==='standby'?!ms.power||waiting&&ms.source==='live':ms.power&&ms.source==='live'&&host.getPlayback()==='error'));
+          });
         }
       }
       if(fx)fx.hidden=!active;if(frame){frame.hidden=!active||cfg.pack==='clean'||host.guideOpen();frame.setAttribute('aria-hidden',active&&(cfg.pack==='pvm20'||bkmVisible)&&!host.guideOpen()?'false':'true')}
@@ -266,7 +281,7 @@
       var v=host.getVideo();if(!geometry)geometry=capture(geometryKeys);
       var r=frameRect(cfg.pack,cfg.mode,root.innerWidth,root.innerHeight);if(monitor())r=monitor().adjusted(r);
       var masked=monitor()&&monitor().maskEnabled&&monitor().maskEnabled();
-      v.style.position='absolute';v.style.left=r.left+'px';v.style.top=r.top+'px';v.style.width=r.width+'px';v.style.height=r.height+'px';v.style.borderRadius=masked?'0':cfg.pack==='broadcast21'||cfg.pack==='kv29'||cfg.pack==='sonyrack'||rgbPack(cfg.pack)?photoInfo(cfg.pack).screenRadius:cfg.pack==='clean'?'0':classicPack(cfg.pack)?'14px':'3px';var clipping=photoClip(cfg.pack,r,root.innerWidth,root.innerHeight,masked);v.style.clipPath=clipping||(geometry.clipPath||'');v.style.webkitClipPath=clipping||(geometry.webkitClipPath||'');sync();
+      v.style.position='absolute';v.style.left=r.left+'px';v.style.top=r.top+'px';v.style.width=r.width+'px';v.style.height=r.height+'px';v.style.borderRadius=masked?'0':cfg.pack==='broadcast21'||cfg.pack==='sonyroom'||cfg.pack==='kv29'||cfg.pack==='sonyrack'||rgbPack(cfg.pack)?photoInfo(cfg.pack).screenRadius:cfg.pack==='clean'?'0':classicPack(cfg.pack)?'14px':'3px';var clipping=photoClip(cfg.pack,r,root.innerWidth,root.innerHeight,masked);v.style.clipPath=clipping||(geometry.clipPath||'');v.style.webkitClipPath=clipping||(geometry.webkitClipPath||'');sync();
     }
     function updateUI(){
       if(rgb)rgb.sync();
@@ -308,7 +323,7 @@
     }
     function set(key,value){
       if(!Object.prototype.hasOwnProperty.call(cfg,key))return;
-      if(key==='pack'&&['broadcast21','sonyrackrgbsalon','off'].indexOf(value)<0)return;
+      if(key==='pack'&&['broadcast21','sonyrackrgbsalon','sonyroom','off'].indexOf(value)<0)return;
       var out=state();out[key]=value;
       if(key==='pack'&&value!==cfg.pack){if(monitor())monitor().release();restoreImage();studioDrag=null;out.mask=preset(value).mask;if(classicPack(value)||photoPack(value)){out.intensity=preset(value).intensity;out.pitch=preset(value).pitch;out.mode=preset(value).defaultMode||'classic'}}
       cfg=normalize(out);if(key==='pack')ensureTrinitronProfile();host.save('mkt.crtPacks',state());host.cancelNumber();host.refresh();updateUI();

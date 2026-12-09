@@ -10,6 +10,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const sourcePath = path.join(root, 'crt-packs.js');
 const ACTIVE_PACKS = ['broadcast21', 'sonyrackrgbsalon'];
+const CATALOG_PACKS = [...ACTIVE_PACKS, 'sonyroom'];
 const RETIRED_PACKS = ['legacy', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean',
   'bvm20', 'pvm20', 'kv29', 'bvm1310', 'bvm1310slim', 'bvm20f1', 'pvm2950',
   'pvm2950ears', 'pvmphoto20', 'pvmwooddark', 'pvmwood', 'nesretro', 'pvmneutral',
@@ -63,14 +64,15 @@ function expectedCanvas(pack, width, height) {
     width: info.width * scale, height: info.height * scale };
 }
 
-test('le catalogue expose uniquement Broadcast21, le rack RGB salon et OFF ; Broadcast21 est le défaut', () => {
+test('le catalogue expose uniquement Broadcast21, le rack RGB salon, Sony salle rétro et OFF ; Broadcast21 est le défaut', () => {
   const crt = loadCrtPacks();
   for (const name of ['create', 'normalize', 'frameRect', 'photoPack', 'photoRect', 'photoInfo', 'photoClip'])
     assert.equal(typeof crt[name], 'function', name);
   const ids = Array.from(crt.catalog, item => item.id);
-  assert.deepEqual(ids, [...ACTIVE_PACKS, 'off']);
-  assert.equal(new Set(ids).size, 3, 'identifiants uniques');
-  assert.equal(crt.catalog.filter(item => crt.photoPack(item.id)).length, 2, 'OFF n’est pas un modèle');
+  assert.deepEqual(ids, [...CATALOG_PACKS, 'off']);
+  assert.equal(new Set(ids).size, 4, 'identifiants uniques');
+  assert.equal(crt.catalog.filter(item => crt.photoPack(item.id)).length, 3, 'trois overlays photo, OFF sans modèle');
+  assert.equal(crt.catalog.find(item => item.id === 'sonyroom').name, 'Sony HR Trinitron · Salle rétro');
   assert.deepEqual(plain(crt.normalize(null)), DEFAULTS);
   assert.equal(crt.catalog[0].defaultMode, 'classic');
   assert.equal(crt.catalog[1].defaultMode, 'wide');
@@ -83,7 +85,7 @@ test('le catalogue expose uniquement Broadcast21, le rack RGB salon et OFF ; Bro
 
 test('normalisation conserve les sept clés, valide les réglages et respecte les deux modes explicites', () => {
   const crt = loadCrtPacks();
-  for (const pack of [...ACTIVE_PACKS, 'off']) for (const mode of ['wide', 'classic']) {
+  for (const pack of [...CATALOG_PACKS, 'off']) for (const mode of ['wide', 'classic']) {
     const expected = { pack, mode, intensity: 35, pitch: 3, mask: 'shadow', input: 'HDMI', tone: false };
     assert.deepEqual(plain(crt.normalize({ ...expected, studio: { phase: 12 }, photo: true,
       src: 'external.png', aperture: 42, volume: 6 })), expected);
@@ -123,7 +125,7 @@ test('create persiste la migration une seule fois et ne réécrit pas une préf�
   }
   const empty = createFixture(crt);
   assert.deepEqual(empty.storage.get('mkt.crtPacks'), DEFAULTS); assert.deepEqual(empty.saves, ['mkt.crtPacks']);
-  for (const pack of [...ACTIVE_PACKS, 'off']) {
+  for (const pack of [...CATALOG_PACKS, 'off']) {
     const f = createFixture(crt, { 'mkt.crtPacks': plain(crt.normalize({ pack })) });
     assert.deepEqual(f.saves, [], pack + ' ne déclenche pas de migration');
   }
@@ -131,7 +133,7 @@ test('create persiste la migration une seule fois et ne réécrit pas une préf�
 
 test('setter refuse les packs supprimés sans écrire, rafraîchir ni annuler un numéro ; les choix valides restent libres', () => {
   const crt = loadCrtPacks();
-  for (const current of [...ACTIVE_PACKS, 'off']) {
+  for (const current of [...CATALOG_PACKS, 'off']) {
     const expected = plain(crt.normalize({ pack: current })), f = createFixture(crt, { 'mkt.crtPacks': expected });
     for (const pack of [...RETIRED_PACKS, 'missing', '', null, undefined]) f.instance.set('pack', pack);
     for (const key of ['src', 'photo', 'unknown', '__proto__']) f.instance.set(key, 1);

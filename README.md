@@ -2,25 +2,29 @@
 
 Portail statique français pour IPTV, radio, guide et jeux rétro, utilisable au curseur, au clavier ou à la télécommande. Site : [Mini Kodi TV](https://nekuyrohs.github.io/mini-kodi-tv/).
 
-## Deux écrans, plus l’affichage natif
+## Trois écrans, plus l’affichage natif
 
-À la demande du 8 décembre 2026, le catalogue contient uniquement **Sony Broadcast · 21″ HR Trinitron** et **BVM RGB rack salon**. **OFF (Natif)** désactive le cadre et les effets ; ce n’est pas un troisième modèle. Les autres cadres ne sont plus sélectionnables. Leurs assets originaux et l’historique Git sont conservés comme archives, pas comme choix du portail.
+Le catalogue contient **Sony Broadcast · 21″ HR Trinitron**, **BVM RGB rack salon** et **Sony HR Trinitron · Salle rétro**, ajouté à partir de la nouvelle scène fournie le 8 décembre 2026. **OFF (Natif)** désactive le cadre et les effets ; ce n’est pas un modèle. Les anciens cadres retirés restent hors catalogue. Leurs assets et l’historique Git sont conservés comme archives.
 
-Le Broadcast est le choix initial en 4:3. Le salon démarre en 16:9. Le signal reste proportionné, sans étirement ; les ouvertures, coins, décors et hotspots sont conservés. Les anciennes préférences de cadre sont migrées vers Broadcast en conservant les réglages valides. Un ancien identifiant ne peut plus réactiver un modèle supprimé.
+Le Broadcast est le choix initial en 4:3. Le rack salon démarre en 16:9 ; la nouvelle salle rétro en 4:3. Le signal reste proportionné, sans étirement ; les ouvertures, coins, décors et hotspots sont conservés. Les anciennes préférences de cadre sont migrées vers Broadcast en conservant les réglages valides. Un ancien identifiant ne peut plus réactiver un modèle supprimé.
 
 Le salon conserve ses deux bandeaux RGB, les effets/couleurs/vitesse et le mode micro facultatif, avec permission et arrêt du microphone à la sortie. Ses inscriptions HR Trinitron et Multiformat sont vectorielles ; SONY utilise le wordmark original sourcé, sans téléchargement ni police externe. Voir [provenance des marques](assets/crt-logos/README.md). Le modèle exact de ce dessin n’est pas certifié par Sony.
 
+La salle rétro conserve la composition de la pièce avec consoles, table, enceintes et lampes. La scène est restaurée par IA ; les inscriptions HR Trinitron, SONY, OPTION, OVER LOAD, STANDBY et POWER sont reprises à partir des photos et gros plans fournis. Le [PNG maître avec alpha](assets/crt-overlays/sony-room-user/sony-room-overlay.png) mesure 2816 × 1584 ; le portail charge une version Full HD de 2,4 Mo. Les détails reconstruits ne constituent pas une photographie 4K native. Voir [la provenance et la géométrie](assets/crt-overlays/sony-room-user/README.md).
+
+La vidéo et RetroArch passent dans une vraie fenêtre transparente courbe. La pièce entière reste contenue en 16:9, sans recadrage ; un écran portrait affiche des marges. Le pupitre supérieur propose des zones actives et quatre molettes. Leurs infobulles annoncent les commandes logicielles : les petits libellés photographiques ne servent pas à identifier un modèle ou des fonctions matérielles. OPTION reste décoratif. Les trois voyants suivent l’activité du portail, pas un diagnostic du vrai moniteur.
+
 ## Pupitres et réglages CRT
 
-**Image · B** ouvre le pupitre adapté : six molettes sur le Broadcast (Aperture, Bright, Chroma, Phase, Contrast, Volume réel), cinq sur le salon (Aperture, Phase, Chroma, Luminosité, Contraste). Les boutons et molettes du châssis ouvrent ou règlent ces mêmes commandes.
+**Image · B** ouvre le pupitre adapté : six molettes sur le Broadcast (Aperture, Bright, Chroma, Phase, Contrast, Volume réel), cinq sur le rack salon (Aperture, Phase, Chroma, Luminosité, Contraste) et quatre dans la nouvelle salle rétro (Phase, Chroma, Luminosité, Contraste). Les boutons et molettes du châssis ouvrent ou règlent ces mêmes commandes.
 
 POWER, format 16:9/4:3, scanlines, underscan, H/V Delay simulé, Blue Only, Mono, mire SMPTE, direct, masque optionnel et reset restent disponibles. Les réglages image et RGB sont sauvegardés localement. POWER et les mires sont logiciels : ils ne commutent pas une entrée matérielle de la TV. Les effets CRT utilisent CSS/SVG ; aucun shader WebGL n’est nécessaire pour regarder la télévision.
 
-Le bouton **RETROARCH · JEUX / USB** est présent dans chacun des deux pupitres. Il ouvre un moteur séparé, pas une nouvelle source IPTV ou un simple filtre.
+Le bouton **RETROARCH · JEUX / USB** est présent dans chaque pupitre. Il ouvre un moteur séparé, pas une nouvelle source IPTV ou un simple filtre.
 
 ## RetroArch Web et fichiers USB
 
-Le bouton **RetroArch · Jeux** de l’accueil, le bouton du lecteur et les deux pupitres ouvrent la même interface. Choisir NES ou Game Boy/Color/Advance charge une seule iframe locale [webretro](https://github.com/BinBashBanana/webretro), avec le vrai RetroArch et le core compilés en WebAssembly. Le frontend et les deux couples JS/Wasm sont servis par ce dépôt : aucun site d’émulation externe, import cloud ni BIOS propriétaire automatique.
+Le bouton **RetroArch · Jeux** de l’accueil, le bouton du lecteur et les trois pupitres ouvrent la même interface. Choisir NES ou Game Boy/Color/Advance charge une seule iframe locale [webretro](https://github.com/BinBashBanana/webretro), avec le vrai RetroArch et le core compilés en WebAssembly. Le frontend et les deux couples JS/Wasm sont servis par ce dépôt : aucun site d’émulation externe, import cloud ni BIOS propriétaire automatique.
 
 Utiliser **Importer jeu · USB** puis sélectionner son fichier `.nes`, `.gb`, `.gbc` ou `.gba`. Le sélecteur est celui du navigateur, pas celui du lecteur multimédia de la TV. **Une clé USB n’est accessible que si le navigateur VIDAA l’affiche et accepte ce type de fichier.** Le site ne scanne pas la clé, n’ouvre pas `/mnt/usb` et ne peut pas contourner un sélecteur absent. Voir [le guide complet USB/manette/sauvegardes](GUIDE-RETROARCH-USB.md).
 

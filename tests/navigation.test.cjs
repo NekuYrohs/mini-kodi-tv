@@ -2611,6 +2611,7 @@ test('Jaune/Bleu et CH± restent disponibles sur les potentiomètres sans détou
 // Packs CRT : vraie factory externe et vraie intégration, sans remplacer ses callbacks d’hôte.
 const CRT_DEFAULTS = { pack: 'broadcast21', mode: 'classic', intensity: 25, pitch: 2, mask: 'aperture', input: 'SDI 1', tone: true };
 const CRT_ACTIVE_PACKS = ['broadcast21', 'sonyrackrgbsalon'];
+const CRT_CATALOG_PACKS = [...CRT_ACTIVE_PACKS, 'sonyroom'];
 const CRT_RETIRED_PACKS = ['legacy', 'bvm32', 'bvm24', 'regie', 'megaview', 'clean', 'bvm20', 'pvm20', 'kv29',
   'bvm1310', 'bvm1310slim', 'bvm20f1', 'pvm2950', 'pvm2950ears', 'pvmphoto20',
   'pvmwooddark', 'pvmwood', 'nesretro', 'pvmneutral', 'bvm20mask', 'sonyrack', 'sonyrackrgbcolor'];
@@ -2660,7 +2661,7 @@ test('CRT : le vrai module externe précède l’application et le dialogue stat
   assert.equal(f.nodes.pl.contains(f.nodes.crtmenu), false); assert.equal(f.nodes.crtmenu.parentNode, null);
   assert.equal(f.nodes.crtmenu.getAttribute('role'), 'dialog'); assert.ok(f.nodes.crtmenu.hasAttribute('data-player-menu'));
   assert.ok(f.doc.querySelectorAll('[data-player-menu],[role="dialog"],[role="menu"]').includes(f.nodes.crtmenu));
-  assert.equal(f.doc.querySelectorAll('[data-crt-pack]').length, 3); assert.equal(f.doc.querySelectorAll('[data-crt-mode]').length, 2);
+  assert.equal(f.doc.querySelectorAll('[data-crt-pack]').length, 4); assert.equal(f.doc.querySelectorAll('[data-crt-mode]').length, 2);
   assert.equal(f.doc.querySelectorAll('[data-crt-action]').length, 11); assert.equal(f.doc.querySelectorAll('[data-crt-open]').length, 4);
   for (const button of [...f.crtPacks, ...f.crtModes, ...f.crtActions]) {
     assert.ok(f.nodes.crtmenu.contains(button)); assert.equal(button.closest('#crtmenu'), f.nodes.crtmenu);
@@ -2906,7 +2907,11 @@ test('CRT : flèches/alias TV naviguent dans le modal sans choisir, OK active un
   assert.equal(f.app.CRT.state().pack, 'sonyrackrgbsalon');
   f.key('Enter', 0, { repeat: true }); f.key('Unidentified', 13, { repeat: true }); assert.equal(saves, 1);
   assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'sonyrackrgbsalon')); assertSamePlayback(f, before);
-  f.key('Unidentified', 39); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'off'));
+  f.key('Unidentified', 39); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'sonyroom'));
+  assert.equal(f.app.CRT.state().pack, 'sonyrackrgbsalon'); assert.equal(saves, 1);
+  f.key('ArrowRight'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'sonyroom')); // bord de la première rangée
+  f.key('Tab'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'off'));
+  f.key('Tab', 0, { shiftKey: true }); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'sonyroom'));
   f.key('ArrowLeft'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'sonyrackrgbsalon'));
   f.key('Left'); assert.equal(f.doc.activeElement, crtButton(f, 'pack', 'broadcast21'));
   const down = f.key('Unidentified', 40); assert.ok(down.prevented && down.stopped);
@@ -2915,7 +2920,7 @@ test('CRT : flèches/alias TV naviguent dans le modal sans choisir, OK active un
 
 test('CRT : Tab/Shift-Tab restent piégés dans le modal et sautent les contrôles désactivés', () => {
   const f = crtFixture(); f.app.play('b', true); f.app.CRT.open();
-  for (const pack of [...CRT_ACTIVE_PACKS, 'off']) {
+  for (const pack of [...CRT_CATALOG_PACKS, 'off']) {
     chooseCrt(f, pack);
     const buttons = f.nodes.crtmenu.querySelectorAll('button').filter(button => !button.disabled && button.offsetWidth > 0 && button.offsetHeight > 0);
     buttons.at(-1).focus(); f.key('Tab'); assert.equal(f.doc.activeElement, buttons[0]);
@@ -3479,14 +3484,16 @@ function realPhotoChoiceMarkup() {
     ([, attributes, pack, label]) => ({ attributes: markupAttributes(attributes), pack, label }));
 }
 
-test('CRT Catalogue fermé : trois vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
+test('CRT Catalogue fermé : quatre vrais boutons uniques, tous les IDs HTML uniques, une vidéo et quatre playlists historiques', () => {
   const buttons = realPhotoChoiceMarkup();
-  const expected = [...CRT_ACTIVE_PACKS, 'off'];
-  assert.equal(buttons.length, 3);
-  assert.deepEqual(buttons.map(item => item.pack), expected, 'deux écrans demandés puis OFF, aucun modèle retiré');
+  const expected = [...CRT_CATALOG_PACKS, 'off'];
+  assert.equal(buttons.length, 4);
+  assert.deepEqual(buttons.map(item => item.pack), expected, 'trois overlays demandés puis OFF, aucun modèle retiré');
   assert.deepEqual(Array.from(new Set(buttons.map(item => item.pack))), expected);
   const rack = buttons.find(item => item.pack === 'sonyrackrgbsalon');
   assert.equal(rack.label.split('<small>')[0].trim(), 'BVM RGB rack salon');
+  const room = buttons.find(item => item.pack === 'sonyroom');
+  assert.equal(room.label.split('<small>')[0].trim(), 'Sony HR Trinitron · Salle rétro');
   const choicesSection = html.match(/<div\b[^>]*\bid="crtchoices"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(choicesSection, 'conteneur réel du catalogue');
   for (const button of buttons) {
@@ -3556,7 +3563,7 @@ test('CRT Catalogue fermé : chacun des deux boutons sélectionne une fois son d
     assertSamePlayback(f, before, pack + ' réglages sans reconnexion');
     assert.equal(f.video, video); assert.equal(f.media[0], media); assert.equal(media.destroyed, false);
     assert.equal(f.storage.get('mkt.bvm'), savedBvm);
-    assert.deepEqual(f.crtPacks, originalFixtureControls); assert.equal(f.crtPacks.length, 3);
+    assert.deepEqual(f.crtPacks, originalFixtureControls); assert.equal(f.crtPacks.length, 4);
     const stored = { 'mkt.crtPacks': f.storage.get('mkt.crtPacks'), 'mkt.bvm': savedBvm };
     const fresh = crtFixture({ bvm: false, stored });
     assert.deepEqual(plain(fresh.app.CRT.state()), custom, pack + ' reprise, sans réappliquer defaultMode');
@@ -3569,7 +3576,7 @@ test('CRT Catalogue fermé : chacun des deux boutons sélectionne une fois son d
 
 // Contrats IPTV avec le vrai module chargé : les fixtures fallback ci-dessus
 // ne sont pas l'unique preuve pour les chiffres, couleurs, favoris et rappel.
-for (const pack of CRT_ACTIVE_PACKS) {
+for (const pack of CRT_CATALOG_PACKS) {
   test('IPTV avec ' + pack + ' : chiffres/zap/couleurs/favoris/rappel/guide/Vert et plein écran préservés', () => {
     const f = crtFixture({ urls: ['a.m3u8', 'b.m3u8', 'c.m3u8'] });
     f.app.CRT.set('pack', pack); f.doc.fullscreenElement = f.doc.documentElement;
@@ -3611,7 +3618,7 @@ for (const pack of CRT_ACTIVE_PACKS) {
 }
 
 test('CRT : les anciennes commandes BVM ouvrent Écrans sans réactiver legacy ni modifier les préférences', () => {
-  for (const pack of [...CRT_ACTIVE_PACKS, 'off']) for (const action of ['enabled', 'scan', 'mono']) {
+  for (const pack of [...CRT_CATALOG_PACKS, 'off']) for (const action of ['enabled', 'scan', 'mono']) {
     const f = crtFixture(); f.app.CRT.set('pack', pack); f.app.play('b', true);
     const before = playbackSnapshot(f), state = plain(f.app.CRT.state()), stored = f.storage.get('mkt.crtPacks');
     const bvm = f.storage.get('mkt.bvm'); f.app.bvmAction(action);

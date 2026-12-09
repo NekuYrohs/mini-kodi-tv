@@ -20,7 +20,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 test('Broadcast21 : catalogue fermé, défaut Broadcast21 et OFF non-modèle', () => {
   const c = crt(), ids = Array.from(c.catalog, x => x.id);
-  assert.deepEqual(ids, ['broadcast21','sonyrackrgbsalon','off']);
+  assert.deepEqual(ids, ['broadcast21','sonyrackrgbsalon','sonyroom','off']);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(c.normalize(null).pack, 'broadcast21');
   assert.equal(c.photoPack('broadcast21'), true);
@@ -116,7 +116,7 @@ test('Broadcast21 : le HTML ajoute un bouton réel accessible et les quatre modu
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.equal((html.match(/data-crt-pack="broadcast21"/g)||[]).length,1);
   assert.match(html,/<button[^>]+data-f[^>]+data-crt-pack="broadcast21"[^>]*>[^<]+<small>[^<]*6 molettes/);
-  assert.deepEqual(Array.from(html.matchAll(/data-crt-pack="([^"]+)"/g),m=>m[1]),['broadcast21','sonyrackrgbsalon','off']);
+  assert.deepEqual(Array.from(html.matchAll(/data-crt-pack="([^"]+)"/g),m=>m[1]),['broadcast21','sonyrackrgbsalon','sonyroom','off']);
   assert.match(html,/data-crt-open[^>]*>Écrans/);
   for(const f of ['crt-monitor.js','crt-monitor.css','crt-packs.js','crt-packs.css','crt-rgb.js'])assert.match(html,new RegExp(f.replace('.', '\\.')+'\\?v=[^"\\s]+'),f);
 });

@@ -9,10 +9,10 @@ const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'crt-packs.js'), 'utf8'), {window});
 const packs = window.CrtPacks;
 
-test('RGB rack : catalogue conserve uniquement le salon et Broadcast21', () => {
+test('RGB rack : catalogue conserve le salon et Broadcast21, ajoute Sony salle rétro et OFF', () => {
   const info = packs.photoInfo('sonyrackrgbsalon');
   const original = packs.photoInfo('broadcast21');
-  assert.deepEqual(Array.from(packs.catalog, p => p.id), ['broadcast21','sonyrackrgbsalon','off']);
+  assert.deepEqual(Array.from(packs.catalog, p => p.id), ['broadcast21','sonyrackrgbsalon','sonyroom','off']);
   assert.equal(packs.photoInfo('sonyrackrgbcolor'), null);
   assert.equal(packs.photoInfo('sonyrack'), null);
   /* Les détails des profils retirés ne sont plus publiés par le catalogue. */
