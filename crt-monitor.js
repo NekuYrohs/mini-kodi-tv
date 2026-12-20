@@ -137,6 +137,7 @@
     function interactive() { return active() && !guide() && !menu(); }
     function maskEnabled() { ensurePack(); return !released && !!host.playerOpen() && maskedPack(currentPack) && cfg.bezelMask; }
     function maskInfo() { return host.getMaskInfo ? host.getMaskInfo() : null; }
+    function maskLabel() { return currentPack === 'sonyroom' ? 'Insert BVM ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : 'Masque 16:9'; }
     function state() { ensurePack(); return normalize(cfg, extendedPack(currentPack), maskedPack(currentPack), apertureOnlyPack(currentPack)); }
     function persist() {
       var out = {version: 1, packs: {}}, p;
@@ -333,7 +334,8 @@
           if (a !== 'reset' && a !== 'close' && a !== 'settings' && a !== 'retro') attr(el, 'aria-pressed', on);
           el.classList.toggle('is-on', on);
           if (a === 'settings') { attr(el, 'aria-expanded', opened); attr(el, 'aria-controls', dock.id); }
-          label = a === 'mask' ? 'MASQUE · ' + (cfg.bezelMask ? 'ON' : 'OFF') : a === 'power' ? 'POWER · ' + (cfg.power ? 'ON' : 'OFF') : a === 'format' ? 'FORMAT · ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : LABELS[a];
+          if (a === 'mask') { attr(el, 'data-crt-monitor-label', maskLabel()); attr(el, 'aria-label', maskLabel() + ' · ' + (cfg.bezelMask ? 'ON' : 'OFF')); }
+          label = a === 'mask' ? maskLabel().toUpperCase() + ' · ' + (cfg.bezelMask ? 'ON' : 'OFF') : a === 'power' ? 'POWER · ' + (cfg.power ? 'ON' : 'OFF') : a === 'format' ? 'FORMAT · ' + (host.getMode() === 'classic' ? '4:3' : '16:9') : LABELS[a];
           if (!contains(hotspots, el)) el.textContent = label;
           else if (el.parentNode.lastChild) el.parentNode.lastChild.textContent = (el.getAttribute('data-crt-monitor-label') || label) + (a === 'settings' || a === 'close' || a === 'reset' ? '' : ' · ' + (on ? 'ON' : 'OFF'));
           if (contains(hotspots, el)) attr(el, 'title', el.parentNode.lastChild.textContent);
@@ -425,8 +427,9 @@
               width: aperture.width, height: aperture.height});
             maskAperture.style.borderRadius = (mi.apertureRadius ? mi.apertureRadius * aperture.width / mi.aperturePixels[2] : 0) + 'px';
           }
-        } else if (maskImage.getAttribute('src') !== mi.src) {
-          attr(maskImage, 'src', mi.src);
+        } else {
+          if (maskImage.getAttribute('src') !== mi.src) attr(maskImage, 'src', mi.src);
+          if (mi.clipToGlass) clip = canvas && host.getMaskClip ? host.getMaskClip(canvas) : '';
         }
         maskLayer.style.clipPath = clip;
         maskLayer.style.webkitClipPath = clip;
@@ -451,7 +454,7 @@
       if (key === 'volume') volumeSuspended = false;
       if (out[key] === cfg[key]) { if (key === 'volume') sync(); return true; }
       cfg = out;
-      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (key === 'bezelMask' ? 'Masque 16:9' : LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0 || EXTRAS.indexOf(key) >= 0 || key === 'bezelMask');
+      changed(own(NUMBERS, key) ? NAMES[key] + ' · ' + pretty(key, cfg[key]) : key === 'source' ? 'Source · ' + cfg.source.toUpperCase() : (key === 'bezelMask' ? maskLabel() : LABELS[key] || key) + ' · ' + (cfg[key] ? 'ON' : 'OFF'), KEYS.indexOf(key) >= 0 || EXTRAS.indexOf(key) >= 0 || key === 'bezelMask');
       return true;
     }
     function action(a) {

@@ -149,85 +149,120 @@ html[data-screen="smarttv"] .tile{width:16rem;height:9rem}
 html[data-screen="smarttv"] .screen-choice{padding:.6rem 1rem}
 html[data-screen="phone"] .top{justify-content:center}.top .brand{letter-spacing:-.04em}
 /* Guide de salon : le même élément vidéo sert d'aperçu, puis retrouve tout l'écran. */
-.pl-guide{position:absolute;z-index:5;left:3vw;right:3vw;top:3vh;bottom:3vh;display:flex;flex-direction:column}
+.pl-guide{position:absolute;z-index:5;left:2.5vw;right:2.5vw;top:2vh;bottom:2vh;display:flex;flex-direction:column}
 .guide-active .pl-info{opacity:0;pointer-events:none}
 .guide-active .pl-loading{left:4vw;right:auto;top:5rem;z-index:6}
-.pg-head{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-bottom:.4rem}
-.pg-head h2{margin:0;font:650 1.5rem var(--f-display);letter-spacing:-.045em}
-.pg-head small{color:var(--muted);font-size:.7rem;margin-left:.8rem;font-weight:400;letter-spacing:0}
-.pg-screens{flex:0 0 auto;margin-bottom:.55rem;align-self:flex-start}
+.pg-head{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-bottom:.5rem}
+.pg-head h2{margin:0;font:650 1.3rem var(--f-display);letter-spacing:-.035em}
+.pg-head-actions{display:flex;align-items:center;margin-left:.6rem}
 .pg-btn{padding:.48rem .8rem;border:1px solid rgba(255,255,255,.13);border-radius:.7rem;background:rgba(43,45,55,.85);font-size:.75rem;margin:.15rem .35rem .15rem 0;white-space:nowrap;min-height:2.3rem}
 .pg-btn.on{background:var(--fg);color:var(--ink);font-weight:600}
 .pg-btn:focus,.pg-play:focus,.pg-cell:focus,.pg-category:focus,.pg-search:focus{outline:3px solid var(--accent);outline-offset:-3px;background:#343b49}
 .pg-btn:hover,.pg-play:hover,.pg-cell:hover{background:#343b49}
 .pg-btn:disabled{opacity:.35;cursor:default}
+.pl-guide .pg-btn{border-color:transparent;min-height:2.2rem}
+.pg-head-actions .pg-btn:last-child{margin-right:0}
+/* Les réglages secondaires se déplient au-dessus du guide, sans lui retirer de lignes. */
+.pg-options{position:absolute;right:0;top:3.4rem;z-index:12;width:40rem;max-width:100%;max-height:calc(100% - 4rem);overflow:auto;padding:1rem;border-radius:.9rem;background:#1b202a;box-shadow:0 .8rem 2.5rem rgba(0,0,0,.65)}
+.pg-option-label{display:block;margin:0 0 .45rem;font-size:.75rem;font-weight:600;color:var(--muted)}
+.pg-options .pg-screens{display:inline-flex;margin:0 0 .8rem;border:0;padding:0;background:none}
+.pg-options .screen-choice{font-size:.75rem;padding:.5rem .7rem}
+.pg-options .pg-bvm-tools{margin-bottom:.7rem}
+.pg-options .pg-help{max-width:none;margin:.7rem 0;font-size:.75rem;line-height:1.6}
+.pg-option-actions{display:flex;flex-wrap:wrap;align-items:center}
+.pg-option-actions [data-pg="optionsclose"]{margin-left:auto}
 .pg-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-.pg-overview{display:flex;flex:0 0 26vh;min-height:7rem;margin-bottom:.65rem}
-.pg-air{position:relative;flex:0 0 64%;border:1px solid var(--line);border-radius:1rem;overflow:hidden;pointer-events:none}
-.pg-air-caption{position:absolute;left:0;right:0;bottom:0;padding:.7rem 1rem;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.8rem}
+.pg-overview{display:flex;flex:0 0 34vh;min-height:10rem;margin-bottom:.65rem}
+.pg-air{position:relative;flex:0 0 48%;border-radius:.8rem;overflow:hidden;pointer-events:none}
+.pg-air-caption{position:absolute;left:0;right:0;bottom:0;padding:.65rem .8rem;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-live{display:inline-block;padding:.2rem .5rem;background:#c93732;border-radius:.3rem;font-size:.6rem;letter-spacing:.05em;margin-right:.6rem}
-.pg-details{flex:1;min-width:0;padding-left:1rem;display:flex;flex-direction:column;justify-content:center}
-.pg-detail-channel{font-size:.9rem;font-weight:600;margin-bottom:.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pg-card{background:rgba(34,36,45,.90);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;margin-bottom:.4rem;min-height:0}
-.pg-eyebrow{color:var(--muted);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase}
-.pg-card b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.15rem 0}
-.pg-card small{color:var(--muted);font-size:.65rem;display:block}
+.pg-details{flex:1;min-width:0;padding-left:1rem;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.pg-detail-channel{flex:0 0 auto;font-size:.95rem;font-weight:600;margin-bottom:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-card{flex:0 0 auto;padding:.2rem 0 .45rem;min-height:0;line-height:1.3}
+.pg-eyebrow{display:block;color:var(--muted);font-size:.65rem;letter-spacing:.06em;text-transform:uppercase}
+.pg-card b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.18rem 0}
+.pg-card small{color:var(--muted);font-size:.72rem;display:block}
+.pg-card.next-card b{font-size:.86rem;font-weight:500}
 .pg-progress{height:.16rem;background:rgba(255,255,255,.15);margin-top:.35rem;border-radius:1rem;overflow:hidden}
-.pg-progress u{display:block;height:100%;background:var(--fg);text-decoration:none}
-.pg-desc{margin:.2rem 0 0;font-size:.65rem;color:var(--muted);max-height:2.8em;overflow:auto;line-height:1.4}
-.pg-watch{align-self:flex-start;font-weight:600}
-.pg-console{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:1rem;background:rgba(19,21,28,.92);overflow:hidden;padding:.6rem}
-.pg-filters,.pg-tools{display:flex;flex-wrap:wrap;align-items:center;flex:0 0 auto;margin-bottom:.3rem}
-.pg-category{font:inherit;color:var(--fg);padding:.4rem;background:#242731;border:1px solid var(--line);border-radius:.6rem;max-width:18rem;margin:.15rem .6rem .15rem .4rem;font-size:.75rem;height:2.3rem}
-.pg-search{font:inherit;font-size:.75rem;padding:.45rem .7rem;border:1px solid var(--line);background:#242731;border-radius:.6rem;color:var(--fg);min-width:0;max-width:15rem;flex:1;margin:.15rem .4rem .15rem 0;height:2.3rem}
-.pg-count{color:var(--muted);font-size:.65rem;margin-left:auto;white-space:nowrap}
+.pg-progress u{display:block;height:100%;background:var(--accent);text-decoration:none}
+.pg-desc{margin:.3rem 0 0;font-size:.72rem;color:var(--muted);max-height:2.8em;overflow:auto;line-height:1.4}
+.pg-watch{align-self:flex-start;flex:0 0 auto;font-weight:600}
+.pg-console{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;border-radius:.8rem;background:rgba(19,21,28,.94);overflow:hidden}
+.pg-toolbar{display:flex;flex-wrap:wrap;align-items:center;flex:0 0 auto;padding:.25rem .3rem;margin-bottom:.2rem}
+.pg-toolbar .pg-btn{padding:.4rem .6rem;font-size:.72rem}
+.pg-category{font:inherit;color:var(--fg);padding:.4rem;background:#242731;border:1px solid transparent;border-radius:.6rem;max-width:12rem;margin:.15rem .4rem .15rem 0;font-size:.75rem;height:2.2rem}
+.pg-search{font:inherit;font-size:.75rem;padding:.4rem .65rem;border:1px solid transparent;background:#242731;border-radius:.6rem;color:var(--fg);min-width:7rem;max-width:14rem;flex:1;margin:.15rem .4rem .15rem 0;height:2.2rem}
+.pg-count{color:var(--muted);font-size:.65rem;margin:0 .65rem 0 .15rem;white-space:nowrap}
 .pg-time-tools{margin-left:auto;display:flex}
-.pg-list{--pg-chwidth:17rem;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;border-radius:.7rem;background:rgba(0,0,0,.25)}
-.pg-list.sorting{--pg-chwidth:23rem}
+.pg-list{--pg-chwidth:18rem;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;background:rgba(0,0,0,.15)}
+.pg-list.sorting{--pg-chwidth:25rem}
 .pg-grid-head,.pg-row{display:flex;min-width:max-content}
-.pg-grid-head{position:sticky;top:0;z-index:7;background:#252832}
-.pg-corner,.pg-col{flex:0 0 var(--pg-chwidth);width:var(--pg-chwidth);position:sticky;left:0;z-index:5;background:#1c1e26;border-right:1px solid var(--line)}
-.pg-corner{padding:.5rem .8rem;font-size:.65rem;color:var(--muted);z-index:8}
-.pg-ruler{position:relative;height:2rem}
-.pg-tick{position:absolute;top:.5rem;font-size:.65rem;color:var(--muted);border-left:1px solid var(--line);padding-left:.45rem;font-variant-numeric:tabular-nums}
-.pg-row{height:4.5rem;border-bottom:1px solid var(--line)}
+.pg-grid-head{position:sticky;top:0;z-index:7;background:#202631}
+.pg-corner,.pg-col{flex:0 0 var(--pg-chwidth);width:var(--pg-chwidth);position:sticky;left:0;z-index:5;background:#171c25}
+.pg-corner{padding:.45rem .8rem;font-size:.7rem;color:var(--muted);z-index:8;background:#202631}
+.pg-ruler{position:relative;height:1.9rem}
+.pg-tick{position:absolute;top:.45rem;font-size:.7rem;color:var(--muted);border-left:1px solid rgba(255,255,255,.12);padding-left:.45rem;font-variant-numeric:tabular-nums}
+.pg-row{height:4.1rem}
+.pg-row:nth-child(odd) .pg-col{background:#1b2029}
+.pg-row:nth-child(odd) .pg-track{background:rgba(255,255,255,.018)}
 .pg-row.current .pg-col{background:#2b3240;box-shadow:inset 3px 0 var(--accent)}
-.pg-col{display:flex;align-items:center;flex-wrap:wrap;padding:.2rem .3rem}
-.pg-play{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:calc(100% - 3rem);padding:.5rem .45rem;border-radius:.6rem;height:100%}
-.pg-number{flex:0 0 3rem;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.7rem}
+.pg-col{display:flex;align-items:center;padding:.15rem .3rem}
+.pg-play{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:calc(100% - 3rem);padding:.4rem .45rem;border-radius:.5rem;height:100%}
+.pg-number{flex:0 0 3rem;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.8rem}
 .pg-number small{display:block;font-size:.6rem}
 .pg-channel{flex:1;min-width:0;padding-right:.3rem}
 .pg-channel b,.pg-channel small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pg-channel b{font-weight:600;font-size:.8rem}.pg-channel small{color:var(--muted);font-size:.6rem;margin-top:.1rem}
+.pg-channel b{font-weight:600;font-size:.9rem}.pg-channel small{color:var(--muted);font-size:.65rem;margin-top:.15rem}
 .pg-programs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.pg-favorite{color:#ffd166;width:2.5rem;text-align:center;font-size:1.1rem;flex:0 0 2.5rem;padding:.3rem}
-.pg-col .pg-sort{font-size:.6rem;padding:.4rem .45rem;min-height:2rem;flex:0 0 auto}
-.sorting .pg-play{max-width:calc(100% - 11rem)}
+.pl-guide .pg-favorite{color:#ffd166;width:2.5rem;text-align:center;font-size:1.1rem;flex:0 0 2.5rem;padding:.3rem;margin:0;background:none}
+.pg-col .pg-sort{font-size:.65rem;padding:.4rem .45rem;min-height:2rem;flex:0 0 auto}
+.sorting .pg-play{max-width:calc(100% - 12rem)}
 .pg-track{position:relative;height:100%;flex:0 0 auto}
-.pg-cell{position:absolute;top:.3rem;bottom:.3rem;padding:.55rem .65rem;background:rgba(51,54,68,.72);border:1px solid var(--line);border-radius:.7rem;overflow:hidden;min-width:0}
-.pg-cell.on{background:rgba(84,111,147,.45);border-color:rgba(184,220,255,.35)}
+.pg-cell{position:absolute;top:.2rem;bottom:.2rem;padding:.45rem .65rem;background:rgba(255,255,255,.05);border:0;border-radius:.45rem;overflow:hidden;min-width:0}
+.pg-cell.on{background:rgba(115,164,217,.22)}
 .pg-cell.empty{color:var(--muted);background:rgba(255,255,255,.025)}
 .pg-cell b,.pg-cell small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pg-cell b{font-size:.75rem;font-weight:500}.pg-cell small{font-size:.6rem;color:var(--muted);margin-top:.25rem}
-.pg-nowline{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.35);pointer-events:none;z-index:2}
-.pg-footer{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;margin-top:.35rem}
-.pg-help{margin:0;color:var(--muted);font-size:.65rem;max-width:55%}
+.pg-cell b{font-size:.84rem;font-weight:500}.pg-cell small{font-size:.68rem;color:var(--muted);margin-top:.25rem}
+.pg-nowline{position:absolute;top:0;bottom:0;width:1px;background:rgba(184,220,255,.55);pointer-events:none;z-index:2}
+.pg-help{margin:.8rem;color:var(--muted);font-size:.75rem}
 html[data-screen="phone"] .pl-guide{max-width:520px;margin:0 auto}
 html[data-screen="tablet"] .pl-guide{max-width:1100px;margin:0 auto}
 html[data-screen="smarttv"] .pg-btn{min-height:2.6rem;font-size:.8rem}
-html[data-screen="smarttv"] .pg-row{height:4.8rem}
-html[data-screen="phone"] .pg-overview{flex-basis:21vh}
-html[data-screen="phone"] .pg-air{flex-basis:52%}
-html[data-screen="phone"] .pg-details{padding-left:.4rem}
-html[data-screen="phone"] .pg-card{padding:.35rem .4rem}
-html[data-screen="phone"] .pg-card.next-card,html[data-screen="phone"] .pg-desc{display:none}
-html[data-screen="phone"] .pg-list{--pg-chwidth:12rem}
-html[data-screen="phone"] .pg-list.sorting{--pg-chwidth:19rem}
-html[data-screen="phone"] .pg-time-tools{margin-left:0}
-@media (max-width:640px){.pg-head h2{font-size:1.15rem}.pg-head small{display:none}.pg-btn{padding:.4rem .5rem;font-size:.7rem}.pg-category{max-width:12rem}.pg-count{width:100%;margin:.2rem 0}.pg-tools{flex-wrap:wrap}.pg-help{max-width:40%}.screen-choice{padding:.4rem .55rem;font-size:.7rem}.pg-overview{flex-basis:21vh}.pg-air{flex-basis:52%}.pg-details{padding-left:.4rem}.pg-card.next-card,.pg-desc{display:none}.pg-list{--pg-chwidth:12rem}.pg-list.sorting{--pg-chwidth:19rem}.pg-time-tools{margin-left:0}.tabs{flex-wrap:wrap;justify-content:center}}
-/* En petit paysage, le profil TV passe lui aussi en densité compacte. */
-@media (max-height:560px){html[data-screen]{font-size:14px}.pg-overview{flex-basis:17vh;min-height:3rem}.pg-card.next-card,.pg-desc,.pg-head small{display:none}.pg-head h2{font-size:1.05rem}.pg-head,.pg-screens{margin-bottom:.2rem}.pg-btn,.screen-choice,html[data-screen="smarttv"] .pg-btn{padding:.25rem .45rem;font-size:.65rem;min-height:1.8rem}html[data-screen="smarttv"] .screen-choice{padding:.25rem .5rem}.pg-card{padding:.3rem}.pg-tools,.pg-filters{margin-bottom:.1rem}.pg-category,.pg-search{height:2rem;font-size:.65rem;padding:.25rem .45rem;max-width:12rem}.pg-search{min-width:6rem}.pg-console{padding:.35rem;overflow:auto}.pg-list{min-height:4rem}.pg-detail-channel{font-size:.7rem}.pg-watch{margin-top:0}}
-@media (max-height:360px){.pg-overview{flex-basis:3.2rem;min-height:3.2rem}.pg-air{flex-basis:30%}.pg-details{flex-direction:row;align-items:center}.pg-detail-channel,.pg-progress{display:none}.pg-card{flex:1;margin:0 .3rem 0 0}.pg-watch{align-self:center}.pg-screens{display:none}.pg-help{display:none}.pg-footer{justify-content:flex-end}}
+html[data-screen="smarttv"] .pl-guide .pg-btn{min-height:2.2rem;font-size:.75rem}
+html[data-screen="smarttv"] .pg-row{height:4.2rem}
+html[data-screen="phone"] .pg-overview{flex-basis:26vh;min-height:9.5rem}
+html[data-screen="phone"] .pg-air{flex-basis:46%}
+html[data-screen="phone"] .pg-details{padding-left:.55rem;justify-content:flex-start}
+html[data-screen="phone"] .pg-card b{font-size:.85rem}
+html[data-screen="phone"] .pg-desc{display:none}
+html[data-screen="phone"] .pg-list{--pg-chwidth:13rem}
+html[data-screen="phone"] .pg-list.sorting{--pg-chwidth:23rem}
+@media (max-height:800px){.pg-desc{display:none}.pg-card{padding:.1rem 0 .3rem}.pg-detail-channel{margin-bottom:.25rem}}
+@media (max-width:1100px){.pg-count{display:none}.pg-time-tools{margin-left:0}}
+@media (max-width:640px){
+ .pg-btn{padding:.4rem .5rem;font-size:.7rem}.screen-choice{padding:.4rem .55rem;font-size:.7rem}
+ .pg-head h2{font-size:1.1rem}.pg-head{margin-bottom:.3rem}
+ .pl-guide .pg-btn,html[data-screen="smarttv"] .pl-guide .pg-btn{padding:.35rem .5rem;min-height:2rem;font-size:.7rem}
+ .pg-options{top:3rem;padding:.7rem}.pg-options .screen-choice,html[data-screen="smarttv"] .pg-options .screen-choice{font-size:.7rem;padding:.45rem .55rem}
+ .pg-overview,html[data-screen="phone"] .pg-overview{flex-basis:26vh;min-height:9.5rem}.pg-air{flex-basis:46%}
+ .pg-details{padding-left:.55rem;justify-content:flex-start}.pg-detail-channel{font-size:.8rem}.pg-card b,.pg-card.next-card b{font-size:.8rem}.pg-card small{font-size:.65rem}.pg-eyebrow{font-size:.6rem}.pg-desc{display:none}
+ .pg-toolbar{padding:.2rem}.pg-category{max-width:10rem;font-size:.7rem}.pg-search{max-width:none;min-width:8rem;font-size:.7rem}.pg-time-tools{margin-left:auto}
+ .pg-list{--pg-chwidth:13rem}.pg-list.sorting{--pg-chwidth:23rem}.pg-channel b{font-size:.85rem}.pg-cell b{font-size:.8rem}
+ .pg-air-caption{padding:.45rem;font-size:.7rem}.pg-live{font-size:.5rem;margin-right:.3rem}
+ .tabs{flex-wrap:wrap;justify-content:center}
+}
+/* Petit paysage : garder l'aperçu et le programme suivant, sans sacrifier la grille. */
+@media (max-height:560px){
+ .pg-btn,.screen-choice,html[data-screen="smarttv"] .pg-btn{padding:.25rem .45rem;font-size:.65rem;min-height:1.8rem}html[data-screen="smarttv"] .screen-choice{padding:.25rem .5rem}
+ html[data-screen]{font-size:14px}.pg-head{margin-bottom:.2rem}.pg-head h2{font-size:1.05rem}
+ .pg-overview,html[data-screen="phone"] .pg-overview{flex-basis:29vh;min-height:6.8rem}.pg-air,html[data-screen="phone"] .pg-air{flex-basis:38%}
+ .pg-details,html[data-screen="phone"] .pg-details{position:relative;display:block;padding-left:.7rem;padding-right:9rem;overflow:auto}
+ .pg-detail-channel{font-size:.75rem;margin-bottom:.1rem}.pg-card{padding:0 0 .2rem}.pg-card b,.pg-card.next-card b{font-size:.75rem;margin:.1rem 0}.pg-card small{font-size:.6rem}.pg-eyebrow{font-size:.55rem}.pg-progress,.pg-desc{display:none}
+ .pg-details .pg-watch{position:absolute;right:0;top:0;max-width:9rem}
+ .pg-toolbar .pg-btn,.pg-head .pg-btn,.pg-options .pg-btn,html[data-screen="smarttv"] .pg-toolbar .pg-btn,html[data-screen="smarttv"] .pg-head .pg-btn,html[data-screen="smarttv"] .pg-options .pg-btn{padding:.25rem .45rem;min-height:1.8rem;font-size:.65rem}
+ .pg-category,.pg-search{height:1.8rem;font-size:.65rem;padding:.25rem .45rem;max-width:11rem}.pg-search{min-width:6rem}.pg-row,html[data-screen="smarttv"] .pg-row{height:3.8rem}.pg-list{min-height:4rem}
+ .pg-options{top:2.6rem;max-height:calc(100% - 2.8rem)}
+}
 @media (max-width:640px){.hero{padding:1.6rem 1.3rem}.hero h1{font-size:1.9rem}.guide{max-height:62vh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -267,18 +302,6 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
 /* Repli compact : conserver une vraie surface de grille, même en profil TV sur téléphone. */
 .bvm-knob[data-bvm-knob]{pointer-events:auto;cursor:ns-resize}
 .pl-actions .pg-btn.on{background:#f5f5f7;color:#10141b}
-.pg-overview{flex-basis:30vh}.pg-details{justify-content:flex-start;overflow:hidden}.pg-card{flex:0 0 auto;font-size:.65rem;line-height:1.3;padding:.4rem .6rem}.pg-card .pg-eyebrow{display:block;line-height:1.25}.pg-detail-channel{flex:0 0 auto;line-height:1.2}.pg-details .pg-btn{flex:0 0 auto;min-height:2.1rem;padding:.3rem .65rem;font-size:.7rem}
-@media(max-height:800px){.pg-card.next-card,.pg-desc{display:none}.pg-overview{flex-basis:27vh}.pg-details .pg-btn{min-height:2rem;padding:.35rem .6rem}}
-@media(max-width:640px){
- .pg-screens .screen-choice,html[data-screen="smarttv"] .pg-screens .screen-choice{padding:.3rem .4rem;font-size:.6rem;min-height:1.6rem}
- .pg-bvm-tools small{display:none}.pg-bvm-tools .pg-btn,html[data-screen="smarttv"] .pg-bvm-tools .pg-btn{min-height:1.8rem;font-size:.65rem;padding:.3rem .45rem}
- .pg-overview,html[data-screen="phone"] .pg-overview{flex-basis:18vh;min-height:6rem}.pg-details{padding-left:.4rem}.pg-card{padding:.35rem .4rem}.pg-card.next-card,.pg-desc{display:none}
- .pg-console{padding:.35rem;overflow:auto}.pg-list{min-height:7rem}
- .pg-filters .pg-btn,.pg-tools .pg-btn,html[data-screen="smarttv"] .pg-filters .pg-btn,html[data-screen="smarttv"] .pg-tools .pg-btn{font-size:.6rem;min-height:1.8rem;padding:.25rem .4rem}
- .pg-category,.pg-search{height:1.8rem;font-size:.6rem;max-width:8.5rem;padding:.25rem .4rem}.pg-filters label{display:none}.pg-count{font-size:.55rem}
- .pg-time-tools{margin-left:0}.pg-help{display:none}.pg-footer{justify-content:flex-end}.pg-footer .pg-btn,html[data-screen="smarttv"] .pg-footer .pg-btn{min-height:1.8rem;font-size:.6rem;padding:.35rem .45rem}
- .pg-detail-channel{font-size:.7rem}.pg-details .pg-card b{font-size:.65rem}.pg-details .pg-card small{font-size:.55rem}.pg-details .pg-btn{font-size:.6rem;min-height:1.8rem;padding:.25rem .4rem}
-}
 
 </style>
 
@@ -492,11 +515,16 @@ html[data-screen="phone"] .pg-time-tools{margin-left:0}
     <div class="pl-keys">Bleu : suivante · Jaune : précédente &nbsp;·&nbsp; 0–9 : numéro de chaîne &nbsp;·&nbsp; G : guide · R : rappel · B : image &nbsp;·&nbsp; Rouge (2 fois) : masquer &nbsp;·&nbsp; OK : infos &nbsp;·&nbsp; Vert : retour</div>
   </div>
   <section class="pl-guide" id="plguide" data-player-menu role="dialog" aria-modal="true" aria-labelledby="pgtitle" aria-hidden="true" tabindex="-1" hidden>
-    <div class="pg-head"><h2 id="pgtitle">Guide TV <small>Ta télévision, à ton rythme</small></h2><button class="pg-btn" data-f data-pg="close">Fermer · G / Vert</button></div>
-    <div class="screen-controls pg-screens" id="pgscreens" role="group" aria-label="Profil d’écran du guide"><button class="screen-choice" data-f data-screen="desktop" aria-pressed="false">Ordinateur</button><button class="screen-choice" data-f data-screen="tablet" aria-pressed="false">Tablette</button><button class="screen-choice" data-f data-screen="phone" aria-pressed="false">Téléphone</button><button class="screen-choice" data-f data-screen="smarttv" aria-pressed="false">Smart TV</button></div>
-    <div class="pg-bvm-tools"><button class="pg-btn crt-open" data-f data-crt-open>Écrans · P</button><button class="pg-btn" data-f data-retro-action="open">RetroArch · Jeux / USB</button><button class="pg-btn" data-f data-bvm="scan" aria-pressed="false">SCANLINES · Auto SD</button><small>Qualité ? = non renseignée · N° = numéro télécommande</small></div>
+    <div class="pg-head"><h2 id="pgtitle">Guide TV</h2><div class="pg-head-actions"><button class="pg-btn" id="pgoptionsbutton" data-f data-pg="options" aria-controls="pgoptions" aria-expanded="false">Options</button><button class="pg-btn" data-f data-pg="close">Retour · G / Vert</button></div></div>
+    <div class="pg-options" id="pgoptions" role="region" aria-labelledby="pgoptionsbutton" hidden>
+      <p class="pg-option-label">Mise en page du guide</p>
+      <div class="screen-controls pg-screens" id="pgscreens" role="group" aria-label="Profil d’écran du guide"><button class="screen-choice" data-f data-screen="desktop" aria-pressed="false">Ordinateur</button><button class="screen-choice" data-f data-screen="tablet" aria-pressed="false">Tablette</button><button class="screen-choice" data-f data-screen="phone" aria-pressed="false">Téléphone</button><button class="screen-choice" data-f data-screen="smarttv" aria-pressed="false">Smart TV</button></div>
+      <p class="pg-option-label">Image et jeux</p>
+      <div class="pg-bvm-tools"><button class="pg-btn crt-open" data-f data-crt-open>Écrans · P</button><button class="pg-btn" data-f data-retro-action="open">RetroArch · Jeux / USB</button><button class="pg-btn" data-f data-bvm="scan" aria-pressed="false">SCANLINES · Auto SD</button></div>
+      <p class="pg-help">Chaîne : regarder · Programme : détails<br>Flèches / Tab : naviguer · OK : sélectionner<br>Page précédente / suivante : défiler · G / Vert : retour<br>Classer : modifier l’ordre sauvegardé · ★ : favori<br>N° : numéro télécommande · Qualité ? : non renseignée</p>
+      <div class="pg-option-actions"><button class="pg-btn" data-f data-pg="pageup">Page précédente</button><button class="pg-btn" data-f data-pg="pagedown">Page suivante</button><button class="pg-btn" data-f data-pg="optionsclose">Revenir au guide</button></div>
+    </div>
     <div class="pg-body" id="plguidebody"></div>
-    <div class="pg-footer"><p class="pg-help">Chaîne : regarder · Programme : détails · Classement sauvegardé</p><div><button class="pg-btn" data-f data-pg="pageup">Page précédente</button><button class="pg-btn" data-f data-pg="pagedown">Page suivante</button></div></div>
   </section>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -2759,8 +2787,8 @@ https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/tr
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script src="crt-rgb.js?v=20261206-rgb-salon"></script>
-<script src="crt-packs.js?v=20261208-sony-room-v1"></script>
-<script src="crt-monitor.js?v=20261208-retro-v1"></script>
+<script src="crt-packs.js?v=20261220-room-inserts-v2"></script>
+<script src="crt-monitor.js?v=20261220-room-inserts-v2"></script>
 <script src="mkt-retro.js?v=20261208-retro-v1"></script>
 <script>
 (function(){
@@ -3431,7 +3459,7 @@ function updateGuideDetails(){
   text('pgdetailchannel',c.name);text('pgdetaillabel',selected&&!current?'Programme sélectionné':'En ce moment');
   text('pgdetailnow',p?p.t:'Programme non disponible');
   text('pgdetailmeta',p?fmt(p.s)+' – '+fmt(p.e)+(current?' · '+Math.max(1,Math.ceil((p.e-n)/60000))+' min restantes':p.s>n?' · À venir':' · Terminé'):'Aucune donnée XMLTV pour ce créneau');
-  text('pgdetailnext',next?next.t:'Programme non disponible');text('pgdetailnextmeta',next?'À '+fmt(next.s):'Prochain programme non renseigné');
+  text('pgdetailnext',next?next.t:'Programme non disponible');text('pgdetailnextmeta',next?fmt(next.s)+' – '+fmt(next.e):'Prochain programme non renseigné');
   text('pgdetaildesc',p&&p.d?p.d:'');
   var bar=$('#pgdetailbar');if(bar)bar.style.width=pct+'%';
   var watch=$('#pgwatch');if(watch){watch.setAttribute('data-id',c.id);watch.disabled=guideChannels().indexOf(c)<0;watch.setAttribute('aria-label','Regarder en direct : '+c.name)}
@@ -3479,21 +3507,22 @@ function renderPlayerGuide(focusAction,focusId){
   var h='<div class="pg-overview"><div class="pg-air" id="pgair" aria-label="Aperçu de la chaîne en lecture"><div class="pg-air-caption"><span class="pg-live">DIRECT</span><span id="pgonair"></span></div></div>'
     +'<aside class="pg-details" aria-label="Informations du programme"><div class="pg-detail-channel" id="pgdetailchannel"></div><div class="pg-card"><span class="pg-eyebrow" id="pgdetaillabel">En ce moment</span><b id="pgdetailnow"></b><small id="pgdetailmeta"></small><div class="pg-progress"><u id="pgdetailbar"></u></div><p class="pg-desc" id="pgdetaildesc"></p></div>'
     +'<div class="pg-card next-card"><span class="pg-eyebrow">Ensuite</span><b id="pgdetailnext"></b><small id="pgdetailnextmeta"></small></div><button class="pg-btn pg-watch" id="pgwatch" data-f data-pg="play">Regarder en direct</button></aside></div>'
-    +'<div class="pg-console"><div class="pg-filters" id="pgfilters">'
+    +'<div class="pg-console"><div class="pg-filters pg-toolbar" id="pgfilters" role="group" aria-label="Filtrer les chaînes et parcourir les horaires">'
     +'<button class="pg-btn'+(S.guideFilter==='all'?' on':'')+'" data-f data-pg="filter" data-filter="all" aria-pressed="'+(S.guideFilter==='all')+'">Toutes</button>'
     +'<button class="pg-btn'+(S.guideFilter==='fav'?' on':'')+'" data-f data-pg="filter" data-filter="fav" aria-pressed="'+(S.guideFilter==='fav')+'">Favoris</button>'
-    +'<label for="pgcategory" class="pg-eyebrow">Catégorie</label><select class="pg-category" id="pgcategory" data-f><option value="">Toutes les catégories</option>';
+    +'<select class="pg-category" id="pgcategory" data-f aria-label="Catégorie de chaînes"><option value="">Toutes les catégories</option>';
   groups().forEach(function(g){h+='<option value="'+esc(g)+'"'+(S.guideFilter==='group'&&S.guideGroup===g?' selected':'')+'>'+esc(g)+'</option>'});
-  h+='</select><input class="pg-search" id="pgsearch" data-f type="search" aria-label="Rechercher une chaîne" placeholder="Rechercher une chaîne…" value="'+esc(S.guideSearch||'')+'"><span class="pg-count" id="pgcount">'+list.length+' / '+S.channels.length+' chaînes</span></div>'
-    +'<div class="pg-tools"><button class="pg-btn'+(S.guideSort?' on':'')+'" id="pgsort" data-f data-pg="sort" aria-pressed="'+S.guideSort+'">'+(S.guideSort?'Terminer le classement':'Classer')+'</button>'
-    +'<button class="pg-btn" data-f data-pg="reset">Ordre d’origine</button><div class="pg-time-tools"><button class="pg-btn" data-f data-pg="earlier">Plus tôt</button><button class="pg-btn" data-f data-pg="now">Maintenant</button><button class="pg-btn" data-f data-pg="later">Plus tard</button></div></div>'
+  h+='</select><input class="pg-search" id="pgsearch" data-f type="search" aria-label="Rechercher une chaîne" placeholder="Rechercher une chaîne…" value="'+esc(S.guideSearch||'')+'"><span class="pg-count" id="pgcount">'+list.length+' / '+S.channels.length+' chaînes</span>'
+    +'<button class="pg-btn'+(S.guideSort?' on':'')+'" id="pgsort" data-f data-pg="sort" aria-pressed="'+S.guideSort+'" aria-label="'+(S.guideSort?'Terminer le classement':'Classer les chaînes')+'">'+(S.guideSort?'Terminer':'Classer')+'</button>'
+    +(S.guideSort?'<button class="pg-btn" data-f data-pg="reset">Ordre d’origine</button>':'')
+    +'<div class="pg-time-tools" role="group" aria-label="Parcourir les horaires"><button class="pg-btn" data-f data-pg="earlier">Plus tôt</button><button class="pg-btn" data-f data-pg="now">Maintenant</button><button class="pg-btn" data-f data-pg="later">Plus tard</button></div></div>'
     +'<div class="pg-list'+(S.guideSort?' sorting':'')+'" id="pglist"><div class="pg-grid-head" id="pggridhead"><div class="pg-corner" id="pgcorner">Chaînes · '+fmt(PG_WINDOW.t0)+' — '+fmt(PG_WINDOW.t1)+'</div><div class="pg-ruler" style="width:'+W+'rem">'+guideRulerHtml()+'</div></div>';
   if(!list.length)h+='<p class="pg-help">'+(S.guideSearch?'Aucune chaîne trouvée. Modifie la recherche.':S.guideFilter==='fav'?'Aucun favori. Dans Toutes, clique une étoile pour en ajouter.':'Aucune chaîne dans cette catégorie.')+'</p>';
   list.forEach(function(c,i){
     var favorite=S.fav.indexOf(c.id)>=0;
     h+='<div class="pg-row'+(S.cur===c?' current':'')+'" data-guide-row="'+esc(c.id)+'"><div class="pg-col">'
       +'<button class="pg-play" data-f data-pg="play" data-id="'+esc(c.id)+'"'+(S.cur===c?' aria-current="true"':'')+'>'
-      +'<span class="pg-number">'+(i+1)+'<small>N° '+c.num+'</small>'+qualityBadge(c)+'</span><span class="pg-channel"><b>'+esc(c.name)+'</b><small>'+esc(c.group)+(S.cur===c?' · En lecture':'')+'</small></span>'
+      +'<span class="pg-number" title="Numéro télécommande">'+c.num+'<small>'+qualityBadge(c)+'</small></span><span class="pg-channel"><b>'+esc(c.name)+'</b><small>'+esc(c.group)+(S.cur===c?' · En lecture':'')+'</small></span>'
       +'<span class="pg-programs"><span class="pg-now">'+esc(guideNowText(c))+'</span><span class="pg-next">'+esc(guideNextText(c))+'</span></span></button>'
       +'<button class="pg-btn pg-favorite" data-f data-pg="fav" data-id="'+esc(c.id)+'" aria-pressed="'+favorite+'" aria-label="'+esc((favorite?'Retirer des favoris : ':'Ajouter aux favoris : ')+c.name)+'" title="'+(favorite?'Retirer des favoris':'Ajouter aux favoris')+'">'+(favorite?'★':'☆')+'</button>';
     if(S.guideSort)h+='<button class="pg-btn pg-sort" data-f data-pg="up" data-id="'+esc(c.id)+'" aria-label="'+esc('Monter '+c.name)+'"'+(i===0?' disabled':'')+'>Monter</button>'
@@ -3531,6 +3560,15 @@ function revealGuideControl(el){
     else if(r.right>b.right)list.scrollLeft+=r.right-b.right+8;
   }
 }
+function setGuideOptions(open,restoreFocus){
+  var panel=$('#pgoptions'),button=$('#pgoptionsbutton');if(!panel||!button)return;
+  panel.hidden=!open;button.setAttribute('aria-expanded',String(!!open));button.className='pg-btn'+(open?' on':'');
+  if(open){var first=$('.screen-choice.on',panel)||$('[data-f]',panel);if(first)first.focus({preventScroll:true})}
+  else if(restoreFocus)button.focus({preventScroll:true});
+}
+function pagePlayerGuide(direction){
+  var list=$('#pglist');if(list)list.scrollTop+=Math.max(100,list.clientHeight-40)*direction;
+}
 function openPlayerGuide(){
   cancelNumber();if(!playerOpen()||!S.cur||S.guideOpen)return;
   S.guideFocus=document.activeElement;S.guideOpen=true;S.pendingHide=null;S.guideDetailId=S.cur.id;S.guideProgramStart=null;guideWindow();
@@ -3541,6 +3579,7 @@ function openPlayerGuide(){
 }
 function closePlayerGuide(restore){
   cancelNumber();var wasOpen=S.guideOpen,root=$('#plguide');S.guideOpen=false;S.guideSort=false;
+  setGuideOptions(false,false);
   restoreGuideVideo();$('#pl').className='pl';root.hidden=true;root.setAttribute('aria-hidden','true');$('#plguidebody').innerHTML='';
   S.guideDetailId=null;S.guideProgramStart=null;S.guideEpgMap=null;
   if(wasOpen&&restore!==false&&playerOpen()){
@@ -3563,9 +3602,9 @@ function playerGuideAction(t){
   if(!S.guideOpen||!playerOpen())return;
   var a=t.getAttribute('data-pg'),id=t.getAttribute('data-id'),c=id&&byId(id);
   if(a==='close'){closePlayerGuide();return}
-  if(a==='pageup'||a==='pagedown'){
-    var list=$('#pglist');if(list)list.scrollTop+=Math.max(100,list.clientHeight-40)*(a==='pageup'?-1:1);return;
-  }
+  if(a==='options'){setGuideOptions($('#pgoptions').hidden,true);return}
+  if(a==='optionsclose'){setGuideOptions(false,true);return}
+  if(a==='pageup'||a==='pagedown'){pagePlayerGuide(a==='pageup'?-1:1);return}
   if(a==='earlier'||a==='later'||a==='now'){
     var grid=$('#pglist');if(!grid)return;var corner=$('#pgcorner'),pinned=corner?corner.getBoundingClientRect().width:0;
     var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
@@ -3720,7 +3759,8 @@ document.addEventListener('keydown',function(e){
       }
       if((key==='Enter'||key===' ')&&!inField){consumeKey(e);if(!e.repeat&&ae&&ae.tagName==='BUTTON'&&menu.contains(ae)&&!ae.disabled)ae.click();return}
       if(inField)return;
-      if(digit!==null||isYellow(e)||isBlue(e)||key==='ChannelUp'||key==='ChannelDown'||k===427||k===428||key==='PageUp'||key==='PageDown'||key==='Delete'||key==='ColorF0Red'||k===403){consumeKey(e);return}
+      if(key==='PageUp'||key==='PageDown'){consumeKey(e);pagePlayerGuide(key==='PageUp'?-1:1);return}
+      if(digit!==null||isYellow(e)||isBlue(e)||key==='ChannelUp'||key==='ChannelDown'||k===427||k===428||key==='Delete'||key==='ColorF0Red'||k===403){consumeKey(e);return}
     }
     var md={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[key];
     if(md&&!(inField&&(md==='left'||md==='right'))){consumeKey(e);move(md,menu)}return;
@@ -3803,7 +3843,7 @@ window.addEventListener('pointermove',showPlayerActions);
 window.addEventListener('mouseup',function(){bvmDrag=null});
 
 if(window.CrtPacks){CRT=window.CrtPacks.create({doc:document,load:load,save:save,playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},refresh:applyBvm,cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,move:move,isBack:isBack,isGreen:isGreen,monitor:function(){return MON}})}
-if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},hasMask:function(pack){return !!window.CrtPacks.bezelInfo(pack)},getMaskInfo:function(){return window.CrtPacks.bezelInfo(CRT.state().pack)},getMaskCanvasRect:function(){return window.CrtPacks.maskCanvasRect(CRT.state().pack,window.innerWidth,window.innerHeight)},getMaskClip:function(canvas){return window.CrtPacks.maskOuterClip(CRT.state().pack,canvas,window.innerWidth,window.innerHeight)},getMaskRect:function(mode){return window.CrtPacks.photoMaskRect(CRT.state().pack,mode||CRT.state().mode,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},setRgb:function(kind,value){return CRT.rgbSet(kind,value)},syncRgb:function(){CRT.rgbSync()},openRetro:function(){if(RETRO)RETRO.open()},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
+if(CRT&&window.CrtMonitor){MON=window.CrtMonitor.create({doc:document,load:load,save:save,getVideo:function(){return $('#vid')},getPlayer:function(){return $('#pl')},playerOpen:playerOpen,guideOpen:function(){return S.guideOpen},menuOpen:function(){return CRT.isOpen()},getPack:function(){return CRT.state().pack},supported:window.CrtPacks.photoPack,getMode:function(){return CRT.state().mode},setMode:function(mode){CRT.set('mode',mode)},getIntensity:function(){return CRT.state().intensity},setIntensity:function(n){CRT.set('intensity',n)},getCanvasRect:function(){return window.CrtPacks.photoRect(CRT.state().pack,window.innerWidth,window.innerHeight)},hasMask:function(pack){return !!window.CrtPacks.bezelInfo(pack)},getMaskInfo:function(){return window.CrtPacks.bezelInfo(CRT.state().pack,CRT.state().mode)},getMaskCanvasRect:function(){return window.CrtPacks.maskCanvasRect(CRT.state().pack,window.innerWidth,window.innerHeight,CRT.state().mode)},getMaskClip:function(canvas){return window.CrtPacks.maskOuterClip(CRT.state().pack,canvas,window.innerWidth,window.innerHeight)},getMaskRect:function(mode){return window.CrtPacks.photoMaskRect(CRT.state().pack,mode||CRT.state().mode,window.innerWidth,window.innerHeight)},getHotspots:function(){var info=window.CrtPacks.photoInfo(CRT.state().pack);return info?info.hotspots:[]},setRgb:function(kind,value){return CRT.rgbSet(kind,value)},syncRgb:function(){CRT.rgbSync()},openRetro:function(){if(RETRO)RETRO.open()},refresh:applyBvm,getPlayback:function(){return S.playbackState},getMediaKind:function(){return channelMediaKind(S.cur)},cancelNumber:cancelNumber,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move})}
 
 if(window.MktRetro){RETRO=window.MktRetro.create({doc:document,load:load,save:save,getPlayer:function(){return $('#pl')},getVideo:function(){return $('#vid')},playerOpen:playerOpen,keyName:keyName,consumeKey:consumeKey,isBack:isBack,isGreen:isGreen,move:move,notify:toast,prepareMenu:function(){cancelNumber();hidePlayerActions(true);if(S.guideOpen)closePlayerGuide(false);if(CRT&&CRT.isOpen())CRT.close();if(MON)MON.close()},begin:function(owned){if(owned)$('#pl').hidden=false;hidePlayerActions(true);applyBvm()},end:function(owned){if(owned)$('#pl').hidden=true;applyBvm();if(!owned)showPlayerActions()}})}
 

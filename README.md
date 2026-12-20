@@ -10,9 +10,11 @@ Le Broadcast est le choix initial en 4:3. Le rack salon démarre en 16:9 ; la no
 
 Le salon conserve ses deux bandeaux RGB, les effets/couleurs/vitesse et le mode micro facultatif, avec permission et arrêt du microphone à la sortie. Ses inscriptions HR Trinitron et Multiformat sont vectorielles ; SONY utilise le wordmark original sourcé, sans téléchargement ni police externe. Voir [provenance des marques](assets/crt-logos/README.md). Le modèle exact de ce dessin n’est pas certifié par Sony.
 
-La salle rétro conserve la composition de la pièce avec consoles, table, enceintes et lampes. La scène est restaurée par IA ; les inscriptions HR Trinitron, SONY, OPTION, OVER LOAD, STANDBY et POWER sont reprises à partir des photos et gros plans fournis. Le [PNG maître avec alpha](assets/crt-overlays/sony-room-user/sony-room-overlay.png) mesure 2816 × 1584 ; le portail charge une version Full HD de 2,4 Mo. Les détails reconstruits ne constituent pas une photographie 4K native. Voir [la provenance et la géométrie](assets/crt-overlays/sony-room-user/README.md).
+La salle rétro conserve la table, les enceintes et les lampes, avec uniquement la **Nintendo Super Famicom** à gauche et la **SNK Neo Geo AES** à droite, accompagnées de leurs manettes. Les consoles supplémentaires et les piles sous le bureau ont été retirées le 20 décembre 2026. Les marques sont reprises à partir de références photographiques ; les détails reconstruits par IA ne constituent pas une reproduction industrielle certifiée. Le [PNG maître avec alpha](assets/crt-overlays/sony-room-clean/sony-room-overlay.png) mesure 2560 × 1440 ; le portail charge une réduction 1920 × 1080. Voir [la provenance et la géométrie actuelles](assets/crt-overlays/sony-room-clean/README.md). La version précédente reste archivée.
 
 La vidéo et RetroArch passent dans une vraie fenêtre transparente courbe. La pièce entière reste contenue en 16:9, sans recadrage ; un écran portrait affiche des marges. Le pupitre supérieur propose des zones actives et quatre molettes. Leurs infobulles annoncent les commandes logicielles : les petits libellés photographiques ne servent pas à identifier un modèle ou des fonctions matérielles. OPTION reste décoratif. Les trois voyants suivent l’activité du portail, pas un diagnostic du vrai moniteur.
+
+Le bouton **Insert BVM** active désormais une pièce photographique à fenêtre alpha, inspirée d’un accessoire de cadrage BVM. Les boutons de format sélectionnent automatiquement sa variante **4:3** ou **16:9** ; l’ouverture est centrée dans le tube et le signal reste proportionné. Les deux autres cadres conservent leurs masques existants.
 
 ## Pupitres et réglages CRT
 
@@ -52,10 +54,14 @@ Les sept boutons virtuels **Guide / Favori / Rappel / RetroArch / Image / Écran
 
 Les quatre playlists restent dans `index.html`. Réglages permet d’indiquer M3U, XMLTV et proxy. Le classement du guide, les favoris, profils ordinateur/tablette/téléphone/Smart TV et l’horloge sont conservés. Les badges SD/HD/FHD/UHD reflètent les métadonnées ou la résolution du flux en cours ; « ? » signifie inconnue. Un navigateur TV peut refuser certains codecs, CORS ou flux : le portail ne les transforme pas en codecs compatibles.
 
+Le guide allégé retire les séparateurs superflus et les barres permanentes secondaires. L’aperçu vidéo est agrandi, les numéros et noms des chaînes restent visibles, et les profils d’écran, réglages d’image, jeux et aides sont regroupés sous **Options**. La recherche, les catégories, les favoris et le classement restent accessibles.
+
 ## Fichiers, sources et validation
 
 Conserver `index.html`, `crt-packs.js/css`, `crt-monitor.js/css`, `crt-rgb.js`, **`mkt-retro.js/css`**, `assets/` et **`vendor/webretro/`** ensemble. Pas de build ni serveur applicatif nécessaire ; utiliser HTTPS ou, pour tester, `python3 -m http.server 8765`. Ne pas ouvrir le portail en `file://` pour l’émulation.
 
 Tests : `node --test tests/*.test.cjs`. Les tests des modèles retirés sont remplacés par les contrats du catalogue limité et de migration. Les tests communs IPTV, guide, favoris, rappel et télécommande restent actifs. Le contrôle Chromium de livraison utilise un signal H.264 synthétique et la ROM CC0 ; ce n’est pas un test de chaînes réseau commerciales ni d’une TV physique.
+
+Pour la mise à jour du 20 décembre, la batterie de tests finale n’est pas relancée, conformément à la demande de publication directe. Les mesures alpha servent uniquement à intégrer les nouvelles images ; les validations historiques ne sont pas présentées comme une validation de cette mise à jour.
 
 Licences distinctes : frontend webretro MIT, RetroArch GPLv3, Nestopia GPLv2, mGBA MPL2.0. Consulter [les licences intégrales et les sources aux commits exacts](vendor/webretro/source/index.html), les [instructions de compilation et patches](vendor/webretro/source/BUILD.md) et le [manifeste des binaires](vendor/webretro/BINARY-SHA256SUMS). Les quatre binaires upstream sont intacts. La licence du frontend ne remplace pas celle des moteurs.
